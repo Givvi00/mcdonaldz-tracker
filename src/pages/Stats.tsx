@@ -8,7 +8,7 @@ import { Passport } from '@/components/Passport';
 import { RegionAlbum } from '@/components/RegionAlbum';
 import { ShareSheet } from '@/components/ShareSheet';
 import { Icon } from '@/components/ui/Icon';
-import { Eyebrow, Segmented } from '@/components/ui/primitives';
+import { Segmented } from '@/components/ui/primitives';
 import type { Achievement } from '@shared/types';
 import { levelInfo } from '@/utils/foodTheme';
 import { visitCount } from '@/utils/checkins';
@@ -99,33 +99,43 @@ export function Stats() {
 
   return (
     <div className="flex flex-col gap-5 px-5 pb-8 pt-5">
-      <section className="relative flex flex-col gap-4 overflow-hidden rounded-hero bg-mz-red p-5 text-white">
-        <div className="relative flex items-center justify-between">
-          <Eyebrow className="text-[#FFE9E4]">Il tuo portafoglio</Eyebrow>
+      <section className="flex flex-col gap-3.5">
+        <div className="flex items-center justify-between">
+          <h2 className="font-display text-[21px] font-semibold text-mz-text">Il tuo portafoglio</h2>
           <button
             onClick={() => setSharing(true)}
             aria-label="Condividi i tuoi numeri"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 transition-transform active:scale-95"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-mz-line bg-mz-surface text-mz-text transition-transform active:scale-95"
           >
             <Icon name="share" size={18} />
           </button>
         </div>
-        <div className="relative grid grid-cols-3 gap-2 text-center">
-          <div className="flex flex-col gap-0.5">
-            <span className="font-display text-[32px] font-bold leading-none">{visitedCount}</span>
-            <span className="text-xs text-[#FFE9E4]">Visitati</span>
+        {/* Un pallino colore per etichetta, come card ristorante e stato nella Lista: altrimenti i tre numeri si
+            confondono a colpo d'occhio */}
+        <div className="grid grid-cols-3 gap-2.5">
+          <div className="flex flex-col gap-1 rounded-[20px] border border-mz-line bg-mz-surface p-3.5">
+            <span className="font-display text-[30px] font-bold leading-none text-mz-text">{visitedCount}</span>
+            <span className="flex items-center gap-1.5 text-[13px] font-semibold text-mz-muted">
+              <span className="h-2 w-2 flex-none rounded-full bg-mz-green" /> Visitati
+            </span>
           </div>
-          <div className="flex flex-col gap-0.5">
-            <span className="font-display text-[32px] font-bold leading-none">{verifiedCount}</span>
-            <span className="text-xs text-[#FFE9E4]">Verificati</span>
+          <div className="flex flex-col gap-1 rounded-[20px] border border-mz-line bg-mz-surface p-3.5">
+            <span className="font-display text-[30px] font-bold leading-none text-mz-text">{verifiedCount}</span>
+            <span className="flex items-center gap-1.5 text-[13px] font-semibold text-mz-muted">
+              <span className="h-2 w-2 flex-none rounded-full bg-mz-blue" /> Verificati
+            </span>
           </div>
-          <div className="flex flex-col gap-0.5">
-            <span className="font-display text-[32px] font-bold leading-none">{regionsDone}</span>
-            <span className="text-xs text-[#FFE9E4]">Regioni</span>
+          <div className="flex flex-col gap-1 rounded-[20px] border border-mz-line bg-mz-surface p-3.5">
+            <span className="font-display text-[30px] font-bold leading-none text-mz-text">
+              {regionsDone}<span className="text-base text-mz-muted">/{summaries.length}</span>
+            </span>
+            <span className="flex items-center gap-1.5 text-[13px] font-semibold text-mz-muted">
+              <span className="h-2 w-2 flex-none rounded-full bg-mz-yellow" /> Regioni
+            </span>
           </div>
         </div>
         {allVisits > visitedCount && (
-          <p className="relative text-center text-xs font-semibold text-[#FFE9E4]">{allVisits} visite in tutto, ritorni compresi</p>
+          <p className="text-center text-xs font-semibold text-mz-muted">{allVisits} visite in tutto, ritorni compresi</p>
         )}
       </section>
 
