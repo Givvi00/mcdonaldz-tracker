@@ -24,6 +24,7 @@ export default {
           green: 'rgb(var(--mz-green) / <alpha-value>)',
           blue: 'rgb(var(--mz-blue) / <alpha-value>)',
           chosen: 'rgb(var(--mz-chosen) / <alpha-value>)',
+          'chosen-bg': 'rgb(var(--mz-chosen-bg) / <alpha-value>)',
         },
         'mc-red': '#DA291C',
         'mc-red-dark': '#A8180D',

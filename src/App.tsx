@@ -172,7 +172,7 @@ function App() {
               aria-current={active ? 'page' : undefined}
               aria-label={dot > 0 ? `${label}: ${dot} novità da vedere` : undefined}
               className={`relative flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 rounded-[18px] text-xs font-bold transition-colors ${
-                active ? 'bg-mz-surface-2 text-mz-chosen' : 'text-mz-muted'
+                active ? 'bg-mz-chosen-bg text-mz-chosen' : 'text-mz-muted'
               }`}
             >
               <Icon name={icon} stroke={2.1} />
