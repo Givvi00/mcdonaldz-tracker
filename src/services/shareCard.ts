@@ -320,3 +320,14 @@ export async function shareCard(data: CardData): Promise<boolean> {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   return true;
 }
+
+/** "Salva come immagine" (DESIGN.md "Condividi"): always a download, even where the share sheet could open instead */
+export async function saveCardImage(data: CardData): Promise<void> {
+  const blob = await drawShareCard(data);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'mcdonaldz.png';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

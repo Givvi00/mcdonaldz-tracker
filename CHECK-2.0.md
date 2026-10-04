@@ -45,3 +45,20 @@ Indirizzo di prova, senza toccare i dati veri: `http://192.168.1.180:5180/mcdona
 **Da controllare tu dal telefono:**
 - `?demo`: apri un Dettaglio da "Nuovi" o da un filtro, segna la visita, vota, cambia la data, chiudi col "Fatto" e riapri lo stesso Dettaglio per vedere che tutto è rimasto (voto, data, "Visitato").
 - Indirizzo normale, solo guardare: apri un Dettaglio di un ristorante già visitato o verificato e controlla che sigillo/data/voto/numero visite mostrino i tuoi dati veri correttamente — senza toccare "Segna visita" né le stelle (altrimenti scrivi un voto vero).
+
+---
+
+## Stats e Condividi — commit "Redesign step 8: Stats e Condividi"
+
+**Cosa cambia:**
+- Stats: il grande contatore + percentuale è sparito (il progresso verso il livello resta solo nella Home, "un posto solo per ogni cosa" — qui si ripeteva). Al suo posto, in alto, tre numeri: Visitati, Verificati, Regioni (complete), col bottone condividi. Sotto, il selettore **Passaporto | Album** (`Segmented`): Passaporto mostra `<Passport/>` come prima; Album mostra la mappa d'Italia, una nuova legenda Argento/Oro/Diamante (coi colori che già usava `RegionSticker`) e `<RegionAlbum/>` come prima. La vecchia lista regioni con barre non c'era già più (rimossa prima di questo passo).
+- Nuovo foglio **Condividi** (`src/components/ShareSheet.tsx`): anteprima dello scontrino (riusa `Receipt.tsx`, invariato), bottoni "Condividi" e "Salva come immagine" distinti, nota privacy ("Solo numeri: niente posizione, niente nomi di amici"). Prima il bottone in alto chiamava subito la condivisione del sistema; ora apre questo foglio.
+- `src/services/shareCard.ts`: aggiunta `saveCardImage()`, un download esplicito per il bottone "Salva come immagine" — `shareCard()` (quella usata da "Condividi", che sceglie da sola foglio di condivisione o download) non è stata toccata.
+
+**Cosa NON è cambiato:** `services/db` (solo lettura via `getAchievements`, come prima), `achievements.ts`, `regions.ts` — zero modifiche alla logica di timbri/regioni. `Passport.tsx`, `RegionAlbum.tsx`, `ItalyMap.tsx`, `Receipt.tsx` riusati così come sono (solo la pagina attorno è cambiata).
+
+**Come l'ho provato:** typecheck, build, test:data verdi; dal vivo in `?demo` — i tre numeri corrispondono ai dati finti, passaggio Passaporto↔Album, legenda e mappa visibili, foglio Condividi mostra lo scontrino con nome ("Prova") e numeri corretti, "Salva come immagine" non dà errori in console; scuro e chiaro; 360px.
+
+**Da controllare tu dal telefono:**
+- Indirizzo normale: apri Stats, i tre numeri devono combaciare con Home/Profilo; passa a Album e controlla che le regioni completate per davvero abbiano il colore giusto (oro/argento/diamante) — questo con l'account vero lo vedo solo io a parole, tu hai i dati veri.
+- "Condividi" → "Salva come immagine": su iPhone controlla che l'immagine finisca davvero nei Download/Foto (da qui non posso provarlo); "Condividi" deve aprire il foglio di condivisione di sistema (non un download), come diceva DESIGN.md per l'iPhone installata.
