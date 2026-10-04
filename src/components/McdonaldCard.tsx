@@ -10,6 +10,8 @@ import { VisitDateSheet, formatVisitDate } from '@/components/VisitDateSheet';
 import { VisitRatingSheet, averageRating } from '@/components/VisitRatingSheet';
 import { VerifiedBadge } from '@/components/VerifiedBadge';
 import { visitCount } from '@/utils/checkins';
+import { Icon } from '@/components/ui/Icon';
+import { PrimaryButton, SecondaryButton } from '@/components/ui/primitives';
 
 interface Props {
   mc: McDonald;
@@ -56,44 +58,42 @@ export function McdonaldCard({ mc, distanceKm, variant = 'list' }: Props) {
   );
 
   if (variant === 'compact') {
+    // DESIGN.md "Card ristorante": state (icon + label), distance chip, one yellow tap to mark, or "Sulla mappa"
+    const stateTone = visit?.verified ? 'text-mz-blue' : visited ? 'text-mz-green' : 'text-mz-red-light';
+    const stateLabel = visit?.verified ? 'Verificato' : visited ? 'Visitato' : 'Da visitare';
     return (
-      <div className={`flex-shrink-0 w-40 flex flex-col text-left rounded-2xl border transition-all shadow-sm ${tone}`}>
-        <button onClick={() => requestToggle(mc.id)} className="text-left p-3 pb-2 active:scale-[0.97] transition-transform">
-          <div className="flex h-8 items-center justify-between mb-1.5">
-            {visit?.verified ? (
-              <span title="Visita verificata: eri lì" className="-ml-1">
-                <VerifiedBadge size={34} />
-              </span>
-            ) : (
-              <span
-                className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-black text-white shadow-sm ring-2 ring-white dark:ring-gray-900 ${
-                  visited ? 'bg-gradient-to-br from-green-400 to-green-600' : 'bg-gradient-to-br from-mc-red to-red-700'
-                }`}
-              >
-                {visited ? '✓' : 'M'}
-              </span>
-            )}
-            {distanceKm !== undefined && (
-              <span className="text-[0.65rem] font-bold text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 px-2 py-0.5 rounded-full">
-                {formatDistance(distanceKm)}
-              </span>
-            )}
-          </div>
-          <p className="font-bold text-sm text-gray-800 dark:text-gray-100 truncate">
+      <div className={`flex w-56 flex-shrink-0 flex-col gap-3 rounded-card border bg-mz-surface p-4 text-left ${tone.replace(/bg-S+/g, '').replace(/dark:bg-S+/g, '')}`}>
+        <div className="flex items-center justify-between gap-2">
+          {visit?.verified ? (
+            <VerifiedBadge size={28} />
+          ) : (
+            <Icon name="check" size={14} stroke={3} className={visited ? 'rounded-full bg-mz-green p-1.5 text-white' : 'rounded-full border-2 border-mz-line p-1.5 text-transparent'} />
+          )}
+          {distanceKm !== undefined && (
+            <span className="rounded-full bg-mz-surface-2 px-2.5 py-1 text-xs font-bold text-mz-text">{formatDistance(distanceKm)}</span>
+          )}
+        </div>
+        <div className="flex flex-col gap-0.5">
+          <p className="truncate font-display text-[19px] font-semibold leading-tight text-mz-text">
             {kind && <span title={kind.label} className="mr-1">{kind.emoji}</span>}
             {shortMcName(mc.name)}
           </p>
-          <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{mc.city}</p>
-        </button>
-        <div className="mt-auto mx-3 mb-3 flex flex-col gap-1.5">
-          {offerVerify && verifyButton('flex py-1.5 text-xs')}
-          <button
-            onClick={() => focusOnMap(mc.id)}
-            className="flex items-center justify-center gap-1 text-xs font-semibold text-mc-red bg-mc-red/10 dark:bg-mc-red/20 py-1.5 rounded-full active:scale-[0.96] transition-transform"
-          >
-            🗺️ Sulla mappa
-          </button>
+          <p className="truncate text-sm text-mz-muted">{mc.city}</p>
         </div>
+        <span className={`inline-flex items-center gap-1.5 text-xs font-bold ${stateTone}`}>
+          <span className="h-2 w-2 flex-none rounded-full bg-current" />
+          {stateLabel}
+        </span>
+        {offerVerify && verifyButton('flex py-1.5 text-xs rounded-full')}
+        {visited ? (
+          <SecondaryButton size="md" onClick={() => focusOnMap(mc.id)} className="text-sm">
+            <Icon name="map" size={16} /> Sulla mappa
+          </SecondaryButton>
+        ) : (
+          <PrimaryButton size="md" onClick={() => requestToggle(mc.id)} className="text-sm">
+            <Icon name="check" size={16} stroke={2.6} /> Segna visita
+          </PrimaryButton>
+        )}
       </div>
     );
   }
