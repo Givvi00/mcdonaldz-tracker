@@ -51,6 +51,8 @@ export interface SegmentOption<T> {
   label: string;
   /** A coloured dot before the label (the status filters) */
   dot?: string;
+  /** E.g. "Distanza" with no position yet: shown greyed out, not selectable */
+  disabled?: boolean;
 }
 
 /** One choice among a few: a surface track with the chosen one lifted. Scrolls sideways when the options do not fit */
@@ -85,10 +87,11 @@ export function Segmented<T>({
             type="button"
             role="radio"
             aria-checked={selected}
-            onClick={() => onChange(o.value)}
-            className={`inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-[14px] px-4 text-sm font-bold transition-colors ${
+            disabled={o.disabled}
+            onClick={() => !o.disabled && onChange(o.value)}
+            className={`inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-[14px] px-4 text-sm font-bold transition-colors disabled:opacity-40 ${
               stretch ? 'flex-1' : 'flex-none'
-            } ${selected ? 'bg-mz-active text-mz-text' : 'text-mz-muted'}`}
+            } ${selected && !o.disabled ? 'bg-mz-active text-mz-text' : 'text-mz-muted'}`}
           >
             {o.dot && <span className="h-2 w-2 flex-none rounded-full" style={{ background: o.dot }} />}
             {o.label}

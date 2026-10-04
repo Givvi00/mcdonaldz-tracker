@@ -104,10 +104,12 @@ export function McdonaldCard({ mc, distanceKm, variant = 'list' }: Props) {
 
   return (
     <>
+      {/* DESIGN.md "Card ristorante": il corpo apre il Dettaglio (non ancora costruito, passo 7: per ora resta
+          inerte, niente onClick/cursor-pointer che promettano un tocco che non fa nulla); il bottone è l'unico
+          gesto, un tocco solo come nella compatta. */}
       <div
-        className="cursor-pointer rounded-card border border-mz-line bg-mz-surface p-4 text-left transition-transform active:scale-[0.98]"
+        className="rounded-card border border-mz-line bg-mz-surface p-4 text-left"
         style={visit?.verified ? { borderColor: 'rgb(var(--mz-blue) / 0.5)' } : visited ? { borderColor: 'rgb(var(--mz-green) / 0.4)' } : undefined}
-        onClick={() => requestToggle(mc.id)}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
@@ -171,11 +173,20 @@ export function McdonaldCard({ mc, distanceKm, variant = 'list' }: Props) {
                 <Icon name="check" size={14} stroke={3} />
               </span>
             ) : (
-              <span className="block h-[26px] w-[26px] rounded-full border-2 border-mz-red-light" aria-label="Segna visita" />
+              <span className="block h-[26px] w-[26px] rounded-full border-2 border-mz-red-light" />
             )}
             {distanceKm !== undefined && <Chip className="whitespace-nowrap">{formatDistance(distanceKm)}</Chip>}
           </div>
         </div>
+        {visited ? (
+          <SecondaryButton size="md" onClick={() => focusOnMap(mc.id)} className="mt-3 w-full text-sm">
+            <Icon name="map" size={16} /> Sulla mappa
+          </SecondaryButton>
+        ) : (
+          <PrimaryButton size="md" onClick={() => requestToggle(mc.id)} className="mt-3 w-full text-sm">
+            <Icon name="check" size={16} stroke={2.6} /> Segna visita
+          </PrimaryButton>
+        )}
       </div>
       {editingDate && visit && (
         <VisitDateSheet

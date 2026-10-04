@@ -41,6 +41,9 @@ export function Lista() {
   const [sortBy, setSortBy] = useState<SortBy>('distance');
   const canSortByDistance = userPosition !== null;
   const sortByDistance = sortBy === 'distance' && canSortByDistance;
+  // Without a position (denied, unsupported, still loading) "Distanza" stays visible but greyed out and inert,
+  // exactly like the old Home: the choice is not lost, it simply has nothing to sort by yet
+  const sortOptions = SORT_OPTIONS.map(o => (o.value === 'distance' ? { ...o, disabled: !canSortByDistance } : o));
 
   // The phone's own back gesture/button pops this entry: back to the Home, never out of the app
   useEffect(() => {
@@ -110,7 +113,7 @@ export function Lista() {
             </span>
             <Icon name="chevronRight" size={16} className="flex-none text-mz-muted" />
           </button>
-          <Segmented options={SORT_OPTIONS} value={sortBy} onChange={setSortBy} label="Ordinamento" />
+          <Segmented options={sortOptions} value={sortBy} onChange={setSortBy} label="Ordinamento" />
         </div>
 
         <RegionSheet open={sheetOpen} regions={regionStats} selected={filterRegion} onSelect={setFilterRegion} onClose={() => setSheetOpen(false)} />
