@@ -172,8 +172,8 @@ function App() {
         style={{ paddingBottom: 'max(var(--safe-bottom), 10px)' }}
       >
         {NAV_ITEMS.map(({ tab, icon, label }) => {
-          // The Lista is reached from Home's "Tutti i ristoranti", not its own nav item: Home stays lit there
-          const active = selectedTab === tab || (tab === 'home' && selectedTab === 'list');
+          // The Lista is the other view of the Mappa (same header, same interruttore): no nav item of its own, Mappa stays lit there
+          const active = selectedTab === tab || (tab === 'map' && selectedTab === 'list');
           // The dot: stamps and regions not seen yet on Stats, leaderboard news on Amici (not while you are looking)
           const dot = tab === 'stats' ? unseen.length : tab === 'friends' && !active ? friendNews.length : 0;
           return (

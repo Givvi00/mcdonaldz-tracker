@@ -16,7 +16,7 @@ import { canOfferVerify } from '@/services/gpsCheck';
 import { distanceKm, formatDistance } from '@/utils/geo';
 import { restaurantKind } from '@/utils/foodTheme';
 import { Icon } from '@/components/ui/Icon';
-import { Chip, PrimaryButton, SecondaryButton } from '@/components/ui/primitives';
+import { Chip, MapListSwitch, PrimaryButton, SecondaryButton } from '@/components/ui/primitives';
 import type { McDonald } from '@shared/types';
 
 const OSM_TILES = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -285,18 +285,7 @@ export function MapView() {
               className="min-w-0 flex-1 border-0 bg-transparent text-[15px] text-mz-text placeholder:text-mz-muted focus:outline-none"
             />
           </label>
-          <div className="flex flex-none gap-1 rounded-[18px] border border-mz-line bg-mz-surface p-1 shadow-md">
-            <span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-mz-yellow text-mz-on-yellow" aria-current="page" aria-label="Vista mappa">
-              <Icon name="map" size={20} stroke={2.2} />
-            </span>
-            <button
-              onClick={() => setSelectedTab('list')}
-              aria-label="Vista lista"
-              className="flex h-11 w-11 items-center justify-center rounded-[14px] text-mz-muted"
-            >
-              <Icon name="list" size={20} stroke={2.2} />
-            </button>
-          </div>
+          <MapListSwitch value="map" onChange={v => setSelectedTab(v)} />
         </div>
         <StatusFilter value={filterVisited} onChange={setFilterVisited} includeNew className="shadow-md" />
         {newOnes.length > 0 && !searchQuery && (
@@ -433,6 +422,11 @@ export function MapView() {
               >
                 <Icon name="navigation" size={22} />
                 {selectedVisited && !selectedOfferVerify && 'Indicazioni'}
+              </SecondaryButton>
+            )}
+            {selectedVisited && (
+              <SecondaryButton onClick={() => requestToggle(selectedMc.id)} aria-label="Togli visita" className="w-[52px] flex-none px-0">
+                <Icon name="trash" size={20} />
               </SecondaryButton>
             )}
           </div>

@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useMcdonaldStore } from '@/store/mcdonaldStore';
 import { McdonaldCard } from '@/components/McdonaldCard';
 import { RegionSheet } from '@/components/RegionSheet';
 import { StatusFilter } from '@/components/StatusFilter';
 import { EmptyTray } from '@/components/EmptyTray';
 import { Icon } from '@/components/ui/Icon';
-import { Segmented, type SegmentOption } from '@/components/ui/primitives';
+import { MapListSwitch, Segmented, type SegmentOption } from '@/components/ui/primitives';
 import { distanceKm } from '@/utils/geo';
 
 type SortBy = 'distance' | 'name' | 'recent';
@@ -17,9 +17,9 @@ const SORT_OPTIONS: SegmentOption<SortBy>[] = [
 ];
 
 /**
- * DESIGN.md "Lista" (passo 5): stessa ricerca/filtri/regione della Home di prima, ora condivisi con la Mappa
- * tramite lo store (getFilteredMcdonalds). La freccia indietro torna alla Home e consuma la voce di history che
- * push-iamo all'apertura, così anche il tasto indietro del telefono torna alla Home invece di uscire dall'app.
+ * DESIGN.md "Lista" (passo 5): stessa testata della Mappa (ricerca + interruttore Mappa/Lista, qui su Lista), più
+ * menu regione e ordinamento. Non è una schermata a parte con un suo Indietro: è l'altra veduta dello stesso
+ * elenco filtrato, si cambia vista col medesimo interruttore in entrambe.
  */
 export function Lista() {
   const {
@@ -45,15 +45,6 @@ export function Lista() {
   // exactly like the old Home: the choice is not lost, it simply has nothing to sort by yet
   const sortOptions = SORT_OPTIONS.map(o => (o.value === 'distance' ? { ...o, disabled: !canSortByDistance } : o));
 
-  // The phone's own back gesture/button pops this entry: back to the Home, never out of the app
-  useEffect(() => {
-    window.history.pushState({ mz: 'list' }, '');
-    const onPopState = () => setSelectedTab('home');
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, [setSelectedTab]);
-  const goBack = () => window.history.back();
-
   const matching = getFilteredMcdonalds();
   const filtered = userPosition
     ? matching.map(mc => ({ ...mc, distanceKm: distanceKm(userPosition.lat, userPosition.lon, mc.lat, mc.lon) }))
@@ -78,13 +69,6 @@ export function Lista() {
     <div className="flex h-full flex-col bg-mz-bg">
       <div className="flex flex-none flex-col gap-2.5 px-5 pb-3" style={{ paddingTop: 'max(var(--safe-top), 16px)' }}>
         <div className="flex items-center gap-2.5">
-          <button
-            onClick={goBack}
-            aria-label="Torna alla Home"
-            className="flex h-14 w-14 flex-none items-center justify-center rounded-[18px] border border-mz-line bg-mz-surface text-mz-text active:scale-95"
-          >
-            <Icon name="chevronLeft" size={22} />
-          </button>
           <label className="flex min-h-14 flex-1 items-center gap-2.5 rounded-[18px] border border-mz-line bg-mz-surface px-3.5 text-mz-muted">
             <Icon name="search" size={20} />
             <input
@@ -95,6 +79,7 @@ export function Lista() {
               className="min-w-0 flex-1 border-0 bg-transparent text-[15px] text-mz-text placeholder:text-mz-muted focus:outline-none"
             />
           </label>
+          <MapListSwitch value="list" onChange={v => setSelectedTab(v)} />
         </div>
         <StatusFilter value={filterVisited} onChange={setFilterVisited} includeNew />
       </div>

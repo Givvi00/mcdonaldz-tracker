@@ -1,6 +1,7 @@
 // The shared pieces of the redesign (DESIGN.md, "Forme, spazi, tocco" and "Componenti ricorrenti"): one look for
 // buttons, chips, segmented controls, cards and progress bars, so every screen is built from the same parts.
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { Icon } from '@/components/ui/Icon';
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { size?: 'md' | 'lg' };
 
@@ -98,6 +99,36 @@ export function Segmented<T>({
           </button>
         );
       })}
+    </div>
+  );
+}
+
+/**
+ * DESIGN.md "Interruttore Mappa/Lista": due icone in un contenitore, attivo giallo. Stessa testata su Mappa e
+ * Lista (sono due vedute dello stesso elenco filtrato): il controllo resta visibile e acceso su entrambe, così
+ * passare dall'una all'altra non "esce" da niente e non serve un bottone Indietro.
+ */
+export function MapListSwitch({ value, onChange, className = '' }: { value: 'map' | 'list'; onChange: (value: 'map' | 'list') => void; className?: string }) {
+  const options: Array<{ value: 'map' | 'list'; label: string; icon: 'map' | 'list' }> = [
+    { value: 'map', label: 'Vista mappa', icon: 'map' },
+    { value: 'list', label: 'Vista lista', icon: 'list' },
+  ];
+  return (
+    <div className={`flex flex-none gap-1 rounded-[18px] border border-mz-line bg-mz-surface p-1 shadow-md ${className}`}>
+      {options.map(o => (
+        <button
+          key={o.value}
+          type="button"
+          onClick={() => onChange(o.value)}
+          aria-label={o.label}
+          aria-current={value === o.value ? 'page' : undefined}
+          className={`flex h-11 w-11 items-center justify-center rounded-[14px] ${
+            value === o.value ? 'bg-mz-yellow text-mz-on-yellow' : 'text-mz-muted'
+          }`}
+        >
+          <Icon name={o.icon} size={20} stroke={2.2} />
+        </button>
+      ))}
     </div>
   );
 }
