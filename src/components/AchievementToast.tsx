@@ -81,7 +81,7 @@ export function AchievementToast() {
         <button
           onClick={close}
           aria-label="Chiudi"
-          className="absolute top-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/10 text-gray-800 active:scale-95 transition-transform"
+          className="absolute top-2 right-2 flex h-11 w-11 items-center justify-center rounded-full bg-black/10 text-gray-800 active:scale-95 transition-transform"
         >
           <Icon name="close" size={16} />
         </button>

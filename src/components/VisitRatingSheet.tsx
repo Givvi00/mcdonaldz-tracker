@@ -31,7 +31,7 @@ export function VisitRatingSheet({ name, initial, onSave, onClose, aboveCelebrat
       >
         <div className="flex items-center justify-between pb-1">
           <h3 className="font-display font-bold text-mz-text">Come ti sei trovato?</h3>
-          <button onClick={onClose} aria-label="Chiudi" className="flex h-8 w-8 items-center justify-center rounded-full bg-mz-surface-2 text-mz-muted">
+          <button onClick={onClose} aria-label="Chiudi" className="flex h-11 w-11 items-center justify-center rounded-full bg-mz-surface-2 text-mz-muted">
             <Icon name="close" size={16} />
           </button>
         </div>

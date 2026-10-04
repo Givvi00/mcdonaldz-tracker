@@ -43,7 +43,7 @@ export function VisitDateSheet({ name, visitedAt, onSave, onClose }: Props) {
           <button
             onClick={onClose}
             aria-label="Chiudi"
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-300"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-300"
           >
             <Icon name="close" size={16} />
           </button>

@@ -197,7 +197,7 @@ export function MapView() {
           width: 18px;
           height: 18px;
           border-radius: 50%;
-          background: #2F6BE0;
+          background: #5B9BFF;
           border: 3px solid white;
           box-shadow: 0 0 0 6px rgba(91,155,255,0.3), 0 2px 6px rgba(0,0,0,0.4);
         "></div>
@@ -374,7 +374,7 @@ export function MapView() {
                 {selectedDistance !== undefined && ` · ${formatDistance(selectedDistance)} da te`}
               </span>
             </div>
-            <button onClick={() => setSelectedId(null)} aria-label="Chiudi" className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-mz-surface-2 text-mz-muted">
+            <button onClick={() => setSelectedId(null)} aria-label="Chiudi" className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-mz-surface-2 text-mz-muted">
               <Icon name="close" size={16} />
             </button>
           </div>

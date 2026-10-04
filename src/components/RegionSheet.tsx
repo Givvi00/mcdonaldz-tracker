@@ -36,7 +36,7 @@ export function RegionSheet({ open, regions, selected, onSelect, onClose }: Prop
           <button
             onClick={onClose}
             aria-label="Chiudi"
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-mz-surface-2 text-mz-muted"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-mz-surface-2 text-mz-muted"
           >
             <Icon name="close" size={16} />
           </button>

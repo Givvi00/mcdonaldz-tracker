@@ -127,7 +127,7 @@ export function InstallPrompt() {
       <button
         onClick={dismiss}
         aria-label="Non ora"
-        className="absolute top-2 right-2 flex h-8 w-8 items-center justify-center rounded-full text-gray-500 dark:text-gray-400 active:scale-95 transition-transform"
+        className="absolute top-2 right-2 flex h-11 w-11 items-center justify-center rounded-full text-gray-500 dark:text-gray-400 active:scale-95 transition-transform"
       >
         <Icon name="close" size={16} />
       </button>

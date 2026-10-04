@@ -46,7 +46,7 @@ export function ShareSheet({ name, data, rows, onClose }: Props) {
       >
         <div className="flex items-center justify-between">
           <h2 className="font-display text-xl font-bold text-mz-text">Condividi</h2>
-          <button onClick={onClose} aria-label="Chiudi" className="flex h-8 w-8 items-center justify-center rounded-full bg-mz-surface-2 text-mz-muted">
+          <button onClick={onClose} aria-label="Chiudi" className="flex h-11 w-11 items-center justify-center rounded-full bg-mz-surface-2 text-mz-muted">
             <Icon name="close" size={16} />
           </button>
         </div>

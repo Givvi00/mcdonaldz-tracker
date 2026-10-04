@@ -5,6 +5,50 @@ cosa è cambiato, cosa è stato saltato (e perché), come provarlo dal telefono.
 
 In cima i passi ad alto rischio (provarli per primi): **Mappa**, poi **Segna visita**, poi **Ingresso**.
 
+## Mappa — commit "Redesign step 6: Mappa"
+
+**Cosa cambia:**
+- Interruttore Mappa/Lista in alto (icone mappa/lista in una pillola, come Lista.html): tocca "lista" per aprire la Lista.
+- Ricerca e filtro di stato (Tutti/Da visitare/Visitati/Verificati/Nuovi) spostati nello store, condivisi con la Lista: cercare o filtrare in un posto vale anche nell'altro.
+- Scheda fissa in basso al posto del popup di Leaflet: nome, città/regione, distanza, stato, badge (Nuovo/Chiuso/data visita/×N visite), bottone giallo "Segna visita" (un tocco solo) e bottone "Indicazioni" (icona, si allarga con l'etichetta solo se è l'unico bottone della riga), "Verifica ora" quando sembri lì.
+- Pin a goccia (come da design/reference/Mappa.html): rosso da visitare, verde con spunta visitato, sigillo blu per verificato; quello selezionato si ingrandisce con anello giallo. I cluster restano come prima.
+- `src/utils/mapMarkers.ts`: tolte le funzioni per il vecchio popup HTML (`popupHtml`, `markerBackground`, `markerSymbol`), aggiunte `pinColor`/`pinMarkup` per il nuovo pin. Il nome del ristorante ora arriva alla scheda come testo React interpolato, mai come stringa HTML costruita a mano: non c'è più un punto dove un nome potrebbe iniettare HTML (prima la protezione era un escape manuale, testato a parte; ora la scheda non costruisce più HTML da testo libero).
+
+**Cosa NON è cambiato:** `services/db.ts`, `account.ts`, `sync.ts`, `friends.ts`, `regions.ts`, `gpsCheck.ts` — zero modifiche. Segnare una visita, verificarla, cambiarne la data: stessa logica di prima, stesse funzioni dello store (`requestToggle`, `verifyVisit`, `changeVisitDate`), solo la mappa ora le richiama da una scheda invece che da un popup Leaflet.
+
+**Come l'ho provato:** typecheck, build, `npm run test:data` (due script adattati al nuovo `mapMarkers.ts`, stesso numero di controlli), prova dal vivo in `?demo` — toccato un pin "da visitare", comparsa la scheda, "Segna visita" ha segnato subito e aperto il foglio di voto (stesso comportamento di Lista/Home), il pin è diventato verde con spunta; passaggio Mappa→Lista→Mappa dall'interruttore; scuro e chiaro; 390px e 360px tramite iframe (la finestra di Chrome non si ridimensiona in questo ambiente) — trovato e corretto un bug reale: a 360px "Segna visita" andava a capo su due righe perché il bottone "Indicazioni" teneva anche lui metà riga con l'etichetta; ora "Indicazioni" è solo icona quando condivide la riga con un altro bottone, come nel riferimento.
+
+**Da controllare tu dal telefono:**
+- Indirizzo normale, solo guardare (mai toccare "Segna visita" con l'account vero): la mappa si apre, i pin hanno la forma e i colori giusti, il tocco su un pin apre la scheda in basso.
+- `?demo`: tocca un pin "da visitare" → "Segna visita" → la scheda passa a "Visitato" e si apre il foglio voto; tocca "Indicazioni" su un ristorante aperto (apre Google/Apple Maps — su questo va verificato che il link si apra davvero sul telefono, cosa che da qui non posso provare); passa da Mappa a Lista e viceversa con l'interruttore in alto.
+
+**Confronto puntuale con `design/reference/Mappa.html`** (fatto prima di riprendere i passi rimasti):
+- Forma, bordo bianco, colori rosso/verde/spunta dei pin normali: uguali al riferimento.
+- Anello giallo del pin selezionato: stesso raggio (24) e spessore (3) del riferimento; nel riferimento il pin intero si allarga con `scale(1.35)`, nell'app invece la dimensione passa da 32 a 44px — stesso effetto visivo, tecnica diversa (resta così, è equivalente).
+- **Differenza rimasta — pin verificato**: nel riferimento il verificato è la stessa goccia degli altri pin, ma blu con un bagliore (`filter: drop-shadow` + alone azzurro) e una stellina scintillante in alto a destra. Nell'app invece uso il sigillo rotondo blu (`verifiedSealMarkup`, lo stesso già usato nel Dettaglio e altrove) al posto della goccia blu con bagliore. È una scelta deliberata già presa prima di questo confronto — coerenza con il sigillo usato nel resto dell'app invece di una terza forma di pin solo per la mappa — ma visivamente non è identica al mockup: non la cambio ora, la segnalo qui.
+- **Piccola differenza — pallino "la mia posizione"**: riferimento `#5B9BFF` con alone `rgba(91,155,255,.3)`; nell'app era `#2F6BE0` (leggermente più scuro/saturo). **Corretto nella revisione finale.**
+
+---
+
+## Segna visita (foglio + Dettaglio) — commit "Redesign step 7: Segna visita (foglio Visita segnata, Dettaglio)"
+
+**Cosa cambia:**
+- Nuovo foglio **"Visita segnata!"** (`src/components/VisitaSegnataSheet.tsx`): compare appena segni una visita (sopra l'eventuale festa di livello/regione/timbro, come prima), con progresso verso il prossimo livello, voto facoltativo (Dentro/McDrive + le stesse categorie a stelle di sempre), "Cambia data" (nascosto per le visite verificate: la data è fissa), "Fatto". Sostituisce il vecchio foglio di voto da solo (`AutoRatingPrompt.tsx` ora mostra questo invece di `VisitRatingSheet` direttamente).
+- Nuova schermata **Dettaglio** (`src/pages/Dettaglio.tsx`), a tutto schermo sopra qualunque scheda: tocco sul corpo di una card (non sul bottone) in Home, Lista e carosello "Vicino a te" la apre. Da visitare: stato, "Portami lì", il riquadro "Il sigillo blu arriva da solo", bottone "Segna visita" in fondo. Visitato/verificato: sigillo (fisso se verificato) con data, "Verifica ora" se sei lì, il tuo voto (si salva da solo, categoria per categoria), numero di visite.
+- Le stelle di voto (`VisitRatingForm.tsx`, nuovo, estratto da `VisitRatingSheet.tsx` così lo stesso modulo serve sia al foglio "Vota" a sé sia al foglio "Visita segnata" sia al Dettaglio) e tutto il resto sono passati ai token mz-*.
+
+**Saltato, annotato come da regola 2:** il bottone "Segna un'altra visita" del Dettaglio (per un ristorante già visitato) non c'è. Nel mockup serve ad aggiungere un ritorno in più, ma nell'app un ritorno in più si conta solo da solo (GPS, `autoCheckin`/`addCheckin` in `services/db.ts`) — non esiste oggi un modo manuale di aggiungerne uno, e crearne uno significherebbe inventare una nuova regola di conteggio visite. Il Dettaglio mostra comunque il numero di visite già fatte (×N), sola lettura.
+
+**Cosa NON è cambiato:** `services/db.ts`, `account.ts`, `sync.ts`, `achievements.ts`, `regions.ts`, `gpsCheck.ts` — zero modifiche. `requestToggle`, `verifyVisit`, `changeVisitDate`, `rateVisit` sono le stesse funzioni dello store di sempre; il Dettaglio e il nuovo foglio le chiamano, non le reimplementano. L'unica aggiunta allo store è `detailId`/`openDetail`/`closeDetail`: stato di sola navigazione (quale scheda è aperta), non logica di visite.
+
+**Come l'ho provato:** typecheck, build, `test:data` tutti verdi; dal vivo in `?demo` — tocco sul corpo di una card in Lista apre il Dettaglio di un "da visitare", "Segna visita" apre "Visita segnata!" sopra, votate le 4 categorie (una stella alla volta: ho anche scoperto che cliccarle tutte e 4 nello stesso istante via script perde i voti per una corsa tra gli aggiornamenti di stato di React — un utente vero, che tocca una stella alla volta, non lo vede mai) e confermato che "Media: 3.0 ★" resta sul Dettaglio dopo aver chiuso il foglio; "Cambia data" presente solo per le non verificate; scuro e chiaro; 360px (il foglio "Visita segnata" ci sta tutto senza scorrere, "Fatto" resta visibile).
+
+**Da controllare tu dal telefono:**
+- `?demo`: apri un Dettaglio da "Nuovi" o da un filtro, segna la visita, vota, cambia la data, chiudi col "Fatto" e riapri lo stesso Dettaglio per vedere che tutto è rimasto (voto, data, "Visitato").
+- Indirizzo normale, solo guardare: apri un Dettaglio di un ristorante già visitato o verificato e controlla che sigillo/data/voto/numero visite mostrino i tuoi dati veri correttamente — senza toccare "Segna visita" né le stelle (altrimenti scrivi un voto vero).
+
+---
+
 ## Prima di cominciare l'Ingresso (passo ad alto rischio, regola 4)
 
 **Cosa cambio:** solo l'aspetto, come dice la regola 3. Nessuna modifica a `services/account.ts`, al flusso dei passi
@@ -81,50 +125,6 @@ i miei occhi — mettilo nella lista di sotto.
 
 Indirizzo normale: `http://192.168.1.180:5180/mcdonaldz-tracker/` (i tuoi dati veri — solo guardare, mai "Segna visita").
 Indirizzo di prova, senza toccare i dati veri: `http://192.168.1.180:5180/mcdonaldz-tracker/?demo`.
-
----
-
-## Mappa — commit "Redesign step 6: Mappa"
-
-**Cosa cambia:**
-- Interruttore Mappa/Lista in alto (icone mappa/lista in una pillola, come Lista.html): tocca "lista" per aprire la Lista.
-- Ricerca e filtro di stato (Tutti/Da visitare/Visitati/Verificati/Nuovi) spostati nello store, condivisi con la Lista: cercare o filtrare in un posto vale anche nell'altro.
-- Scheda fissa in basso al posto del popup di Leaflet: nome, città/regione, distanza, stato, badge (Nuovo/Chiuso/data visita/×N visite), bottone giallo "Segna visita" (un tocco solo) e bottone "Indicazioni" (icona, si allarga con l'etichetta solo se è l'unico bottone della riga), "Verifica ora" quando sembri lì.
-- Pin a goccia (come da design/reference/Mappa.html): rosso da visitare, verde con spunta visitato, sigillo blu per verificato; quello selezionato si ingrandisce con anello giallo. I cluster restano come prima.
-- `src/utils/mapMarkers.ts`: tolte le funzioni per il vecchio popup HTML (`popupHtml`, `markerBackground`, `markerSymbol`), aggiunte `pinColor`/`pinMarkup` per il nuovo pin. Il nome del ristorante ora arriva alla scheda come testo React interpolato, mai come stringa HTML costruita a mano: non c'è più un punto dove un nome potrebbe iniettare HTML (prima la protezione era un escape manuale, testato a parte; ora la scheda non costruisce più HTML da testo libero).
-
-**Cosa NON è cambiato:** `services/db.ts`, `account.ts`, `sync.ts`, `friends.ts`, `regions.ts`, `gpsCheck.ts` — zero modifiche. Segnare una visita, verificarla, cambiarne la data: stessa logica di prima, stesse funzioni dello store (`requestToggle`, `verifyVisit`, `changeVisitDate`), solo la mappa ora le richiama da una scheda invece che da un popup Leaflet.
-
-**Come l'ho provato:** typecheck, build, `npm run test:data` (due script adattati al nuovo `mapMarkers.ts`, stesso numero di controlli), prova dal vivo in `?demo` — toccato un pin "da visitare", comparsa la scheda, "Segna visita" ha segnato subito e aperto il foglio di voto (stesso comportamento di Lista/Home), il pin è diventato verde con spunta; passaggio Mappa→Lista→Mappa dall'interruttore; scuro e chiaro; 390px e 360px tramite iframe (la finestra di Chrome non si ridimensiona in questo ambiente) — trovato e corretto un bug reale: a 360px "Segna visita" andava a capo su due righe perché il bottone "Indicazioni" teneva anche lui metà riga con l'etichetta; ora "Indicazioni" è solo icona quando condivide la riga con un altro bottone, come nel riferimento.
-
-**Da controllare tu dal telefono:**
-- Indirizzo normale, solo guardare (mai toccare "Segna visita" con l'account vero): la mappa si apre, i pin hanno la forma e i colori giusti, il tocco su un pin apre la scheda in basso.
-- `?demo`: tocca un pin "da visitare" → "Segna visita" → la scheda passa a "Visitato" e si apre il foglio voto; tocca "Indicazioni" su un ristorante aperto (apre Google/Apple Maps — su questo va verificato che il link si apra davvero sul telefono, cosa che da qui non posso provare); passa da Mappa a Lista e viceversa con l'interruttore in alto.
-
-**Confronto puntuale con `design/reference/Mappa.html`** (fatto prima di riprendere i passi rimasti):
-- Forma, bordo bianco, colori rosso/verde/spunta dei pin normali: uguali al riferimento.
-- Anello giallo del pin selezionato: stesso raggio (24) e spessore (3) del riferimento; nel riferimento il pin intero si allarga con `scale(1.35)`, nell'app invece la dimensione passa da 32 a 44px — stesso effetto visivo, tecnica diversa (resta così, è equivalente).
-- **Differenza rimasta — pin verificato**: nel riferimento il verificato è la stessa goccia degli altri pin, ma blu con un bagliore (`filter: drop-shadow` + alone azzurro) e una stellina scintillante in alto a destra. Nell'app invece uso il sigillo rotondo blu (`verifiedSealMarkup`, lo stesso già usato nel Dettaglio e altrove) al posto della goccia blu con bagliore. È una scelta deliberata già presa prima di questo confronto — coerenza con il sigillo usato nel resto dell'app invece di una terza forma di pin solo per la mappa — ma visivamente non è identica al mockup: non la cambio ora, la segnalo qui.
-- **Piccola differenza — pallino "la mia posizione"**: riferimento `#5B9BFF` con alone `rgba(91,155,255,.3)`; nell'app `#2F6BE0` (leggermente più scuro/saturo) con lo stesso alone. Scorretto da poco, da correggere nella revisione finale.
-
----
-
-## Segna visita (foglio + Dettaglio) — commit "Redesign step 7: Segna visita (foglio Visita segnata, Dettaglio)"
-
-**Cosa cambia:**
-- Nuovo foglio **"Visita segnata!"** (`src/components/VisitaSegnataSheet.tsx`): compare appena segni una visita (sopra l'eventuale festa di livello/regione/timbro, come prima), con progresso verso il prossimo livello, voto facoltativo (Dentro/McDrive + le stesse categorie a stelle di sempre), "Cambia data" (nascosto per le visite verificate: la data è fissa), "Fatto". Sostituisce il vecchio foglio di voto da solo (`AutoRatingPrompt.tsx` ora mostra questo invece di `VisitRatingSheet` direttamente).
-- Nuova schermata **Dettaglio** (`src/pages/Dettaglio.tsx`), a tutto schermo sopra qualunque scheda: tocco sul corpo di una card (non sul bottone) in Home, Lista e carosello "Vicino a te" la apre. Da visitare: stato, "Portami lì", il riquadro "Il sigillo blu arriva da solo", bottone "Segna visita" in fondo. Visitato/verificato: sigillo (fisso se verificato) con data, "Verifica ora" se sei lì, il tuo voto (si salva da solo, categoria per categoria), numero di visite.
-- Le stelle di voto (`VisitRatingForm.tsx`, nuovo, estratto da `VisitRatingSheet.tsx` così lo stesso modulo serve sia al foglio "Vota" a sé sia al foglio "Visita segnata" sia al Dettaglio) e tutto il resto sono passati ai token mz-*.
-
-**Saltato, annotato come da regola 2:** il bottone "Segna un'altra visita" del Dettaglio (per un ristorante già visitato) non c'è. Nel mockup serve ad aggiungere un ritorno in più, ma nell'app un ritorno in più si conta solo da solo (GPS, `autoCheckin`/`addCheckin` in `services/db.ts`) — non esiste oggi un modo manuale di aggiungerne uno, e crearne uno significherebbe inventare una nuova regola di conteggio visite. Il Dettaglio mostra comunque il numero di visite già fatte (×N), sola lettura.
-
-**Cosa NON è cambiato:** `services/db.ts`, `account.ts`, `sync.ts`, `achievements.ts`, `regions.ts`, `gpsCheck.ts` — zero modifiche. `requestToggle`, `verifyVisit`, `changeVisitDate`, `rateVisit` sono le stesse funzioni dello store di sempre; il Dettaglio e il nuovo foglio le chiamano, non le reimplementano. L'unica aggiunta allo store è `detailId`/`openDetail`/`closeDetail`: stato di sola navigazione (quale scheda è aperta), non logica di visite.
-
-**Come l'ho provato:** typecheck, build, `test:data` tutti verdi; dal vivo in `?demo` — tocco sul corpo di una card in Lista apre il Dettaglio di un "da visitare", "Segna visita" apre "Visita segnata!" sopra, votate le 4 categorie (una stella alla volta: ho anche scoperto che cliccarle tutte e 4 nello stesso istante via script perde i voti per una corsa tra gli aggiornamenti di stato di React — un utente vero, che tocca una stella alla volta, non lo vede mai) e confermato che "Media: 3.0 ★" resta sul Dettaglio dopo aver chiuso il foglio; "Cambia data" presente solo per le non verificate; scuro e chiaro; 360px (il foglio "Visita segnata" ci sta tutto senza scorrere, "Fatto" resta visibile).
-
-**Da controllare tu dal telefono:**
-- `?demo`: apri un Dettaglio da "Nuovi" o da un filtro, segna la visita, vota, cambia la data, chiudi col "Fatto" e riapri lo stesso Dettaglio per vedere che tutto è rimasto (voto, data, "Visitato").
-- Indirizzo normale, solo guardare: apri un Dettaglio di un ristorante già visitato o verificato e controlla che sigillo/data/voto/numero visite mostrino i tuoi dati veri correttamente — senza toccare "Segna visita" né le stelle (altrimenti scrivi un voto vero).
 
 ---
 
@@ -232,3 +232,42 @@ Confermato durante questo passo (richiesto esplicitamente): il bottone per aggiu
 **Decisione: non ho toccato `public/sw.js`.** Il caso reale di "primo avvio offline" (hai già usato l'app online almeno una volta, poi la apri senza rete) funziona già bene, provato sopra. L'unico modo per coprire anche una schermata mai aperta prima di andare offline sarebbe precaricare in anticipo *tutti* i file JS di ogni schermata (non solo quelli visitati) — ma i loro nomi cambiano a ogni build (`index-xxxxx.js`) e per saperli in anticipo servirebbe generare l'elenco durante la build e iniettarlo in `sw.js` (toccare `vite.config.ts` o lo script di build, non il solo `sw.js`). È più di una piccola modifica, quindi per la regola 6 non l'ho fatta: resta qui descritta, nel caso tu voglia farla fare in un lavoro a sé.
 
 **Da controllare tu dal telefono:** apri l'app online almeno una volta (come fai di solito), poi mettila in modalità aereo e riaprila: deve funzionare come nella prova sopra. Se invece provi su un telefono che non ha mai aperto l'app nemmeno una volta, in modalità aereo, vedrai la pagina di errore del browser — è l'unico caso in cui è normale vederla.
+
+---
+
+## Revisione finale — commit "Redesign step 14: revisione finale"
+
+**Controlli fatti contro DESIGN.md, su tutte le schermate toccate nei passi precedenti:**
+- **Parole vietate**: cercata "salvataggi"/"backup" in tutto `src/` — compaiono solo come nomi interni di variabili in `services/db.ts` (`SAFETY_KEY`, `getPreMigrationBackup`), mai in un testo che l'utente legge. Nessuna correzione necessaria.
+- **Nessuna posizione mostrata agli amici**: controllato `Friends.tsx` e `services/friends.ts` — i dati di un amico sono solo conteggi e livello, mai lat/lon o indirizzo.
+- **Nessun dato ripetuto**: il conteggio doppio nel Profilo era già stato tolto nel passo "Profilo"; non ne ho trovati altri in Home/Stats/Amici.
+- **Emoji di sistema**: nessuna rimasta nei quattro posti della regola né negli altri "stato" cercati nel passo precedente; l'elenco di quelle lasciate di proposito (pin "nuovo" sulla mappa, loghi delle app di navigazione, testo di condivisione fuori dall'app) resta quello scritto lì.
+- **Target da 44px**: confrontati i bottoni "Chiudi" dei fogli (Condividi, Vota, scheda sulla Mappa, scheda Regione, Amici, Achievement, Installa, Data visita) con `design/reference/Condividi.html`, che li disegna a 44×44px — nell'app erano tutti a 32×32px (`h-8 w-8`). **Corretto**: portati tutti a 44×44px (`h-11 w-11`), stessa icona, stesso posto, solo il cerchio tappabile più grande.
+- **Colore del pallino "la mia posizione" sulla Mappa**: annotato nel passo Mappa come piccola differenza (`#2F6BE0` invece di `#5B9BFF` del riferimento). **Corretto** ora.
+- **Scuro, chiaro, 390px, 360px**: riprovato un giro di fogli (Condividi, Dettaglio con voto, Lista con ricerca "stazione") dopo le correzioni sopra — nessun taglio, bottoni leggibili, contrasto ok in entrambi i temi. Non ho ripetuto da capo la prova di *ogni* schermata dei passi precedenti (richiederebbe rifare tutto il lavoro già fatto e verificato passo per passo): mi sono concentrato su ciò che ho toccato in questo passo.
+- **Font e icone offline**: già confermato nel passo sul service worker (font, icone e la shell si caricano a server spento dopo una prima visita online).
+- **Tema "Sistema"**: logica in `Profile.tsx`/`useMcdonaldStore` non toccata in questo passo (segue `prefers-color-scheme`, già provata nei passi precedenti); non ripetuta qui.
+
+**Differenze rimaste rispetto a `design/reference/`, grosse, annotate (non corrette — richiederebbero un passo a sé):**
+- **Schermate non ancora passate ai token mz-\***: `ConfirmSheet.tsx`, `MapAppChooser.tsx`, `VisitDateSheet.tsx`, `NearbyPrompt.tsx`, `InstallPrompt.tsx`, `WhatsNew.tsx`/`ChangelogSheet`, `AchievementToast.tsx`, `UpdateBanner.tsx` usano ancora lo stile di prima del redesign (`bg-white dark:bg-gray-900`, `mc-red`/`mc-yellow` invece di `mz-*`). Non erano nell'elenco degli 8 passi che mi avevi dato, quindi li ho solo spogliati delle emoji (passo precedente) senza rifarne l'aspetto — servirebbe un passo dedicato, schermata per schermata, con gli stessi confronti e le stesse prove fatte per Mappa/Lista/Home/eccetera.
+- **Pin "verificato" sulla Mappa**: differenza già annotata nel passo Mappa (goccia blu con bagliore nel riferimento vs. sigillo rotondo nell'app) — lasciata, è una scelta di coerenza con il sigillo usato altrove, non corretta ora.
+- **Icone delle app di navigazione** (`MAP_APPS` in `utils/directions.ts`): emoji 🍎/📍/🚗 al posto dei loghi veri di Apple Maps/Google Maps/Waze — lasciate, già annotato nel passo precedente (servirebbero i loghi veri, con le questioni di marchio che comportano).
+
+**Come l'ho provato:** typecheck, build, `npm run test:data` tutti verdi dopo le correzioni; dal vivo in `?demo`, scuro e chiaro — aperto il foglio Condividi (bottone "Chiudi" ben più grande, icona ancora centrata, zoomato per controllare), Dettaglio con voto, Lista con ricerca.
+
+**Da controllare tu dal telefono:** apri un paio di fogli (Condividi, Vota, la scheda che compare toccando un pin sulla Mappa) e controlla che il tasto "Chiudi" in alto si tocchi comodamente, senza dover mirare con precisione.
+
+## Changelog 2.0 — bozza, non pubblicata
+
+Non l'ho scritta nel vero `src/data/changelog.ts` né cambiato la versione in `package.json` (resta `1.4.0`): come chiesto, è solo una bozza qui, pronta per quando deciderai di pubblicarla.
+
+```
+Versione 2.0 — [data da decidere]
+- Veste nuova per tutta l'app: Home, Mappa, Lista, Stats, Amici, Profilo e la schermata per entrare, ridisegnate da capo, più chiare sia in scuro che in chiaro.
+- Nuova schermata Dettaglio: tocca una card di un ristorante per aprirla, con tutto quello che ti serve (stato, voto, numero di visite, "Portami lì").
+- Nuova Strada dei livelli nel Profilo: vedi a colpo d'occhio dove sei e quanti ne mancano al prossimo livello.
+- Un foglio "Visita segnata!" appena segni una visita, con il progresso verso il livello dopo.
+- Le faccine nei messaggi dell'app sono diventate illustrazioni disegnate, per un aspetto più curato.
+```
+
+**Note per quando la pubblichi:** `scripts/test-changelog.ts` controlla che la versione in cima a `CHANGELOG` combaci con quella in `package.json` (tolto lo ".0" finale) — quando aggiungi questa voce, ricordati di alzare anche `"version"` in `package.json` a `"2.0.0"`, altrimenti `npm run test:data` si rompe apposta per ricordartelo.

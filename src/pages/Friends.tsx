@@ -258,7 +258,7 @@ function FriendSheet({
         onClick={e => e.stopPropagation()}
       >
         <div className="relative flex flex-col gap-4 overflow-hidden rounded-t-3xl bg-mz-red px-5 pb-5 pt-4 text-white">
-          <button onClick={onClose} aria-label="Chiudi" className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/25 text-white">
+          <button onClick={onClose} aria-label="Chiudi" className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-black/25 text-white">
             <Icon name="close" size={16} />
           </button>
           <div className="flex items-center gap-3.5">
