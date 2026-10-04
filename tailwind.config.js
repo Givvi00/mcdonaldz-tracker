@@ -54,7 +54,7 @@ export default {
         'press-down': '0 2px 0 #B8860B',
       },
       fontFamily: {
-        sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
         mono: ['"DM Mono"', 'ui-monospace', 'monospace'],
         display: ['Fredoka', 'system-ui', 'sans-serif'],
       },

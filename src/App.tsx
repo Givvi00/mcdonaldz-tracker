@@ -27,14 +27,13 @@ import { PasswordGate } from '@/components/PasswordGate';
 import { UnmarkConfirm } from '@/components/UnmarkConfirm';
 import { Onboarding } from '@/components/Onboarding';
 import { CelebrationLab } from '@/components/CelebrationLab';
-import { FoodIconSprite } from '@/components/FoodIcon';
+import { FoodIcon, FoodIconSprite } from '@/components/FoodIcon';
 import { startUpdateChecks } from '@/services/updates';
 import { startCatalogRefresh } from '@/services/catalogRefresh';
 import { requestPersistentStorage } from '@/services/storagePersist';
 import { AccessReview, reviewLink } from '@/components/AccessReview';
 import { forgetInvite } from '@/services/inviteLink';
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { LevelGlyph } from '@/components/ui/LevelIcon';
 import './App.css';
 
 function App() {
@@ -135,7 +134,7 @@ function App() {
             className="flex min-h-[44px] min-w-0 max-w-[60%] items-center gap-2.5 rounded-3xl bg-black/30 py-1 pl-1.5 pr-4 transition-transform active:scale-95"
           >
             <span className="flex h-[34px] w-[34px] flex-none items-center justify-center rounded-full bg-mz-yellow text-[#4A2B00]">
-              <LevelGlyph index={level.index} size={20} />
+              <FoodIcon name={level.level.icon} size={20} />
             </span>
             <span className="flex min-w-0 flex-col text-left leading-[1.15]">
               <span className="truncate text-xs text-[#FFE9E4]">{user?.name ?? 'Come ti chiami?'}</span>
