@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMcdonaldStore } from '@/store/mcdonaldStore';
-import { SectionTitle } from '@/components/SectionTitle';
 import { ConfirmSheet } from '@/components/ConfirmSheet';
 import { setPassword } from '@/services/account';
+import { Eyebrow, PrimaryButton, SecondaryButton } from '@/components/ui/primitives';
 
 /**
  * Your account in the Profile: the email you sign in with, your username (unique among everyone), an optional password
@@ -47,21 +47,21 @@ export function AccountSection() {
   };
 
   return (
-    <div>
-      <SectionTitle icon="cup">Il tuo account</SectionTitle>
-      <div className="space-y-3 rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
+    <section className="flex flex-col gap-3">
+      <h2 className="font-display text-[21px] font-semibold text-mz-text">Il tuo account</h2>
+      <div className="flex flex-col gap-3.5 rounded-card border border-mz-line bg-mz-surface p-4">
         {signedIn && (
-          <div>
-            <p className="text-xs font-semibold text-gray-500 dark:text-gray-400">Email</p>
-            <p className="truncate text-sm font-semibold text-gray-800 dark:text-gray-100">{signedIn.account.email}</p>
+          <div className="flex flex-col gap-1">
+            <Eyebrow className="text-mz-muted">Email</Eyebrow>
+            <p className="truncate text-[15px] text-mz-text">{signedIn.account.email}</p>
           </div>
         )}
-        <div>
-          <label htmlFor="username" className="text-xs font-semibold text-gray-500 dark:text-gray-400">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="username" className="text-xs font-bold uppercase tracking-[0.1em] text-mz-muted">
             Username
           </label>
           <form
-            className="mt-1 flex gap-2"
+            className="flex gap-2.5"
             onSubmit={e => {
               e.preventDefault();
               void save();
@@ -77,49 +77,37 @@ export function AccountSection() {
               }}
               maxLength={16}
               placeholder="Il tuo username"
-              className="min-w-0 flex-1 rounded-xl border-2 border-gray-200 bg-white px-3 py-2.5 text-sm font-semibold text-gray-800 outline-none focus:border-mc-red dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+              className="min-h-12 min-w-0 flex-1 rounded-btn border border-mz-line bg-mz-bg px-3.5 text-[16px] text-mz-text outline-none focus-visible:border-mz-yellow"
             />
-            <button
-              type="submit"
-              disabled={draft === null || saving || !shown.trim()}
-              className="rounded-xl bg-mc-red px-4 py-2.5 text-sm font-bold text-white transition-transform active:scale-95 disabled:opacity-40"
-            >
+            <SecondaryButton type="submit" size="md" disabled={draft === null || saving || !shown.trim()}>
               {saving ? '…' : 'Salva'}
-            </button>
+            </SecondaryButton>
           </form>
-          {problem && (
-            <p role="status" className="mt-2 rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 dark:bg-red-950/40 dark:text-red-300">
-              {problem}
-            </p>
-          )}
+          {problem && <p role="status" className="rounded-btn bg-mz-red/10 px-3 py-2 text-xs font-semibold text-mz-red-light">{problem}</p>}
         </div>
         {signedIn && <PasswordField />}
       </div>
 
-      <button
+      <SecondaryButton
         onClick={() => {
           setActionError(null);
           setConfirm('signout');
         }}
         disabled={leaving}
-        className="mt-3 w-full rounded-xl border-2 border-gray-200 bg-white py-2.5 text-sm font-bold text-gray-800 transition-transform active:scale-[0.98] disabled:opacity-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+        className="w-full"
       >
         {leaving ? 'Un momento…' : 'Esci'}
-      </button>
+      </SecondaryButton>
       <button
         onClick={() => {
           setActionError(null);
           setConfirm('delete');
         }}
-        className="mt-1 w-full py-2 text-center text-xs font-semibold text-red-600 underline dark:text-red-400"
+        className="w-full py-2 text-center text-xs font-semibold text-mz-red-light underline"
       >
         Elimina account
       </button>
-      {actionError && (
-        <p role="status" className="rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 dark:bg-red-950/40 dark:text-red-300">
-          {actionError}
-        </p>
-      )}
+      {actionError && <p role="status" className="rounded-btn bg-mz-red/10 px-3 py-2 text-xs font-semibold text-mz-red-light">{actionError}</p>}
 
       {confirm === 'signout' && (
         <ConfirmSheet
@@ -149,7 +137,7 @@ export function AccountSection() {
           }}
         />
       )}
-    </div>
+    </section>
   );
 }
 
@@ -163,23 +151,23 @@ function PasswordField() {
 
   if (!open) {
     return (
-      <div>
-        <p className="text-xs font-semibold text-gray-500 dark:text-gray-400">Password</p>
-        <button onClick={() => setOpen(true)} className="mt-1 text-sm font-bold text-mc-red underline">
+      <div className="flex flex-col gap-1">
+        <Eyebrow className="text-mz-muted">Password</Eyebrow>
+        <button onClick={() => setOpen(true)} className="w-fit text-sm font-bold text-mz-red-light underline">
           Cambia password
         </button>
-        {message?.ok && <p role="status" className="mt-2 text-xs font-semibold text-green-700 dark:text-green-400">{message.text}</p>}
+        {message?.ok && <p role="status" className="text-xs font-semibold text-mz-green">{message.text}</p>}
       </div>
     );
   }
 
   return (
-    <div>
-      <label htmlFor="new-password" className="text-xs font-semibold text-gray-500 dark:text-gray-400">
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor="new-password" className="text-xs font-bold uppercase tracking-[0.1em] text-mz-muted">
         Nuova password
       </label>
       <form
-        className="mt-1 flex gap-2"
+        className="flex gap-2.5"
         onSubmit={e => {
           e.preventDefault();
           setBusy(true);
@@ -189,7 +177,7 @@ function PasswordField() {
               passwordChosen();
               setValue('');
               setOpen(false);
-              setMessage({ ok: true, text: '✓ Password cambiata.' });
+              setMessage({ ok: true, text: 'Password cambiata.' });
             })
             .catch(error => setMessage({ ok: false, text: (error as Error).message }))
             .finally(() => setBusy(false));
@@ -204,21 +192,13 @@ function PasswordField() {
           value={value}
           onChange={e => setValue(e.target.value)}
           placeholder="Almeno 8 caratteri"
-          className="min-w-0 flex-1 rounded-xl border-2 border-gray-200 bg-white px-3 py-2.5 text-sm font-semibold text-gray-800 outline-none focus:border-mc-red dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+          className="min-h-12 min-w-0 flex-1 rounded-btn border border-mz-line bg-mz-bg px-3.5 text-[16px] text-mz-text outline-none focus-visible:border-mz-yellow"
         />
-        <button
-          type="submit"
-          disabled={busy || value.length < 8}
-          className="rounded-xl bg-mc-red px-4 py-2.5 text-sm font-bold text-white transition-transform active:scale-95 disabled:opacity-40"
-        >
+        <PrimaryButton type="submit" size="md" disabled={busy || value.length < 8}>
           {busy ? '…' : 'Salva'}
-        </button>
+        </PrimaryButton>
       </form>
-      {message && !message.ok && (
-        <p role="status" className="mt-2 rounded-xl bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 dark:bg-red-950/40 dark:text-red-300">
-          {message.text}
-        </p>
-      )}
+      {message && !message.ok && <p role="status" className="rounded-btn bg-mz-red/10 px-3 py-2 text-xs font-semibold text-mz-red-light">{message.text}</p>}
     </div>
   );
 }

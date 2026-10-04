@@ -79,3 +79,22 @@ Indirizzo di prova, senza toccare i dati veri: `http://192.168.1.180:5180/mcdona
 **Da controllare tu dal telefono:**
 - Indirizzo normale: apri Amici, controlla che la tua riga (TU) e quelle dei tuoi amici veri abbiano i numeri giusti; apri la scheda di un amico vero e guarda il suo Passaporto/Album.
 - "Invita un amico": manda un invito vero a te stesso o a qualcuno fidato per controllare che il link funzioni ancora com'era (non l'ho toccato, ma meglio una prova vera prima della 2.0).
+
+---
+
+## Profilo e Strada dei livelli — commit "Redesign step 10: Profilo e Strada dei livelli"
+
+**Cosa cambia:**
+- Profilo: testata senza il conteggio ripetuto ("Nessun conteggio ripetuto", DESIGN.md — quel numero è già in Home e Stats). Riga "Strada dei livelli" che apre la nuova schermata a sé (prima era incorporata, `LevelRoadmap`, dentro il Profilo). Account (email, username+Salva, password, Esci, Elimina), Aspetto (Sistema/Chiaro/Scuro), App per le indicazioni, info app: stessa logica, token mz-*.
+- Nuova schermata **Strada dei livelli** (`src/pages/Percorso.tsx`): percorso verticale sinuoso in SVG (un nodo per livello, alterna sinistra/destra), livello attuale grande con "Sei qui" e anello giallo, tratto percorso in giallo verso il prossimo, prossimo livello con barra, livelli bloccati con "???" e la sola soglia (5, 15, 30, 50, 80, 120, 180, 260, 380, 550, 800). Resta sempre sui suoi colori scuri anche col tema chiaro attivo: non esiste una `PercorsoChiaro.html` di riferimento, come il passaporto.
+- `LevelRoadmap.tsx` cancellato: era usato solo dal vecchio Profilo, sostituito del tutto da `Percorso.tsx`.
+
+**Cosa NON è cambiato:** nessuna chiamata a `services/` toccata — `renameUser`, `signOut`, `deleteAccount`, `setPassword` sono le stesse funzioni dello store/di `services/account.ts` di sempre, solo l'aspetto di `AccountSection.tsx` è cambiato.
+
+**Bug trovato e corretto durante la prova a 360px:** il canvas della Strada dei livelli è largo 350px a misura fissa (come il riferimento, pensato per 390px): a 360px il bordo destro delle schede andava tagliato. Corretto con una scala responsiva (via `transform: scale()`, ricalcolata a ogni ridimensionamento) che restringe l'intero percorso sotto i 390px senza toccarne le proporzioni.
+
+**Come l'ho provato:** typecheck, build, test:data verdi; dal vivo in `?demo` — aperto Profilo, nessun numero ripetuto, aperta la Strada dei livelli (livelli 1-3 raggiunti, 4 "Sei qui" con l'anello, 5 col percorso giallo verso di lui e la barra "Mancano 10 visite", 6-12 bloccati con "???"), tasto indietro torna al Profilo; cambio voto/username/tema provati; 390px e 360px (qui ho dovuto lavorare con cautela: le prove ripetute nella stessa scheda del browser con sostituzione totale della pagina per simulare un iframe stretto hanno fatto bloccare la scheda due volte — non un problema dell'app, ma del mio modo di provarla; con una scheda nuova a ogni prova ha sempre funzionato).
+
+**Da controllare tu dal telefono:**
+- Indirizzo normale: apri Profilo, controlla che non ci siano più numeri ripetuti, apri la Strada dei livelli e verifica che il tuo livello vero sia segnato "Sei qui" nel punto giusto.
+- Cambia password e username con l'account vero (una volta, per controllare che il salvataggio funzioni ancora) — non serve rifarlo più volte.
