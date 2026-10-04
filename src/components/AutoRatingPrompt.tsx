@@ -1,14 +1,14 @@
 import { useEffect } from 'react';
 import { useMcdonaldStore } from '@/store/mcdonaldStore';
-import { VisitRatingSheet } from '@/components/VisitRatingSheet';
+import { VisitaSegnataSheet } from '@/components/VisitaSegnataSheet';
 
 /**
- * Right when a restaurant is marked visited, asks you to rate it on the spot instead of leaving it for later: the
- * sheet appears together with (or a beat before) whatever celebration plays, sitting above its veil so both are
- * usable at once, rather than waiting for a long level/region/stamp show to finish first.
+ * Right when a restaurant is marked visited, shows the "Visita segnata!" sheet (progress, voto facoltativo,
+ * Cambia data, Fatto — DESIGN.md "Segna visita") together with (or a beat before) whatever celebration plays,
+ * sitting above its veil so both are usable at once, rather than waiting for a long level/region/stamp show first.
  */
 export function AutoRatingPrompt() {
-  const { pendingRatingFor, clearPendingRating, visits, mcdonalds, rateVisit } = useMcdonaldStore();
+  const { pendingRatingFor, clearPendingRating, visits, mcdonalds } = useMcdonaldStore();
   const mc = pendingRatingFor ? mcdonalds.find(m => m.id === pendingRatingFor) : undefined;
   const visit = pendingRatingFor ? visits.find(v => v.mcdonaldId === pendingRatingFor) : undefined;
 
@@ -19,12 +19,5 @@ export function AutoRatingPrompt() {
 
   if (!pendingRatingFor || !mc || !visit) return null;
 
-  return (
-    <VisitRatingSheet
-      name={mc.name}
-      aboveCelebration
-      onSave={rating => void rateVisit(mc.id, rating)}
-      onClose={clearPendingRating}
-    />
-  );
+  return <VisitaSegnataSheet />;
 }

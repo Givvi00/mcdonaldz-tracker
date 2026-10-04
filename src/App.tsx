@@ -8,9 +8,11 @@ import { Home } from '@/pages/Home';
 const loadMap = () => import('@/components/MapView');
 const loadStats = () => import('@/pages/Stats');
 const loadLista = () => import('@/pages/Lista');
+const loadDettaglio = () => import('@/pages/Dettaglio');
 const MapView = lazy(() => loadMap().then(m => ({ default: m.MapView })));
 const Stats = lazy(() => loadStats().then(m => ({ default: m.Stats })));
 const Lista = lazy(() => loadLista().then(m => ({ default: m.Lista })));
+const Dettaglio = lazy(() => loadDettaglio().then(m => ({ default: m.Dettaglio })));
 const loadFriendsPage = () => import('@/pages/Friends');
 const Friends = lazy(() => loadFriendsPage().then(m => ({ default: m.Friends })));
 import { Profile } from '@/pages/Profile';
@@ -41,7 +43,7 @@ import './App.css';
 function App() {
   // Opened from the link in a "vuole entrare" email: the answer comes before anything else
   const [review, setReview] = useState(reviewLink);
-  const { selectedTab, setSelectedTab, openStats, unseen, friendNews, initApp, initAccount, getVisitedCount, setUserPosition, setLocationStatus, user, openProfile, onboarding, autoCheckin, visits, account } =
+  const { selectedTab, setSelectedTab, openStats, unseen, friendNews, initApp, initAccount, getVisitedCount, setUserPosition, setLocationStatus, user, openProfile, onboarding, autoCheckin, visits, account, detailId } =
     useMcdonaldStore();
   useTheme();
   // On a first launch the browser asks for the position only after the guide has said what it is for
@@ -53,7 +55,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    const preload = () => void Promise.all([loadMap(), loadStats(), loadLista()]).catch(() => {
+    const preload = () => void Promise.all([loadMap(), loadStats(), loadLista(), loadDettaglio()]).catch(() => {
       // offline before they were ever fetched: they load when opened
     });
     const idle = window.requestIdleCallback ?? ((fn: () => void) => window.setTimeout(fn, 1500));
@@ -117,6 +119,11 @@ function App() {
       <Onboarding />
       <PasswordGate />
       {import.meta.env.DEV && <CelebrationLab />}
+      {detailId && (
+        <Suspense fallback={null}>
+          <Dettaglio />
+        </Suspense>
+      )}
 
       {/* Wordmark header: red, with the way to the profile (who you are, your level). The Lista has its own testata. */}
       {selectedTab !== 'map' && selectedTab !== 'list' && (

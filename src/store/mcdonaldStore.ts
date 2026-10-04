@@ -129,6 +129,8 @@ interface AppStore {
   markFriendsSeen: () => void;
   clearFriendToast: () => void;
   mapFocusId: string | null;
+  /** The restaurant shown full-screen in the Dettaglio (tap on a card's body), over whatever tab is open */
+  detailId: string | null;
   /** What to jump to when the profile opens ("name": the name field) */
   profileFocus: 'name' | null;
   updateAvailable: boolean;
@@ -216,6 +218,8 @@ interface AppStore {
   setLocationStatus: (status: GeoStatus) => void;
   focusOnMap: (mcdonaldId: string) => void;
   clearMapFocus: () => void;
+  openDetail: (mcdonaldId: string) => void;
+  closeDetail: () => void;
   setUpdateAvailable: (available: boolean) => void;
   setCatalog: (restaurants: McDonald[], info: CatalogInfo) => void;
   getFilteredMcdonalds: () => McDonald[];
@@ -290,6 +294,7 @@ export const useMcdonaldStore = create<AppStore>((set, get) => ({
   friendNews: [],
   friendToast: null,
   mapFocusId: null,
+  detailId: null,
   profileFocus: null,
   updateAvailable: false,
   celebration: null,
@@ -774,6 +779,8 @@ export const useMcdonaldStore = create<AppStore>((set, get) => ({
   setLocationStatus: (status) => set({ locationStatus: status }),
   focusOnMap: (mcdonaldId) => set({ mapFocusId: mcdonaldId, selectedTab: 'map' }),
   clearMapFocus: () => set({ mapFocusId: null }),
+  openDetail: (mcdonaldId) => set({ detailId: mcdonaldId }),
+  closeDetail: () => set({ detailId: null }),
   setUpdateAvailable: (available) => set({ updateAvailable: available }),
   setCatalog: (restaurants, info) => set({ mcdonalds: restaurants, catalogInfo: info }),
 

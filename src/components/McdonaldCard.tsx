@@ -27,7 +27,7 @@ const CARD_TONE = {
 };
 
 export function McdonaldCard({ mc, distanceKm, variant = 'list' }: Props) {
-  const { isVisited, requestToggle, focusOnMap, visits, changeVisitDate, rateVisit, userPosition, verifying, verifyVisit } =
+  const { isVisited, requestToggle, focusOnMap, openDetail, visits, changeVisitDate, rateVisit, userPosition, verifying, verifyVisit } =
     useMcdonaldStore();
   const [editingDate, setEditingDate] = useState(false);
   const [editingRating, setEditingRating] = useState(false);
@@ -62,7 +62,10 @@ export function McdonaldCard({ mc, distanceKm, variant = 'list' }: Props) {
     const stateTone = visit?.verified ? 'text-mz-blue' : visited ? 'text-mz-green' : 'text-mz-red-light';
     const stateLabel = visit?.verified ? 'Verificato' : visited ? 'Visitato' : 'Da visitare';
     return (
-      <div className={`flex w-56 flex-shrink-0 flex-col gap-3 rounded-card border bg-mz-surface p-4 text-left ${tone.replace(/bg-S+/g, '').replace(/dark:bg-S+/g, '')}`}>
+      <div
+        onClick={() => openDetail(mc.id)}
+        className={`flex w-56 flex-shrink-0 cursor-pointer flex-col gap-3 rounded-card border bg-mz-surface p-4 text-left ${tone.replace(/bg-S+/g, '').replace(/dark:bg-S+/g, '')}`}
+      >
         <div className="flex items-center justify-between gap-2">
           {visit?.verified ? (
             <VerifiedBadge size={28} />
@@ -90,11 +93,11 @@ export function McdonaldCard({ mc, distanceKm, variant = 'list' }: Props) {
         </span>
         {offerVerify && verifyButton('flex py-1.5 text-xs rounded-full')}
         {visited ? (
-          <SecondaryButton size="md" onClick={() => focusOnMap(mc.id)} className="text-sm">
+          <SecondaryButton size="md" onClick={e => { e.stopPropagation(); focusOnMap(mc.id); }} className="text-sm">
             <Icon name="map" size={16} /> Sulla mappa
           </SecondaryButton>
         ) : (
-          <PrimaryButton size="md" onClick={() => requestToggle(mc.id)} className="text-sm">
+          <PrimaryButton size="md" onClick={e => { e.stopPropagation(); requestToggle(mc.id); }} className="text-sm">
             <Icon name="check" size={16} stroke={2.6} /> Segna visita
           </PrimaryButton>
         )}
@@ -104,11 +107,11 @@ export function McdonaldCard({ mc, distanceKm, variant = 'list' }: Props) {
 
   return (
     <>
-      {/* DESIGN.md "Card ristorante": il corpo apre il Dettaglio (non ancora costruito, passo 7: per ora resta
-          inerte, niente onClick/cursor-pointer che promettano un tocco che non fa nulla); il bottone è l'unico
-          gesto, un tocco solo come nella compatta. */}
+      {/* DESIGN.md "Card ristorante": il corpo apre il Dettaglio; il bottone è l'unico gesto per segnare/andare
+          sulla mappa, un tocco solo come nella compatta — ferma la propagazione per non aprire anche il Dettaglio. */}
       <div
-        className="rounded-card border border-mz-line bg-mz-surface p-4 text-left"
+        onClick={() => openDetail(mc.id)}
+        className="cursor-pointer rounded-card border border-mz-line bg-mz-surface p-4 text-left"
         style={visit?.verified ? { borderColor: 'rgb(var(--mz-blue) / 0.5)' } : visited ? { borderColor: 'rgb(var(--mz-green) / 0.4)' } : undefined}
       >
         <div className="flex items-start justify-between gap-3">
@@ -179,11 +182,11 @@ export function McdonaldCard({ mc, distanceKm, variant = 'list' }: Props) {
           </div>
         </div>
         {visited ? (
-          <SecondaryButton size="md" onClick={() => focusOnMap(mc.id)} className="mt-3 w-full text-sm">
+          <SecondaryButton size="md" onClick={e => { e.stopPropagation(); focusOnMap(mc.id); }} className="mt-3 w-full text-sm">
             <Icon name="map" size={16} /> Sulla mappa
           </SecondaryButton>
         ) : (
-          <PrimaryButton size="md" onClick={() => requestToggle(mc.id)} className="mt-3 w-full text-sm">
+          <PrimaryButton size="md" onClick={e => { e.stopPropagation(); requestToggle(mc.id); }} className="mt-3 w-full text-sm">
             <Icon name="check" size={16} stroke={2.6} /> Segna visita
           </PrimaryButton>
         )}

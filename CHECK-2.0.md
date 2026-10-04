@@ -26,3 +26,22 @@ Indirizzo di prova, senza toccare i dati veri: `http://192.168.1.180:5180/mcdona
 **Da controllare tu dal telefono:**
 - Indirizzo normale, solo guardare (mai toccare "Segna visita" con l'account vero): la mappa si apre, i pin hanno la forma e i colori giusti, il tocco su un pin apre la scheda in basso.
 - `?demo`: tocca un pin "da visitare" → "Segna visita" → la scheda passa a "Visitato" e si apre il foglio voto; tocca "Indicazioni" su un ristorante aperto (apre Google/Apple Maps — su questo va verificato che il link si apra davvero sul telefono, cosa che da qui non posso provare); passa da Mappa a Lista e viceversa con l'interruttore in alto.
+
+---
+
+## Segna visita (foglio + Dettaglio) — commit "Redesign step 7: Segna visita (foglio Visita segnata, Dettaglio)"
+
+**Cosa cambia:**
+- Nuovo foglio **"Visita segnata!"** (`src/components/VisitaSegnataSheet.tsx`): compare appena segni una visita (sopra l'eventuale festa di livello/regione/timbro, come prima), con progresso verso il prossimo livello, voto facoltativo (Dentro/McDrive + le stesse categorie a stelle di sempre), "Cambia data" (nascosto per le visite verificate: la data è fissa), "Fatto". Sostituisce il vecchio foglio di voto da solo (`AutoRatingPrompt.tsx` ora mostra questo invece di `VisitRatingSheet` direttamente).
+- Nuova schermata **Dettaglio** (`src/pages/Dettaglio.tsx`), a tutto schermo sopra qualunque scheda: tocco sul corpo di una card (non sul bottone) in Home, Lista e carosello "Vicino a te" la apre. Da visitare: stato, "Portami lì", il riquadro "Il sigillo blu arriva da solo", bottone "Segna visita" in fondo. Visitato/verificato: sigillo (fisso se verificato) con data, "Verifica ora" se sei lì, il tuo voto (si salva da solo, categoria per categoria), numero di visite.
+- Le stelle di voto (`VisitRatingForm.tsx`, nuovo, estratto da `VisitRatingSheet.tsx` così lo stesso modulo serve sia al foglio "Vota" a sé sia al foglio "Visita segnata" sia al Dettaglio) e tutto il resto sono passati ai token mz-*.
+
+**Saltato, annotato come da regola 2:** il bottone "Segna un'altra visita" del Dettaglio (per un ristorante già visitato) non c'è. Nel mockup serve ad aggiungere un ritorno in più, ma nell'app un ritorno in più si conta solo da solo (GPS, `autoCheckin`/`addCheckin` in `services/db.ts`) — non esiste oggi un modo manuale di aggiungerne uno, e crearne uno significherebbe inventare una nuova regola di conteggio visite. Il Dettaglio mostra comunque il numero di visite già fatte (×N), sola lettura.
+
+**Cosa NON è cambiato:** `services/db.ts`, `account.ts`, `sync.ts`, `achievements.ts`, `regions.ts`, `gpsCheck.ts` — zero modifiche. `requestToggle`, `verifyVisit`, `changeVisitDate`, `rateVisit` sono le stesse funzioni dello store di sempre; il Dettaglio e il nuovo foglio le chiamano, non le reimplementano. L'unica aggiunta allo store è `detailId`/`openDetail`/`closeDetail`: stato di sola navigazione (quale scheda è aperta), non logica di visite.
+
+**Come l'ho provato:** typecheck, build, `test:data` tutti verdi; dal vivo in `?demo` — tocco sul corpo di una card in Lista apre il Dettaglio di un "da visitare", "Segna visita" apre "Visita segnata!" sopra, votate le 4 categorie (una stella alla volta: ho anche scoperto che cliccarle tutte e 4 nello stesso istante via script perde i voti per una corsa tra gli aggiornamenti di stato di React — un utente vero, che tocca una stella alla volta, non lo vede mai) e confermato che "Media: 3.0 ★" resta sul Dettaglio dopo aver chiuso il foglio; "Cambia data" presente solo per le non verificate; scuro e chiaro; 360px (il foglio "Visita segnata" ci sta tutto senza scorrere, "Fatto" resta visibile).
+
+**Da controllare tu dal telefono:**
+- `?demo`: apri un Dettaglio da "Nuovi" o da un filtro, segna la visita, vota, cambia la data, chiudi col "Fatto" e riapri lo stesso Dettaglio per vedere che tutto è rimasto (voto, data, "Visitato").
+- Indirizzo normale, solo guardare: apri un Dettaglio di un ristorante già visitato o verificato e controlla che sigillo/data/voto/numero visite mostrino i tuoi dati veri correttamente — senza toccare "Segna visita" né le stelle (altrimenti scrivi un voto vero).
