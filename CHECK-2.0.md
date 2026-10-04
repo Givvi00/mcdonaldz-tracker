@@ -271,3 +271,17 @@ Versione 2.0 — [data da decidere]
 ```
 
 **Note per quando la pubblichi:** `scripts/test-changelog.ts` controlla che la versione in cima a `CHANGELOG` combaci con quella in `package.json` (tolto lo ".0" finale) — quando aggiungi questa voce, ricordati di alzare anche `"version"` in `package.json` a `"2.0.0"`, altrimenti `npm run test:data` si rompe apposta per ricordartelo.
+
+---
+
+## Pin "verificato" sulla Mappa, allineato al design — commit "Redesign: pin verificato e sigillo allineati a design/reference"
+
+**Cosa cambia:**
+- **Pin sulla Mappa** (`src/utils/mapMarkers.ts`, nuova `verifiedPinMarkup`): il verificato ora è la stessa goccia degli altri pin, ma blu lucente — gradiente `#A8CCFF→#2F6BE0`, alone morbido dietro, bagliore (`drop-shadow`) e una stellina scintillante in alto a destra, esattamente come `design/reference/Mappa.html` e `MappaChiaro.html`. Il colore dell'alone segue il tema (chiaro più scuro, scuro più chiaro: stessi valori di `--mz-blue`, già usato altrove nell'app). Selezionato: stesso anello giallo degli altri pin, stessa dimensione ingrandita — non più un cerchio a sé con contorno.
+- **Il sigillo rotondo usato altrove** (cercato con una ricerca nel codice, non solo a occhio): `McdonaldCard.tsx` (Lista e Home, entrambe le varianti), `Dettaglio.tsx`, `Receipt.tsx` (scontrino/Condividi), `Onboarding.tsx` (scheda di esempio nella guida), `NearbyPrompt.tsx` ("Sei di nuovo qui?"), `VerifyToast.tsx` (toast di verifica riuscita), `UnmarkConfirm.tsx`. Tutti passano dallo stesso componente `VerifiedBadge.tsx`, quindi un'unica correzione lì li ha allineati tutti insieme: la forma era un anello a monetina zigrinata con animazione di rotazione e scintille — non è quella del design. L'ho sostituita con la vera forma di `design/reference/*.html` (una rosetta a sei punte, lo stesso path `M12 1.8l2.5 1.8...` identico in Lista.html, Home.html, Dettaglio.html e Visita.html, chiaro e scuro), stesso gradiente blu, stesso bagliore, stessa spunta bianca. Ho tolto la rotazione e le scintille animate: il riferimento non le ha, erano un'aggiunta di un passo precedente a questo lavoro.
+
+**Cosa NON è cambiato:** nessun file in `services/`, nessuna logica di verifica — solo la forma disegnata di un badge già esistente. `VerifiedBadge` espone la stessa unica prop (`size`), quindi i file che lo usano non hanno dovuto cambiare.
+
+**Come l'ho provato:** typecheck, build, `npm run test:data` verdi (nessun test dipendeva dalla vecchia forma); dal vivo in `?demo`, scuro e chiaro — Mappa coi filtri "Verificati", pin singolo e pin selezionato (zoomati per controllare bagliore/scintilla/anello), Lista con badge verificato nella card, Dettaglio di un verificato con sigillo grande; 360px senza tagli.
+
+**Da controllare tu dal telefono:** apri la Mappa, filtra "Verificati", guarda un pin e tocca per selezionarlo — dovrebbe sembrare la stessa goccia luminosa del mockup, non più il cerchio di prima.

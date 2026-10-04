@@ -8,7 +8,7 @@ import { useMcdonaldStore } from '@/store/mcdonaldStore';
 import { StatusFilter } from '@/components/StatusFilter';
 import { countedMcdonalds, isNewlyAdded } from '@/utils/catalog';
 import { visitCount } from '@/utils/checkins';
-import { pinColor, pinMarkup, verifiedSealMarkup } from '@/utils/mapMarkers';
+import { pinColor, pinMarkup, verifiedPinMarkup } from '@/utils/mapMarkers';
 import { VisitDateSheet, formatVisitDate } from '@/components/VisitDateSheet';
 import { VerifiedBadge } from '@/components/VerifiedBadge';
 import { openDirections } from '@/utils/navigation';
@@ -21,8 +21,6 @@ import type { McDonald } from '@shared/types';
 
 const OSM_TILES = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 const TILE_ATTRIBUTION = '© OpenStreetMap contributors';
-/** Box of a verified marker: its seal then measures about 33 px, a little more than the 30 px plain markers */
-const SEAL_BOX = 36;
 
 function clusterIcon(cluster: L.MarkerCluster): L.DivIcon {
   const children = cluster.getAllChildMarkers();
@@ -152,14 +150,11 @@ export function MapView() {
       }
       const fresh = isNewlyAdded(mc) && !visited;
       const selected = mc.id === selectedId;
-      // A verified visit gets its own marker (the seal), not a plain badge stuck on a pin
-      const box = selected ? SEAL_BOX + 8 : SEAL_BOX;
+      const pin = visit?.verified ? verifiedPinMarkup(mc.id, selected) : pinMarkup(pinColor(mc.opened, visited), visited, selected);
       const icon = L.divIcon({
-        html: visit?.verified
-          ? `<div class="${fresh ? 'mc-new-marker' : ''}" style="width: ${box}px; height: ${box}px; cursor: pointer; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); ${selected ? 'outline: 3px solid #FFC72C; outline-offset: 2px; border-radius: 50%;' : ''}">${verifiedSealMarkup(mc.id, box)}</div>`
-          : `<div class="${fresh ? 'mc-new-marker' : ''}" style="position: relative; cursor: pointer;">${pinMarkup(pinColor(mc.opened, visited), visited, selected)}${fresh ? '<span class="mc-new-star">★</span>' : ''}</div>`,
-        iconSize: visit?.verified ? [box, box] : selected ? [44, 44] : [32, 32],
-        iconAnchor: visit?.verified ? [box / 2, box / 2] : selected ? [22, 44] : [16, 32],
+        html: `<div class="${fresh ? 'mc-new-marker' : ''}" style="position: relative; cursor: pointer;">${pin}${fresh ? '<span class="mc-new-star">★</span>' : ''}</div>`,
+        iconSize: selected ? [44, 44] : [32, 32],
+        iconAnchor: selected ? [22, 44] : [16, 32],
         className: '',
       });
 
