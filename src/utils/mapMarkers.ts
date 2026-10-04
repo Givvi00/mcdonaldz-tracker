@@ -1,9 +1,6 @@
-import type { McDonald } from '@shared/types';
-import { foodIconSvg, restaurantKind } from '@/utils/foodTheme';
-import { isNewlyAdded } from '@/utils/catalog';
 import { RING_PATH } from '@/components/VerifiedBadge';
 
-/** A small "verified" seal, still (no spin, to stay light with many markers on screen), for the map pin and popup */
+/** A small "verified" seal, still (no spin, to stay light with many markers on screen), for the map pin */
 export function verifiedSealMarkup(id: string, size = 22): string {
   const gid = `vseal-${id}`;
   return `
@@ -23,81 +20,27 @@ export function verifiedSealMarkup(id: string, size = 22): string {
   `;
 }
 
-const escapeHtml = (text: string) =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-const pillButton = (background: string, color: string) => `
-              padding: 6px 12px;
-              background: ${background};
-              color: ${color};
-              border: none;
-              border-radius: 999px;
-              cursor: pointer;
-              font-weight: 600;
-              font-family: 'Fredoka', sans-serif;
-              font-size: 12px;
-            `;
-
-/** Marker colour: grey for a closed restaurant you visited, green for visited, red for still to visit */
-export function markerBackground(mc: McDonald, visited: boolean): string {
-  if (!mc.opened) return 'linear-gradient(135deg, #a8a29e, #78716c)';
-  return visited
-    ? 'linear-gradient(135deg, #4ade80, #16a34a)'
-    : 'linear-gradient(135deg, #DA291C, #a8180d)';
+/** DESIGN.md "Pin mappa": goccia con bordo bianco; rosso (da visitare), verde con spunta (visitato), grigio (chiuso) */
+export function pinColor(opened: boolean, visited: boolean): string {
+  if (!opened) return '#8A7A72';
+  return visited ? '#1FA463' : '#CC2318';
 }
 
-/** What the marker shows: a tick once visited, nothing otherwise (the colour says the rest) */
-export function markerSymbol(_mc: McDonald, visited: boolean): string {
-  return visited ? '✓' : '';
-}
-
-/** Content of the map popup. A closed restaurant shows a "Chiuso" badge and no directions button. */
-export function popupHtml(mc: McDonald, visited: boolean, visitedAt?: number, verified?: boolean, canVerify = false, times = 1): string {
-  const formattedDate = visitedAt ? new Date(visitedAt).toLocaleDateString('it-IT', { dateStyle: 'medium' }) : '';
-  // A verified visit is locked (no "Cambia"): the date is the phone's own proof of when you were there
-  const visitDate =
-    visited && visitedAt
-      ? verified
-        ? `<span style="display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; padding: 3px 10px 3px 5px; border-radius: 999px; background: #dbeafe; color: #1d4ed8; font-size: 11px; font-weight: 600;">${verifiedSealMarkup(`popup-${mc.id}`, 15)}Visitato il ${formattedDate}</span><br/>`
-        : `<button id="date-${mc.id}" style="margin-top: 6px; padding: 3px 9px; border: none; border-radius: 999px; background: #dcfce7; color: #166534; font-size: 11px; font-weight: 600; cursor: pointer;">📅 Visitato il ${formattedDate} · Cambia</button><br/>`
-      : '';
-  const closedBadge = mc.opened
-    ? ''
-    : `<span style="display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; background: #78716c; color: white; font-size: 11px; font-weight: 600;">Chiuso${mc.closedAt ? ` dal ${escapeHtml(mc.closedAt)}` : ''}</span>`;
-  const timesBadge =
-    visited && times > 1
-      ? `<span style="display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; background: #ffedd5; color: #9a3412; font-size: 11px; font-weight: 600;">🔁 ${times} volte</span><br/>`
-      : '';
-  const newBadge = isNewlyAdded(mc)
-    ? '<span style="display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; background: #FFC72C; color: #2f2522; font-size: 11px; font-weight: 700;">✨ Nuovo</span><br/>'
-    : '';
-  const kind = restaurantKind(mc);
-  const kindBadge = kind ? `${kind.emoji} ` : '';
-  const directions = mc.opened
-    ? `<button id="directions-${mc.id}" style="${pillButton('#FFC72C', '#2f2522')}">
-              🧭 Portami lì
-            </button>`
-    : '';
-
+/**
+ * The teardrop pin (design/reference/Mappa.html): a balloon shape pointing down, drawn once at a fixed size and
+ * scaled with CSS so the "selected" state (bigger, with a yellow ring) reuses the same markup.
+ */
+export function pinMarkup(color: string, visited: boolean, selected: boolean): string {
+  const ring = selected ? '<circle cx="0" cy="-26" r="24" fill="none" stroke="#FFC72C" stroke-width="3" />' : '';
+  const glyph = visited
+    ? '<path d="m-6 -26 4 4 8 -9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />'
+    : '<circle cx="0" cy="-26" r="5" fill="#fff" />';
   return `
-        <div style="font-size: 13px; min-width: 160px;">
-          <strong style="font-family: 'Fredoka', sans-serif; font-size: 14px;">${kindBadge}${escapeHtml(mc.name)}</strong><br/>
-          <span style="color: #6b7280;">${escapeHtml(mc.city)}, ${escapeHtml(mc.region)}</span><br/>
-          ${closedBadge}
-          ${newBadge}
-          ${visitDate}
-          ${timesBadge}
-          ${
-            canVerify
-              ? `<button id="verify-${mc.id}" style="margin-top: 6px; padding: 3px 10px; border: 1px solid #60a5fa; border-radius: 999px; background: white; color: #1d4ed8; font-size: 11px; font-weight: 600; cursor: pointer;">📍 Verifica ora</button><br/>`
-              : ''
-          }
-          <div style="display: flex; gap: 6px; margin-top: 8px;">
-            <button id="toggle-${mc.id}" style="${pillButton(verified ? '#2563eb' : visited ? '#16a34a' : '#DA291C', 'white')}">
-              ${visited ? '✓ Visitato' : `${foodIconSvg('fries', 15)} Segna visita`}
-            </button>
-            ${directions}
-          </div>
-        </div>
-      `;
+    <svg viewBox="-30 -56 60 60" width="${selected ? 44 : 32}" height="${selected ? 44 : 32}" style="overflow:visible;display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4));">
+      <ellipse cx="0" cy="2" rx="9" ry="3" fill="#000" opacity=".3" />
+      ${ring}
+      <path d="M0 0 C-10 -12 -15 -19 -15 -26 A15 15 0 1 1 15 -26 C15 -19 10 -12 0 0Z" fill="${color}" stroke="#fff" stroke-width="2.5" />
+      ${glyph}
+    </svg>
+  `;
 }

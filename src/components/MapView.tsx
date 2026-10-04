@@ -5,13 +5,18 @@ import 'leaflet.markercluster';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 import { useMcdonaldStore } from '@/store/mcdonaldStore';
-import { StatusFilter, matchesStatus, type StatusValue } from '@/components/StatusFilter';
+import { StatusFilter } from '@/components/StatusFilter';
 import { countedMcdonalds, isNewlyAdded } from '@/utils/catalog';
 import { visitCount } from '@/utils/checkins';
-import { markerBackground, markerSymbol, popupHtml, verifiedSealMarkup } from '@/utils/mapMarkers';
-import { VisitDateSheet } from '@/components/VisitDateSheet';
+import { pinColor, pinMarkup, verifiedSealMarkup } from '@/utils/mapMarkers';
+import { VisitDateSheet, formatVisitDate } from '@/components/VisitDateSheet';
+import { VerifiedBadge } from '@/components/VerifiedBadge';
 import { openDirections } from '@/utils/navigation';
 import { canOfferVerify } from '@/services/gpsCheck';
+import { distanceKm, formatDistance } from '@/utils/geo';
+import { restaurantKind } from '@/utils/foodTheme';
+import { Icon } from '@/components/ui/Icon';
+import { Chip, PrimaryButton, SecondaryButton } from '@/components/ui/primitives';
 import type { McDonald } from '@shared/types';
 
 const OSM_TILES = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -36,12 +41,12 @@ function clusterIcon(cluster: L.MarkerCluster): L.DivIcon {
         display: flex;
         align-items: center;
         justify-content: center;
-        background: linear-gradient(135deg, #DA291C, #a8180d);
+        background: linear-gradient(135deg, #CC2318, #A81C14);
         color: white;
         font-family: 'Fredoka', sans-serif;
         font-weight: 600;
         font-size: ${count < 50 ? '13px' : '15px'};
-        border: 3px solid ${anyVisited ? '#22c55e' : 'white'};
+        border: 3px solid ${anyVisited ? '#1FA463' : 'white'};
         box-shadow: 0 3px 10px rgba(0,0,0,0.35);
       ">${count}</div>${anyNew ? '<span class="mc-new-star">★</span>' : ''}
     `,
@@ -50,29 +55,52 @@ function clusterIcon(cluster: L.MarkerCluster): L.DivIcon {
   });
 }
 
+/**
+ * DESIGN.md "Mappa": mappa a tutto schermo, ricerca + interruttore Mappa/Lista in alto, filtri sotto, scheda fissa
+ * in basso al posto del popup Leaflet. Ricerca e filtri sono condivisi con la Lista tramite lo store.
+ */
 export function MapView() {
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const clusterGroup = useRef<L.MarkerClusterGroup | null>(null);
   const markers = useRef<Map<string, L.Marker>>(new Map());
   const userMarker = useRef<L.Marker | null>(null);
-  const { mcdonalds, visits, isVisited, requestToggle, verifyVisit, changeVisitDate, mapFocusId, clearMapFocus, userPosition } = useMcdonaldStore();
-  const [query, setQuery] = useState('');
+  const {
+    mcdonalds,
+    visits,
+    isVisited,
+    requestToggle,
+    verifyVisit,
+    changeVisitDate,
+    mapFocusId,
+    clearMapFocus,
+    userPosition,
+    searchQuery,
+    setSearchQuery,
+    filterVisited,
+    setFilterVisited,
+    setSelectedTab,
+    verifying,
+  } = useMcdonaldStore();
   const [dateFor, setDateFor] = useState<string | null>(null);
-  const [statusFilter, setStatusFilter] = useState<StatusValue>(null);
   const [newIndex, setNewIndex] = useState(-1);
   const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains('dark'));
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   // Just added to the list (the "Nuovo" label), north to south: the button on the map visits them one after the other
   const newOnes = useMemo(() => mcdonalds.filter(mc => isNewlyAdded(mc)).sort((a, b) => b.lat - a.lat), [mcdonalds]);
 
   const results = useMemo<McDonald[]>(() => {
-    const q = query.trim().toLowerCase();
+    const q = searchQuery.trim().toLowerCase();
     if (!q) return [];
     return countedMcdonalds(mcdonalds, visits)
       .filter(mc => mc.name.toLowerCase().includes(q) || mc.city.toLowerCase().includes(q))
       .slice(0, 8);
-  }, [query, mcdonalds, visits]);
+  }, [searchQuery, mcdonalds, visits]);
+
+  const selectedMc = selectedId ? mcdonalds.find(mc => mc.id === selectedId) ?? null : null;
+  const selectedVisit = selectedId ? visits.find(v => v.mcdonaldId === selectedId) : undefined;
+  const selectedVisited = !!selectedVisit;
 
   // Init map
   useEffect(() => {
@@ -108,82 +136,44 @@ export function MapView() {
     clusterGroup.current.clearLayers();
     markers.current.clear();
 
-    mcdonalds.forEach((mc) => {
+    mcdonalds.forEach(mc => {
       const visited = isVisited(mc.id);
       const visit = visits.find(v => v.mcdonaldId === mc.id);
       // A closed restaurant only stays on the map if you visited it
       if (!mc.opened && !visited) return;
-      if (!matchesStatus(statusFilter, visit)) return;
+      if (filterVisited !== null) {
+        const matches =
+          filterVisited === 'new'
+            ? isNewlyAdded(mc)
+            : filterVisited === 'verified'
+              ? !!visit?.verified
+              : filterVisited === !!visit;
+        if (!matches) return;
+      }
       const fresh = isNewlyAdded(mc) && !visited;
-      // A verified visit gets its own marker (the seal), not a plain circle with a badge stuck on the side. The seal's
-      // teeth end inside its box, so the box is bigger than the 30 px circles for the seal to look a touch larger
+      const selected = mc.id === selectedId;
+      // A verified visit gets its own marker (the seal), not a plain badge stuck on a pin
+      const box = selected ? SEAL_BOX + 8 : SEAL_BOX;
       const icon = L.divIcon({
         html: visit?.verified
-          ? `<div style="width: ${SEAL_BOX}px; height: ${SEAL_BOX}px; cursor: pointer; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4));">${verifiedSealMarkup(mc.id, SEAL_BOX)}</div>`
-          : `
-          <div class="${fresh ? 'mc-new-marker' : ''}" style="
-            position: relative;
-            background: ${markerBackground(mc, visited)};
-            color: white;
-            border-radius: 50%;
-            width: 30px;
-            height: 30px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 15px;
-            border: 2px solid white;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.35);
-            cursor: pointer;
-          ">
-            ${markerSymbol(mc, visited)}${fresh ? '<span class="mc-new-star">★</span>' : ''}
-          </div>
-        `,
-        iconSize: visit?.verified ? [SEAL_BOX, SEAL_BOX] : [30, 30],
+          ? `<div class="${fresh ? 'mc-new-marker' : ''}" style="width: ${box}px; height: ${box}px; cursor: pointer; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); ${selected ? 'outline: 3px solid #FFC72C; outline-offset: 2px; border-radius: 50%;' : ''}">${verifiedSealMarkup(mc.id, box)}</div>`
+          : `<div class="${fresh ? 'mc-new-marker' : ''}" style="position: relative; cursor: pointer;">${pinMarkup(pinColor(mc.opened, visited), visited, selected)}${fresh ? '<span class="mc-new-star">★</span>' : ''}</div>`,
+        iconSize: visit?.verified ? [box, box] : selected ? [44, 44] : [32, 32],
+        iconAnchor: visit?.verified ? [box / 2, box / 2] : selected ? [22, 44] : [16, 32],
         className: '',
       });
 
-      const marker = L.marker([mc.lat, mc.lon], { icon, mcVisited: visited, mcNew: fresh, zIndexOffset: fresh ? 500 : 0 } as L.MarkerOptions);
-      marker.bindPopup(popupHtml(mc, visited, visit?.visitedAt, visit?.verified, canOfferVerify(visit, mc, userPosition), visit ? visitCount(visit) : 1));
-
-      marker.on('popupopen', () => {
-        const btn = document.getElementById(`toggle-${mc.id}`);
-        if (btn) {
-          btn.onclick = (e) => {
-            e.preventDefault();
-            // Removing asks first (the sheet opens above the map); the popup closes so it does not sit over it
-            if (visited) marker.closePopup();
-            requestToggle(mc.id);
-          };
-        }
-        const verifyBtn = document.getElementById(`verify-${mc.id}`);
-        if (verifyBtn) {
-          verifyBtn.onclick = e => {
-            e.preventDefault();
-            marker.closePopup();
-            void verifyVisit(mc.id);
-          };
-        }
-        const dateBtn = document.getElementById(`date-${mc.id}`);
-        if (dateBtn) {
-          dateBtn.onclick = e => {
-            e.preventDefault();
-            setDateFor(mc.id);
-          };
-        }
-        const directionsBtn = document.getElementById(`directions-${mc.id}`);
-        if (directionsBtn) {
-          directionsBtn.onclick = (e) => {
-            e.preventDefault();
-            openDirections(mc);
-          };
-        }
+      const marker = L.marker([mc.lat, mc.lon], { icon, mcVisited: visited, mcNew: fresh, zIndexOffset: selected ? 1000 : fresh ? 500 : 0 } as L.MarkerOptions);
+      marker.on('click', () => {
+        setSelectedId(mc.id);
+        focusMarker(mc, marker);
       });
 
       markers.current.set(mc.id, marker);
       clusterGroup.current!.addLayer(marker);
     });
-  }, [mcdonalds, visits, isVisited, requestToggle, verifyVisit, statusFilter, userPosition]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mcdonalds, visits, isVisited, filterVisited, selectedId]);
 
   // User position marker (outside the cluster group so it is always visible)
   useEffect(() => {
@@ -207,15 +197,15 @@ export function MapView() {
           width: 18px;
           height: 18px;
           border-radius: 50%;
-          background: #2563eb;
+          background: #2F6BE0;
           border: 3px solid white;
-          box-shadow: 0 0 0 6px rgba(37,99,235,0.25), 0 2px 6px rgba(0,0,0,0.4);
+          box-shadow: 0 0 0 6px rgba(91,155,255,0.3), 0 2px 6px rgba(0,0,0,0.4);
         "></div>
       `,
       iconSize: [18, 18],
       className: '',
     });
-    userMarker.current = L.marker(latlng, { icon, zIndexOffset: 1000, keyboard: false })
+    userMarker.current = L.marker(latlng, { icon, zIndexOffset: 900, keyboard: false })
       .bindTooltip('Tu sei qui', { direction: 'top', offset: [0, -10] })
       .addTo(map.current);
   }, [userPosition]);
@@ -227,9 +217,9 @@ export function MapView() {
   };
 
   /**
-   * Centre the map on a restaurant and open its popup. Jump straight there (a flight and the cluster's own zoom used to
-   * fight each other and left the map somewhere else), let the cluster reveal the marker, then centre on it again: a bit
-   * lower than the middle of the screen, so the popup above it fits in view too.
+   * Centre the map on a restaurant. Jump straight there (a flight and the cluster's own zoom used to fight each
+   * other and left the map somewhere else), let the cluster reveal the marker, then centre on it again: a bit
+   * higher than the middle of the screen, so the fixed card at the bottom does not cover it.
    */
   const focusMarker = (mc: McDonald, marker: L.Marker) => {
     const m = map.current;
@@ -240,9 +230,8 @@ export function MapView() {
     cluster.zoomToShowLayer(marker, () => {
       const zoom = m.getZoom();
       const point = m.project(marker.getLatLng(), zoom);
-      point.y -= 70;
+      point.y += 90;
       m.setView(m.unproject(point, zoom), zoom, { animate: false });
-      marker.openPopup();
     });
   };
 
@@ -253,13 +242,14 @@ export function MapView() {
   };
 
   const selectResult = (mc: McDonald) => {
-    setQuery('');
+    setSearchQuery('');
+    setSelectedId(mc.id);
     const marker = markers.current.get(mc.id);
     if (marker && clusterGroup.current) {
       focusMarker(mc, marker);
-    } else {
+    } else if (filterVisited !== null) {
       // Hidden by the status filter: show everything again so the marker exists
-      setStatusFilter(null);
+      setFilterVisited(null);
     }
   };
 
@@ -268,55 +258,79 @@ export function MapView() {
     if (!mapFocusId || !map.current) return;
     const mc = mcdonalds.find(m => m.id === mapFocusId);
     const marker = markers.current.get(mapFocusId);
-    if (mc && !marker && statusFilter !== null) {
+    if (mc && !marker && filterVisited !== null) {
       // Hidden by the status filter: reset it and retry once the markers are rebuilt
-      setStatusFilter(null);
+      setFilterVisited(null);
       return;
     }
-    if (mc && marker && clusterGroup.current) focusMarker(mc, marker);
+    if (mc && marker && clusterGroup.current) {
+      setSelectedId(mc.id);
+      focusMarker(mc, marker);
+    }
     clearMapFocus();
-  }, [mapFocusId, mcdonalds, clearMapFocus, statusFilter]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mapFocusId, mcdonalds, clearMapFocus, filterVisited]);
+
+  const selectedKind = selectedMc ? restaurantKind(selectedMc) : null;
+  const selectedOfferVerify = selectedMc ? canOfferVerify(selectedVisit, selectedMc, userPosition) : false;
+  const selectedChecking = selectedMc ? verifying.includes(selectedMc.id) : false;
+  const selectedDistance = selectedMc && userPosition ? distanceKm(userPosition.lat, userPosition.lon, selectedMc.lat, selectedMc.lon) : undefined;
 
   return (
     <div className="relative w-full" style={{ height: '100%' }}>
-      <div className="absolute left-3 right-3 z-[1000]" style={{ top: 'calc(0.75rem + var(--safe-top))' }}>
-        <div className="relative">
-          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400">🔎</span>
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cerca un McDonald's sulla mappa…"
-            className="w-full pl-10 pr-3 py-2.5 rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-100 shadow-md focus:outline-none focus:ring-2 focus:ring-mc-red font-medium"
-          />
+      <div className="absolute left-3 right-3 z-[1000] flex flex-col gap-2.5" style={{ top: 'calc(0.75rem + var(--safe-top))' }}>
+        <div className="flex items-center gap-2.5">
+          <label className="flex min-h-14 flex-1 items-center gap-2.5 rounded-[18px] border border-mz-line bg-mz-surface px-3.5 text-mz-muted shadow-md">
+            <Icon name="search" size={20} />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              placeholder="Cerca un McDonald's"
+              className="min-w-0 flex-1 border-0 bg-transparent text-[15px] text-mz-text placeholder:text-mz-muted focus:outline-none"
+            />
+          </label>
+          <div className="flex flex-none gap-1 rounded-[18px] border border-mz-line bg-mz-surface p-1 shadow-md">
+            <span className="flex h-11 w-11 items-center justify-center rounded-[14px] bg-mz-yellow text-mz-on-yellow" aria-current="page" aria-label="Vista mappa">
+              <Icon name="map" size={20} stroke={2.2} />
+            </span>
+            <button
+              onClick={() => setSelectedTab('list')}
+              aria-label="Vista lista"
+              className="flex h-11 w-11 items-center justify-center rounded-[14px] text-mz-muted"
+            >
+              <Icon name="list" size={20} stroke={2.2} />
+            </button>
+          </div>
         </div>
-        <StatusFilter value={statusFilter} onChange={setStatusFilter} className="mt-2 shadow-md" />
-        {newOnes.length > 0 && !query && (
+        <StatusFilter value={filterVisited} onChange={setFilterVisited} includeNew className="shadow-md" />
+        {newOnes.length > 0 && !searchQuery && (
           <button
             onClick={showNext}
-            className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-mc-yellow px-3.5 py-1.5 text-sm font-bold text-gray-800 shadow-md active:scale-95 transition-transform"
+            className="inline-flex w-fit items-center gap-1.5 rounded-full bg-mz-yellow px-3.5 py-1.5 text-sm font-bold text-mz-on-yellow shadow-md active:scale-95 transition-transform"
           >
-            <span className="mc-new-sparkle">✨</span>
+            <Icon name="star" size={15} stroke={2.4} />
             {newIndex < 0
               ? `${newOnes.length === 1 ? '1 Mc nuovo' : `${newOnes.length} Mc nuovi`}: vai`
               : `Nuovo ${newIndex + 1} di ${newOnes.length} · prossimo`}
           </button>
         )}
         {results.length > 0 && (
-          <div className="mt-1.5 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-md overflow-hidden">
+          <div className="overflow-hidden rounded-2xl border border-mz-line bg-mz-surface shadow-md">
             {results.map(mc => (
               <button
                 key={mc.id}
                 onClick={() => selectResult(mc)}
-                className="w-full text-left px-3.5 py-2.5 text-sm hover:bg-gray-100 dark:hover:bg-gray-800 border-b border-gray-100 dark:border-gray-800 last:border-b-0"
+                className="w-full border-b border-mz-line px-3.5 py-2.5 text-left text-sm last:border-b-0"
               >
-                <span className="font-display font-semibold text-gray-800 dark:text-gray-100">{mc.name}</span>
-                <span className="text-gray-500 dark:text-gray-400"> · {mc.city}</span>
+                <span className="font-display font-semibold text-mz-text">{mc.name}</span>
+                <span className="text-mz-muted"> · {mc.city}</span>
               </button>
             ))}
           </div>
         )}
       </div>
+
       {dateFor && visits.find(v => v.mcdonaldId === dateFor) && (
         <VisitDateSheet
           name={mcdonalds.find(m => m.id === dateFor)?.name ?? ''}
@@ -325,15 +339,111 @@ export function MapView() {
           onClose={() => setDateFor(null)}
         />
       )}
+
       <div ref={mapContainer} className={`w-full h-full ${isDark ? 'map-dark' : ''}`} />
-      {userPosition && (
-        <button
-          onClick={centerOnUser}
-          aria-label="Centra sulla mia posizione"
-          className="absolute bottom-28 right-2.5 z-[1000] w-12 h-12 flex items-center justify-center rounded-full bg-white dark:bg-gray-900 border-2 border-[#3B2A22] dark:border-gray-500 shadow-[0_4px_12px_rgba(0,0,0,0.5)] text-2xl active:scale-95 transition-transform"
+
+      <button
+        onClick={centerOnUser}
+        aria-label="Centra sulla mia posizione"
+        disabled={!userPosition}
+        className="absolute right-3 z-[1000] flex h-[52px] w-[52px] items-center justify-center rounded-full border border-mz-line bg-mz-surface text-mz-text shadow-[0_8px_24px_rgba(0,0,0,.4)] transition-[bottom] active:scale-95 disabled:opacity-40"
+        style={{ bottom: selectedMc ? 232 : 96 }}
+      >
+        <Icon name="locate" size={24} />
+      </button>
+
+      {/* DESIGN.md "Scheda ristorante sulla mappa": scheda fissa in basso al posto del popup Leaflet */}
+      {selectedMc && (
+        <section
+          aria-label="Ristorante selezionato"
+          className="absolute inset-x-3 z-[1000] flex flex-col gap-3.5 rounded-hero border border-mz-line bg-mz-surface p-[18px] shadow-[0_14px_36px_rgba(0,0,0,.5)]"
+          style={{ bottom: 'calc(12px + max(var(--safe-bottom), 0px))' }}
         >
-          🎯
-        </button>
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <h2 className="truncate font-display text-[21px] font-semibold leading-tight text-mz-text">
+                {selectedKind && <span title={selectedKind.label} className="mr-1">{selectedKind.emoji}</span>}
+                {selectedMc.name}
+              </h2>
+              <span className="truncate text-sm text-mz-muted">
+                {selectedMc.city}, {selectedMc.region}
+                {selectedDistance !== undefined && ` · ${formatDistance(selectedDistance)} da te`}
+              </span>
+            </div>
+            <button onClick={() => setSelectedId(null)} aria-label="Chiudi" className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-mz-surface-2 text-mz-muted">
+              <Icon name="close" size={16} />
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {!selectedMc.opened && (
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-mz-muted">
+                <span className="h-2 w-2 flex-none rounded-full bg-current" /> Chiuso
+              </span>
+            )}
+            {selectedMc.opened && (
+              <span
+                className={`inline-flex items-center gap-1.5 text-xs font-bold ${selectedVisit?.verified ? 'text-mz-blue' : selectedVisited ? 'text-mz-green' : 'text-mz-red-light'}`}
+              >
+                <span className="h-2 w-2 flex-none rounded-full bg-current" />
+                {selectedVisit?.verified ? 'Verificato' : selectedVisited ? 'Visitato' : 'Da visitare'}
+              </span>
+            )}
+            {isNewlyAdded(selectedMc) && (
+              <Chip className="bg-mz-yellow text-mz-on-yellow">
+                <Icon name="star" size={13} stroke={2.4} /> Nuovo
+              </Chip>
+            )}
+            {selectedVisit && (
+              <>
+                {selectedVisit.verified ? (
+                  <Chip>
+                    <Icon name="calendar" size={13} stroke={2.4} /> {formatVisitDate(selectedVisit.visitedAt)}
+                  </Chip>
+                ) : (
+                  <button onClick={() => setDateFor(selectedMc.id)} className="active:scale-95">
+                    <Chip>
+                      <Icon name="calendar" size={13} stroke={2.4} /> {formatVisitDate(selectedVisit.visitedAt)}
+                      <span className="opacity-60">· Cambia</span>
+                    </Chip>
+                  </button>
+                )}
+                {visitCount(selectedVisit) > 1 && <Chip>×{visitCount(selectedVisit)} visite</Chip>}
+              </>
+            )}
+          </div>
+
+          <div className="flex gap-2.5">
+            {!selectedVisited && selectedMc.opened && (
+              <PrimaryButton onClick={() => requestToggle(selectedMc.id)} className="flex-1 whitespace-nowrap">
+                <Icon name="check" size={20} stroke={2.6} /> Segna visita
+              </PrimaryButton>
+            )}
+            {selectedOfferVerify && (
+              <SecondaryButton disabled={selectedChecking} onClick={() => void verifyVisit(selectedMc.id)} className="flex-1 whitespace-nowrap text-sm">
+                {selectedChecking ? 'Verifica…' : <><Icon name="locate" size={18} /> Verifica ora</>}
+              </SecondaryButton>
+            )}
+            {/* Icona sola (come Mappa.html): lascia tutta la larghezza al bottone principale. Se è l'unico bottone
+                della riga (visitato, niente da verificare), diventa il bottone pieno con l'etichetta. */}
+            {selectedMc.opened && (
+              <SecondaryButton
+                onClick={() => openDirections(selectedMc)}
+                aria-label="Indicazioni stradali"
+                className={selectedVisited && !selectedOfferVerify ? 'flex-1 whitespace-nowrap' : 'w-[52px] flex-none px-0'}
+              >
+                <Icon name="navigation" size={22} />
+                {selectedVisited && !selectedOfferVerify && 'Indicazioni'}
+              </SecondaryButton>
+            )}
+          </div>
+
+          {selectedVisit?.verified && (
+            <div className="flex items-center gap-2 text-xs font-semibold text-mz-blue">
+              <VerifiedBadge size={18} /> Visita verificata: eri lì
+            </div>
+          )}
+        </section>
       )}
     </div>
   );

@@ -110,16 +110,6 @@ input, textarea, button {
   filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9) sepia(0.25);
 }
 
-.dark .leaflet-popup-content-wrapper,
-.dark .leaflet-popup-tip {
-  background: #231a18;
-  color: #f8efe3;
-}
-
-.dark .leaflet-container a.leaflet-popup-close-button {
-  color: #d8c9b7;
-}
-
 /* Shower of food (FoodRain): falls the whole screen while drifting and spinning */
 @keyframes food-fall {
   0% {
