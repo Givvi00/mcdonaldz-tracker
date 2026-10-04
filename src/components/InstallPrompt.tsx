@@ -3,6 +3,7 @@ import { useInstall } from '@/services/install';
 import type { InstallHint } from '@/utils/install';
 import { safariUrl } from '@/utils/platform';
 import { SectionTitle } from '@/components/SectionTitle';
+import { Icon } from '@/components/ui/Icon';
 
 const DISMISS_KEY = 'mcdz-install-dismissed';
 const DISMISS_FOR_DAYS = 14;
@@ -43,7 +44,7 @@ function OpenInSafariButtons() {
         onClick={copy}
         className="rounded-full border border-mc-red text-mc-red text-sm font-bold px-5 py-2 active:scale-95 transition-transform"
       >
-        {copied ? '✓ Link copiato' : 'Copia link'}
+        {copied ? 'Link copiato' : 'Copia link'}
       </button>
     </div>
   );
@@ -126,11 +127,11 @@ export function InstallPrompt() {
       <button
         onClick={dismiss}
         aria-label="Non ora"
-        className="absolute top-2 right-2 w-8 h-8 rounded-full text-gray-500 dark:text-gray-400 text-sm active:scale-95 transition-transform"
+        className="absolute top-2 right-2 flex h-8 w-8 items-center justify-center rounded-full text-gray-500 dark:text-gray-400 active:scale-95 transition-transform"
       >
-        ✕
+        <Icon name="close" size={16} />
       </button>
-      <h2 className="font-display font-semibold text-gray-800 dark:text-gray-100 mb-2 pr-8">📲 Installa McDonaldz sul telefono</h2>
+      <h2 className="font-display font-semibold text-gray-800 dark:text-gray-100 mb-2 pr-8">Installa McDonaldz sul telefono</h2>
       <Instructions hint={hint} onInstall={promptInstall} />
     </section>
   );
@@ -146,7 +147,9 @@ export function InstallSection() {
       <SectionTitle icon="chicken">Installa l'app</SectionTitle>
       <div className="rounded-2xl bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 p-4">
         {hint === 'installed' ? (
-          <p className="text-sm font-semibold text-green-700 dark:text-green-400">✓ App installata su questo dispositivo</p>
+          <p className="flex items-center gap-1.5 text-sm font-semibold text-green-700 dark:text-green-400">
+            <Icon name="check" size={16} /> App installata su questo dispositivo
+          </p>
         ) : (
           <Instructions hint={hint} onInstall={promptInstall} />
         )}

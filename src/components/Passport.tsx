@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ACHIEVEMENT_LIST, FAMILIES, type AchievementProgress } from '@/services/achievements';
 import { Stamp } from '@/components/Stamp';
+import { Icon } from '@/components/ui/Icon';
 
 interface Props {
   unlocked: ReadonlySet<string>;
@@ -182,7 +183,7 @@ function FamilyPage({
           <>
             <p className="font-bold">
               {current.secret && !currentHas ? '???' : current.name}
-              {currentHas && <span className="ml-1 text-green-700 dark:text-green-400">✓</span>}
+              {currentHas && <Icon name="check" size={13} className="ml-1 inline text-green-700 dark:text-green-400" />}
             </p>
             <p className="text-[#7A6657] dark:text-[#B9A793]">
               {current.secret && !currentHas ? 'Timbro segreto: lo scopri per caso.' : current.description}

@@ -52,7 +52,9 @@ export function McdonaldCard({ mc, distanceKm, variant = 'list' }: Props) {
           <span className="h-3 w-3 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" /> Verifica…
         </>
       ) : (
-        <>📍 Verifica ora</>
+        <>
+          <Icon name="pin" size={14} /> Verifica ora
+        </>
       )}
     </button>
   );
@@ -82,7 +84,11 @@ export function McdonaldCard({ mc, distanceKm, variant = 'list' }: Props) {
         </div>
         <div className="flex flex-col gap-0.5">
           <p className="truncate font-display text-[19px] font-semibold leading-tight text-mz-text">
-            {kind && <span title={kind.label} className="mr-1">{kind.emoji}</span>}
+            {kind && (
+              <span title={kind.label} className="mr-1 inline-flex align-middle text-mz-muted">
+                <Icon name={kind.icon} size={15} />
+              </span>
+            )}
             {shortMcName(mc.name)}
           </p>
           <p className="truncate text-sm text-mz-muted">{mc.city}</p>
@@ -117,7 +123,11 @@ export function McdonaldCard({ mc, distanceKm, variant = 'list' }: Props) {
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <h3 className="truncate font-display text-[18px] font-semibold leading-tight text-mz-text">
-              {kind && <span title={kind.label} className="mr-1">{kind.emoji}</span>}
+              {kind && (
+                <span title={kind.label} className="mr-1 inline-flex align-middle text-mz-muted">
+                  <Icon name={kind.icon} size={16} />
+                </span>
+              )}
               {mc.name}
             </h3>
             <p className="text-sm text-mz-muted">{mc.city}, {mc.region}</p>

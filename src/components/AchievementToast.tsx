@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useMcdonaldStore } from '@/store/mcdonaldStore';
 import { ACHIEVEMENTS } from '@/services/achievements';
 import { Stamp } from '@/components/Stamp';
+import { Icon } from '@/components/ui/Icon';
 
 const SHOW_FOR_MS = 10000;
 const FADE_MS = 500;
@@ -80,9 +81,9 @@ export function AchievementToast() {
         <button
           onClick={close}
           aria-label="Chiudi"
-          className="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/10 text-gray-800 text-sm font-bold active:scale-95 transition-transform"
+          className="absolute top-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-black/10 text-gray-800 active:scale-95 transition-transform"
         >
-          ✕
+          <Icon name="close" size={16} />
         </button>
       </div>
     </div>

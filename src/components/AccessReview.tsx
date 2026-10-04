@@ -62,7 +62,7 @@ export function AccessReview({ id, token, onClose }: { id: string; token: string
           <>
             <h2 className="mt-6 font-display text-2xl font-bold">
               {request.status === 'pending' && `${who} vuole entrare`}
-              {request.status === 'approved' && `${who} è dentro ✓`}
+              {request.status === 'approved' && `${who} è dentro`}
               {request.status === 'rejected' && `Richiesta di ${who} rifiutata`}
             </h2>
             {request.name && <p className="mt-2 text-white/80">{request.email}</p>}

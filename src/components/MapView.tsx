@@ -362,7 +362,11 @@ export function MapView() {
           <div className="flex items-start justify-between gap-3">
             <div className="flex min-w-0 flex-col gap-0.5">
               <h2 className="truncate font-display text-[21px] font-semibold leading-tight text-mz-text">
-                {selectedKind && <span title={selectedKind.label} className="mr-1">{selectedKind.emoji}</span>}
+                {selectedKind && (
+                  <span title={selectedKind.label} className="mr-1 inline-flex align-middle text-mz-muted">
+                    <Icon name={selectedKind.icon} size={17} />
+                  </span>
+                )}
                 {selectedMc.name}
               </h2>
               <span className="truncate text-sm text-mz-muted">

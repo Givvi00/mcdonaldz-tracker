@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useMcdonaldStore } from '@/store/mcdonaldStore';
 import { isOnboarded } from '@/services/onboarding';
 import { APP_VERSION, markVersionSeen, readSeenVersion, unseenChanges, type ChangelogEntry } from '@/data/changelog';
+import { Icon } from '@/components/ui/Icon';
 
 // Worked out once when the app loads: whether this opening comes right after an update with something new to tell
 const PENDING = unseenChanges(readSeenVersion(), isOnboarded());
@@ -25,7 +26,9 @@ export function ChangelogSheet({ entries, title, onClose }: { entries: readonly 
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center gap-3">
-          <span className="flex h-12 w-12 flex-none items-center justify-center rounded-2xl bg-mc-yellow text-2xl shadow-sm">✨</span>
+          <span className="flex h-12 w-12 flex-none items-center justify-center rounded-2xl bg-mc-yellow shadow-sm">
+            <Icon name="star" size={24} className="text-gray-800" />
+          </span>
           <div>
             <h3 className="font-display text-xl font-bold leading-tight text-gray-800 dark:text-gray-100">{title}</h3>
             <p className="text-xs text-gray-500 dark:text-gray-400">Versione {APP_VERSION}</p>
@@ -42,7 +45,9 @@ export function ChangelogSheet({ entries, title, onClose }: { entries: readonly 
             <ul className="space-y-3">
               {entry.items.map(item => (
                 <li key={item.text} className="flex gap-3">
-                  <span className="w-7 flex-none text-center text-xl leading-6">{item.icon}</span>
+                  <span className="flex h-7 w-7 flex-none items-center justify-center text-gray-500 dark:text-gray-400">
+                    <Icon name={item.icon} size={20} />
+                  </span>
                   <span className="text-sm leading-6 text-gray-700 dark:text-gray-200">{item.text}</span>
                 </li>
               ))}

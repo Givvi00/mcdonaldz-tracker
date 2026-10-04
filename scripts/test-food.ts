@@ -51,18 +51,18 @@ test('livello: valori strani (negativi, decimali) non rompono nulla', () => {
 });
 
 test('tipo di locale: riconosciuto dal nome e dall\'indirizzo', () => {
-  const kind = (name: string, address = '') => restaurantKind({ name, address })?.emoji ?? null;
-  assert.equal(kind("McDonald's Napoli Aeroporto"), '✈️');
-  assert.equal(kind("McDonald's Salerno Stazione"), '🚉');
-  assert.equal(kind("McDonald's Crotone Drive"), '🚗');
-  assert.equal(kind("McDonald's Marcianise Uscita A1"), '⛽');
-  assert.equal(kind("McDonald's Roncadelle Mall"), '🛍️');
+  const kind = (name: string, address = '') => restaurantKind({ name, address })?.icon ?? null;
+  assert.equal(kind("McDonald's Napoli Aeroporto"), 'plane');
+  assert.equal(kind("McDonald's Salerno Stazione"), 'train');
+  assert.equal(kind("McDonald's Crotone Drive"), 'car');
+  assert.equal(kind("McDonald's Marcianise Uscita A1"), 'fuel');
+  assert.equal(kind("McDonald's Roncadelle Mall"), 'shoppingBag');
   assert.equal(kind("McDonald's Chieti", 'Viale Abruzzo, Chieti'), null);
 });
 
 test('tipo di locale: una città con nome di aeroporto non è un aeroporto (Ciampino)', () => {
   assert.equal(restaurantKind({ name: "McDonald's Ciampino", address: 'Viale Kennedy, 90, Roma' }), null);
-  assert.equal(restaurantKind({ name: "McDonald's Ciampino Aeroporto", address: '' })?.emoji, '✈️');
+  assert.equal(restaurantKind({ name: "McDonald's Ciampino Aeroporto", address: '' })?.icon, 'plane');
 });
 
 test('tipo di locale sui dati veri: solo una minoranza ha un\'icona, nessuna eccezione', () => {

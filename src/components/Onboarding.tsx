@@ -9,23 +9,28 @@ import { SignInForm } from '@/components/SignInForm';
 import { GOOGLE_RETURN } from '@/services/account';
 import { FoodIcon } from '@/components/FoodIcon';
 import { levelInfo } from '@/utils/foodTheme';
-import { Eyebrow } from '@/components/ui/primitives';
+import { Chip, Eyebrow } from '@/components/ui/primitives';
+import { Icon } from '@/components/ui/Icon';
 
 /** A restaurant card as it looks once visited, drawn for the guide (not a real, tappable one) */
 function SampleCard() {
   return (
-    <div className="w-64 rounded-2xl border border-green-300 bg-green-50 p-4 text-left shadow-lg">
+    <div className="w-64 rounded-2xl border border-mz-line bg-mz-surface p-4 text-left shadow-lg">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-sm font-bold text-gray-800">McDonald's Chieti</p>
-          <p className="text-xs text-gray-500">Chieti, Abruzzo</p>
+          <p className="truncate text-sm font-bold text-mz-text">McDonald's Chieti</p>
+          <p className="text-xs text-mz-muted">Chieti, Abruzzo</p>
           <div className="mt-2 flex gap-1.5">
-            <span className="rounded-full bg-green-100 px-2 py-0.5 text-[0.65rem] font-semibold text-green-800">📅 Visitato oggi</span>
-            <span className="rounded-full bg-mc-yellow/30 px-2 py-0.5 text-[0.65rem] font-semibold text-yellow-800">★ 4.5</span>
+            <Chip className="text-[11px]">
+              <Icon name="calendar" size={12} stroke={2.4} /> Visitato oggi
+            </Chip>
+            <Chip className="text-[11px] text-mz-yellow">
+              <Icon name="star" size={12} stroke={2.4} /> 4.5
+            </Chip>
           </div>
         </div>
-        <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-green-400 to-green-600 font-bold text-white ring-2 ring-white">
-          ✓
+        <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-mz-green text-white ring-2 ring-white">
+          <Icon name="check" size={18} />
         </span>
       </div>
     </div>
@@ -182,8 +187,8 @@ export function Onboarding() {
             />
             <h2 className="mt-6 font-display text-2xl font-bold">{onboarding === 'signin' ? 'Entra in McDonaldz' : 'Il tuo account'}</h2>
             {signedIn ? (
-              <p className="mt-3 rounded-2xl bg-black/20 px-4 py-3 text-base text-white/90">
-                ✓ Sei dentro come <span className="font-semibold">{signedIn.email}</span>
+              <p className="mt-3 flex items-center gap-2 rounded-2xl bg-black/20 px-4 py-3 text-base text-white/90">
+                <Icon name="check" size={18} className="flex-none" /> Sei dentro come <span className="font-semibold">{signedIn.email}</span>
               </p>
             ) : (
               <div className="mt-3 w-full">
@@ -228,9 +233,9 @@ export function Onboarding() {
               </div>
             )}
             {onboarding === 'first' && (
-              <p className="mt-6 rounded-2xl bg-black/20 px-4 py-3 text-sm leading-relaxed text-white/90">
-                📍 Subito dopo il telefono ti chiederà la posizione: serve per mostrarti i Mc vicini e per verificare le visite.
-                Resta sul tuo telefono.
+              <p className="mt-6 flex gap-2 rounded-2xl bg-black/20 px-4 py-3 text-sm leading-relaxed text-white/90">
+                <Icon name="pin" size={18} className="mt-0.5 flex-none" />
+                <span>Subito dopo il telefono ti chiederà la posizione: serve per mostrarti i Mc vicini e per verificare le visite. Resta sul tuo telefono.</span>
               </p>
             )}
           </>

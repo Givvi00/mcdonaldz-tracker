@@ -40,7 +40,11 @@ export function Dettaglio() {
       <main className="flex-1 overflow-y-auto px-5 pb-6 pt-2">
         <section className="flex flex-col gap-2">
           <h1 className="font-display text-[30px] font-bold leading-tight">
-            {kind && <span title={kind.label} className="mr-1.5">{kind.emoji}</span>}
+            {kind && (
+              <span title={kind.label} className="mr-1.5 inline-flex align-middle text-mz-muted">
+                <Icon name={kind.icon} size={24} />
+              </span>
+            )}
             {mc.name}
           </h1>
           <span className="text-[15px] text-mz-muted">
@@ -112,7 +116,11 @@ export function Dettaglio() {
             <section className="mt-5 flex flex-col gap-3">
               <Eyebrow className="text-mz-muted">Il tuo voto</Eyebrow>
               <VisitRatingForm initial={visit.rating} onChange={rating => rating && void rateVisit(mc.id, rating)} />
-              {visit.rating && <p className="text-sm text-mz-muted">Media: {averageRating(visit.rating).toFixed(1)} ★</p>}
+              {visit.rating && (
+                <p className="flex items-center gap-1 text-sm text-mz-muted">
+                  Media: {averageRating(visit.rating).toFixed(1)} <Icon name="star" size={13} />
+                </p>
+              )}
             </section>
 
             <section className="mt-5 flex flex-col gap-3">

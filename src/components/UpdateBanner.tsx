@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { justUpdated } from '@/services/updates';
 import { hasWhatsNew } from '@/components/WhatsNew';
+import { Icon } from '@/components/ui/Icon';
 
 const SHOW_MS = 3500;
 // Read once when the app loads (reading it clears it)
@@ -29,7 +30,9 @@ export function UpdateBanner() {
       role="status"
       onClick={() => setShown(false)}
     >
-      <span className="text-sm font-display font-semibold">✨ App aggiornata alla nuova versione</span>
+      <span className="flex items-center gap-1.5 text-sm font-display font-semibold">
+        <Icon name="refresh" size={16} /> App aggiornata alla nuova versione
+      </span>
     </div>
   );
 }

@@ -101,6 +101,12 @@ Indirizzo di prova, senza toccare i dati veri: `http://192.168.1.180:5180/mcdona
 - Indirizzo normale, solo guardare (mai toccare "Segna visita" con l'account vero): la mappa si apre, i pin hanno la forma e i colori giusti, il tocco su un pin apre la scheda in basso.
 - `?demo`: tocca un pin "da visitare" → "Segna visita" → la scheda passa a "Visitato" e si apre il foglio voto; tocca "Indicazioni" su un ristorante aperto (apre Google/Apple Maps — su questo va verificato che il link si apra davvero sul telefono, cosa che da qui non posso provare); passa da Mappa a Lista e viceversa con l'interruttore in alto.
 
+**Confronto puntuale con `design/reference/Mappa.html`** (fatto prima di riprendere i passi rimasti):
+- Forma, bordo bianco, colori rosso/verde/spunta dei pin normali: uguali al riferimento.
+- Anello giallo del pin selezionato: stesso raggio (24) e spessore (3) del riferimento; nel riferimento il pin intero si allarga con `scale(1.35)`, nell'app invece la dimensione passa da 32 a 44px — stesso effetto visivo, tecnica diversa (resta così, è equivalente).
+- **Differenza rimasta — pin verificato**: nel riferimento il verificato è la stessa goccia degli altri pin, ma blu con un bagliore (`filter: drop-shadow` + alone azzurro) e una stellina scintillante in alto a destra. Nell'app invece uso il sigillo rotondo blu (`verifiedSealMarkup`, lo stesso già usato nel Dettaglio e altrove) al posto della goccia blu con bagliore. È una scelta deliberata già presa prima di questo confronto — coerenza con il sigillo usato nel resto dell'app invece di una terza forma di pin solo per la mappa — ma visivamente non è identica al mockup: non la cambio ora, la segnalo qui.
+- **Piccola differenza — pallino "la mia posizione"**: riferimento `#5B9BFF` con alone `rgba(91,155,255,.3)`; nell'app `#2F6BE0` (leggermente più scuro/saturo) con lo stesso alone. Scorretto da poco, da correggere nella revisione finale.
+
 ---
 
 ## Segna visita (foglio + Dettaglio) — commit "Redesign step 7: Segna visita (foglio Visita segnata, Dettaglio)"
@@ -172,3 +178,43 @@ Indirizzo di prova, senza toccare i dati veri: `http://192.168.1.180:5180/mcdona
 **Da controllare tu dal telefono:**
 - Indirizzo normale: apri Profilo, controlla che non ci siano più numeri ripetuti, apri la Strada dei livelli e verifica che il tuo livello vero sia segnato "Sei qui" nel punto giusto.
 - Cambia password e username con l'account vero (una volta, per controllare che il salvataggio funzioni ancora) — non serve rifarlo più volte.
+
+---
+
+## Decisione: "Segna un'altra visita" resta fuori dalla 2.0
+
+Confermato durante questo passo (richiesto esplicitamente): il bottone per aggiungere manualmente un'altra visita a un ristorante già visitato **non entra nella 2.0**. Non è una scelta grafica rinviabile con un tocco di stile: servirebbe una funzione nuova (oggi l'unico modo di contare un ritorno è automatico, via GPS — `autoCheckin`/`addCheckin` in `services/db.ts`), e la regola 2 vieta di toccare quella logica in questo lavoro. Resta annotato qui come rinviato a un lavoro futuro, fuori dalla 2.0.
+
+## Illustrazioni e pulizia emoji — commit "Redesign step 12: illustrazioni e pulizia emoji"
+
+**Illustrazioni personalizzate trovate nel repo** (nessun percorso mi era stato dato: le ho cercate io). Non ci sono immagini in `public/` o `src/assets` — tutte le illustrazioni sono disegnate in SVG via codice:
+- `src/components/foodSprite.ts` — lo sprite con i disegni fatti a mano (burger, Big Mac, pollo, toast, filet, wrap, patatine, bibita, McFlurry...), commentato "non toccare a mano, rigenerare dalla pagina di anteprima approvata". Usato da `FoodIcon.tsx` (l'illustrazione singola), `FoodPattern.tsx` (lo sfondo a motivo), `FoodRain.tsx` (la pioggia/i fuochi d'artificio di celebrazione) e dai marker della mappa.
+- Timbri (`Stamp.tsx` + `stampArt.ts`) e adesivi delle regioni (`RegionSticker.tsx`): illustrazioni disegnate a parte, già usate solo nel passaporto/album.
+- `EmptyTray.tsx`: il vassoio vuoto disegnato per le schede vuote.
+- `CelebrationLab.tsx`: non è un'illustrazione ma un pannello di prova per le celebrazioni, visibile solo in sviluppo (`import.meta.env.DEV`) — mai nella build pubblicata, quindi fuori da questo controllo.
+
+**Dove sono già usate, controllato contro l'elenco di DESIGN.md** (celebrazioni timbri/regioni, schede vuote, onboarding, toast "Bentornato…"/"Hai superato…", accento in "Ultima visita" e "Sfida un amico"): tutti i posti elencati le avevano già, da passi precedenti del redesign o da prima — `FoodRain` copre le celebrazioni di timbro/livello/regione, `EmptyTray` la Lista senza risultati, `FoodIcon` "Ultima visita" (Home) e la testata di Profilo/Amici. Un buco l'ho trovato e corretto: il foglio **"Hai superato {amico}!"** (`FriendToast.tsx`) usava l'emoji 🏆 invece di un'illustrazione — ora mostra l'icona del livello attuale (la stessa `FoodIcon` già usata in "Ultima visita"), coerente con la nota in `components/ui/Icon.tsx` ("le celebrazioni usano le illustrazioni disegnate, non le icone a linea").
+
+**Ogni emoji di sistema rimasta, cercata in tutto `src/` (non solo nei quattro posti citati — l'ho estesa a ogni "stato" mostrato in giro, come chiede DESIGN.md)** e sostituita con un'icona a linea (`Icon`, lucide-react) o, dove il posto lo prevede, un'illustrazione:
+- **Toast**: `FriendToast` (🏆 → `FoodIcon` del livello, vedi sopra), `VerifyToast` (📍 di fallback → icona pin), `AchievementToast`/`InstallPrompt`/`VisitDateSheet` (chiusura "✕" di testo → `Icon close`, lo stesso cerchietto già usato in `ShareSheet`/`VisitRatingSheet`/`MapView`), `UpdateBanner` (✨ → icona refresh), `NearbyPrompt` (📍 e 🎉 → icona pin, testo senza emoji).
+- **Changelog**: `src/data/changelog.ts` aveva un'emoji per voce (➕ 🔑 🔒 🔁 🍟 👥); il campo `icon` ora è il nome di un'icona a linea (`users`/`key`/`lock`/`refresh`/`home`), e il foglio `WhatsNew.tsx` (aperto dopo un aggiornamento e dal Profilo) le disegna con `Icon`; anche la stellina ✨ nell'intestazione del foglio è diventata un'icona.
+- **Titoli e stati**: `AccessReview` ("…è dentro ✓" tolto dal titolo), `Onboarding` (scheda di esempio nel giro di presentazione: 📅/★/✓ sostituiti con gli stessi `Chip`/`Icon` della card vera, così la guida mostra davvero come appare l'app; "✓ Sei dentro come…" e "📍 Subito dopo…" ora hanno un'icona invece del carattere), `SignInForm` ("🎉 … ti ha invitato!" → icona persone; "✓" del cerchio "Richiesta inviata" → `Icon check`), `Passport` (spunta "✓" sul timbro aperto → `Icon check`), `Receipt` (colonna "Visitati" nello scontrino condiviso → `Icon check`).
+- **Icone "tipo di locale"** (aeroporto/stazione/area di servizio/drive/centro commerciale, mostrate su ogni card, sulla mappa e nel Dettaglio — non uno dei quattro posti citati esplicitamente, ma chiaramente "stato" quindi dentro la regola): `restaurantKind()` in `foodTheme.ts` restituiva un'emoji (✈️🚉⛽🚗🛍️), ora restituisce il nome di un'icona (`plane`/`train`/`fuel`/`car`/`shoppingBag`), disegnata nei quattro punti dove compariva (`McdonaldCard` ×2, `MapView`, `Dettaglio`).
+- **Categorie del voto** (Pulizia/Personale/Spazi esterni/Velocità/Ordine giusto, nel foglio "Vota", in "Visita segnata" e nel Dettaglio): le emoji 🧼🙂🌳⚡🧾 sono diventate icone a linea (sparkles/smile/trees/zap/receipt).
+- Un bottone "Verifica ora" (`McdonaldCard`) aveva un 📍 di testo: ora usa `Icon pin`.
+
+**Emoji riviste e lasciate dove sono, con il motivo:**
+- La stellina `★` sul pin "nuovo" della mappa (`MapView.tsx`, marker Leaflet costruiti come stringa HTML, non componenti React): è un carattere tipografico in una minuscola etichetta disegnata via Leaflet `divIcon`, non un'icona sostituibile senza costruire un SVG a mano in una stringa; l'ho rivista e lasciata, è coerente con l'uso già presente nel badge dei cluster.
+- `MAP_APPS` in `utils/directions.ts` (🍎 Apple Maps, 📍 Google Maps, 🚗 Waze, nel selettore "App per le indicazioni" del Profilo): sono un ripiego per i loghi veri di app di terzi, che non posso disegnare o scaricare qui; una linea generica (es. una "mappa") perderebbe il significato di scelta fra app diverse. Lasciate, annotato come possibile miglioramento futuro (servirebbero i loghi veri, con le questioni di marchio che comportano).
+- Testo di condivisione (non interfaccia dell'app, ma messaggi mandati fuori, via `navigator.share`/link/WhatsApp): "🍟" nell'invito di `Friends.tsx`, "🍔" nel testo e nell'immagine PNG di `shareCard.ts`. Emoji in un messaggio condiviso con altri è normale e atteso (non è uno schermo dell'app), lasciate.
+- `★`/`◆` dopo il nome di una regione oro/diamante nel PNG condiviso (`shareCard.ts`, disegnato su `<canvas>` con `fillText`, non DOM): caratteri tipografici, non emoji a colori; cambiarli vorrebbe dire disegnare un percorso SVG a mano sul canvas per un segno minuscolo — lasciati.
+- `InstallPrompt.tsx`: le "⬆️" nelle istruzioni passo-passo ("Tocca Condividi ⬆️") sono rimaste perché indicano l'icona vera che la persona vedrà nell'interfaccia di Safari/del telefono (un riferimento, non una decorazione); il titolo "📲 Installa…" e gli altri usi decorativi in quel file sono stati tolti.
+- `InstallPrompt`/`VisitDateSheet`/`NearbyPrompt`: questi tre file non erano ancora passati ai token mz-* (stile precedente al redesign, `gray-900`/`mc-red` invece di `mz-*`) — ho tolto solo le emoji, senza rifare lo stile: segnalato qui perché va rivisto nella revisione finale.
+
+**Cosa NON è cambiato:** nessun file in `services/`, `supabase/`, o le regole di GPS/visite/timbri/accesso/inviti. Solo testo, emoji, icone, nomi di campi dati (`RestaurantKind.emoji` → `RestaurantKind.icon`, `ChangelogEntry.items[].icon` da emoji a nome icona) e due script di test adattati agli stessi nomi nuovi, stesso numero di controlli.
+
+**Come l'ho provato:** typecheck, build, `rm -rf dist && npm run build` con la stessa ricerca di sempre per i marcatori demo (assente), `npm run test:data` (tutti verdi, inclusi i due controlli di `restaurantKind` adattati ai nuovi nomi di icona); dal vivo in `?demo` — foglio "Novità nell'app" (forzato con `localStorage` a una versione vecchia) con le nuove icone per versione; Dettaglio e Lista di un McDonald's "Aeroporto" e uno "Stazione" con l'icona a linea al posto dell'emoji; votato le 4 categorie nel Dettaglio con le nuove icone e vista la riga "Media: 3.0" con la stellina disegnata; tema chiaro e scuro; 390px e 360px (scheda nuova per ogni prova, come appreso nel passo precedente) — nessun taglio o testo spezzato nei punti controllati; nessuna richiesta a Supabase durante le prove (controllato con la lettura delle richieste di rete).
+
+**Da controllare tu dal telefono:**
+- Indirizzo normale, solo guardare: scorri Home, Lista, Mappa, Dettaglio, Profilo (menu "App per le indicazioni") e il foglio "Novità" dal Profilo — controlla che non compaiano più faccine/emoji dove prima c'erano, specialmente nei toast se ne vedi comparire uno vero (es. "Hai superato" se sei in classifica con amici, o "Bentornato" tornando in un Mc già segnato).
+- `?demo`: apri un Dettaglio di un ristorante con "Aeroporto"/"Stazione"/"Drive"/"Mall" nel nome e controlla l'icona accanto al titolo; vota le categorie e guarda le nuove iconcine.

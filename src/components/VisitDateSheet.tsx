@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Icon } from '@/components/ui/Icon';
 
 interface Props {
   name: string;
@@ -42,9 +43,9 @@ export function VisitDateSheet({ name, visitedAt, onSave, onClose }: Props) {
           <button
             onClick={onClose}
             aria-label="Chiudi"
-            className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-300"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-300"
           >
-            ✕
+            <Icon name="close" size={16} />
           </button>
         </div>
         <p className="mb-3 truncate text-sm text-gray-500 dark:text-gray-400">{name}</p>

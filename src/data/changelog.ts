@@ -3,11 +3,13 @@
 // package.json: scripts/test-changelog.ts checks it). Only what matters to them, in a few words: no technical details.
 // Updates with only fixes under the hood keep the version and show nothing.
 
+import type { IconName } from '@/components/ui/Icon';
+
 export interface ChangelogEntry {
   version: string;
   /** YYYY-MM-DD */
   date: string;
-  items: Array<{ icon: string; text: string }>;
+  items: Array<{ icon: IconName; text: string }>;
 }
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
@@ -16,7 +18,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     date: '2026-10-04',
     items: [
       {
-        icon: '➕',
+        icon: 'users',
         text: 'Invita i tuoi amici: nella voce Amici premi "Invita un amico" e mandagli il link. Lo apre, scrive la sua email ed è dentro, in classifica con te.',
       },
     ],
@@ -24,14 +26,14 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   {
     version: '1.3',
     date: '2026-10-04',
-    items: [{ icon: '🔑', text: 'Puoi entrare con il tuo account Google: un tocco e sei dentro, senza password.' }],
+    items: [{ icon: 'key', text: 'Puoi entrare con il tuo account Google: un tocco e sei dentro, senza password.' }],
   },
   {
     version: '1.2',
     date: '2026-10-04',
     items: [
       {
-        icon: '🔒',
+        icon: 'lock',
         text: "Si entra con email e password. Se non l'hai ancora scelta, l'app te la chiede una volta. Il codice via email serve solo la prima volta o se dimentichi la password.",
       },
     ],
@@ -41,18 +43,18 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     date: '2026-10-04',
     items: [
       {
-        icon: '🔁',
+        icon: 'refresh',
         text: "Contatore delle visite: se apri l'app in un Mc dove sei già stato, conta da solo un'altra visita (al massimo una ogni 4 ore). Lo vedi sulla card del ristorante e in Stats.",
       },
-      { icon: '🔒', text: 'Nel profilo puoi scegliere una password: poi entri con email e password, senza aspettare il codice.' },
+      { icon: 'lock', text: 'Nel profilo puoi scegliere una password: poi entri con email e password, senza aspettare il codice.' },
     ],
   },
   {
     version: '1.0',
     date: '2026-10-03',
     items: [
-      { icon: '🍟', text: 'Benvenuto in McDonaldz! Segna i Mc che visiti, sblocca timbri e completa le regioni.' },
-      { icon: '👥', text: 'Nella voce Amici trovi la classifica con i tuoi amici.' },
+      { icon: 'home', text: 'Benvenuto in McDonaldz! Segna i Mc che visiti, sblocca timbri e completa le regioni.' },
+      { icon: 'users', text: 'Nella voce Amici trovi la classifica con i tuoi amici.' },
     ],
   },
 ];

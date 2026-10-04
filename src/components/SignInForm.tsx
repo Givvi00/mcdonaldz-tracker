@@ -204,7 +204,9 @@ export function SignInForm({ onSignedIn }: { onSignedIn?: () => void }) {
         <>
           {invite ? (
             <>
-              <p className="mb-1 text-lg font-bold">🎉 {invite.inviter ?? 'Un amico'} ti ha invitato!</p>
+              <p className="mb-1 flex items-center gap-2 text-lg font-bold">
+                <Icon name="users" size={20} /> {invite.inviter ?? 'Un amico'} ti ha invitato!
+              </p>
               <p className="mb-5 text-base leading-relaxed text-white/90">
                 Scrivi la tua email: ti mandiamo un codice e sei dentro. Poi sceglierai una password per le prossime volte.
               </p>
@@ -401,8 +403,8 @@ export function SignInForm({ onSignedIn }: { onSignedIn?: () => void }) {
 
       {step === 'waiting' && (
         <>
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-green-500 text-2xl font-bold text-white shadow-lg">
-            ✓
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-green-500 text-white shadow-lg">
+            <Icon name="check" size={26} />
           </div>
           <p className="text-lg font-bold">Richiesta inviata</p>
           <p className="mt-2 mb-5 text-base leading-relaxed text-white/90">

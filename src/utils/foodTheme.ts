@@ -1,4 +1,5 @@
 import type { McDonald } from '@shared/types';
+import type { IconName } from '@/components/ui/Icon';
 
 /** The hand-drawn food icons (drawings in components/foodSprite.ts): used for the pattern, the food shower and the map markers */
 export const FOOD_ICONS = [
@@ -70,16 +71,16 @@ export function levelInfo(visited: number): LevelInfo {
 // ---- Restaurant kind, read from the name and address in the data ----
 
 export interface RestaurantKind {
-  emoji: string;
+  icon: IconName;
   label: string;
 }
 
 const KIND_RULES: Array<{ kind: RestaurantKind; test: RegExp }> = [
-  { kind: { emoji: '✈️', label: 'Aeroporto' }, test: /aeroporto|airport|malpensa|linate|caselle|orio al serio/i },
-  { kind: { emoji: '🚉', label: 'Stazione' }, test: /stazione|termini|centrale|porta susa|porta nuova|porta garibaldi|brignole|principe|\bFSI?\b/i },
-  { kind: { emoji: '⛽', label: 'Area di servizio' }, test: /area di servizio|\bAdS\b|autostrada|uscita [a-z]?\d|agip|tamoil|total-erg|\(eni\)/i },
-  { kind: { emoji: '🚗', label: 'Drive' }, test: /drive/i },
-  { kind: { emoji: '🛍️', label: 'Centro commerciale' }, test: /mall|outlet|retail park|centro comm|\bc\.?c\.?\s|village|galleria|maximall|vulcano/i },
+  { kind: { icon: 'plane', label: 'Aeroporto' }, test: /aeroporto|airport|malpensa|linate|caselle|orio al serio/i },
+  { kind: { icon: 'train', label: 'Stazione' }, test: /stazione|termini|centrale|porta susa|porta nuova|porta garibaldi|brignole|principe|\bFSI?\b/i },
+  { kind: { icon: 'fuel', label: 'Area di servizio' }, test: /area di servizio|\bAdS\b|autostrada|uscita [a-z]?\d|agip|tamoil|total-erg|\(eni\)/i },
+  { kind: { icon: 'car', label: 'Drive' }, test: /drive/i },
+  { kind: { icon: 'shoppingBag', label: 'Centro commerciale' }, test: /mall|outlet|retail park|centro comm|\bc\.?c\.?\s|village|galleria|maximall|vulcano/i },
 ];
 
 /** Special kinds only (airport, station, service area, drive, mall); an ordinary restaurant has none */

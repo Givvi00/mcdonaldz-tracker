@@ -1,21 +1,21 @@
 import { useState } from 'react';
 import type { VisitRating } from '@shared/types';
-import { Icon } from '@/components/ui/Icon';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { Segmented } from '@/components/ui/primitives';
 
-type Category = { key: 'cleanliness' | 'staff' | 'outdoorSpace' | 'speed' | 'order'; label: string; icon: string };
+type Category = { key: 'cleanliness' | 'staff' | 'outdoorSpace' | 'speed' | 'order'; label: string; icon: IconName };
 
 const INSIDE: Category[] = [
-  { key: 'cleanliness', label: 'Pulizia', icon: '🧼' },
-  { key: 'staff', label: 'Personale', icon: '🙂' },
-  { key: 'outdoorSpace', label: 'Spazi esterni', icon: '🌳' },
-  { key: 'speed', label: 'Velocità', icon: '⚡' },
+  { key: 'cleanliness', label: 'Pulizia', icon: 'sparkles' },
+  { key: 'staff', label: 'Personale', icon: 'smile' },
+  { key: 'outdoorSpace', label: 'Spazi esterni', icon: 'trees' },
+  { key: 'speed', label: 'Velocità', icon: 'zap' },
 ];
 /** Only the McDrive: what you can judge from the car window */
 const DRIVE: Category[] = [
-  { key: 'staff', label: 'Personale', icon: '🙂' },
-  { key: 'speed', label: 'Velocità', icon: '⚡' },
-  { key: 'order', label: 'Ordine giusto', icon: '🧾' },
+  { key: 'staff', label: 'Personale', icon: 'smile' },
+  { key: 'speed', label: 'Velocità', icon: 'zap' },
+  { key: 'order', label: 'Ordine giusto', icon: 'receipt' },
 ];
 
 const categoriesOf = (drive: boolean | undefined) => (drive ? DRIVE : INSIDE);
@@ -89,8 +89,8 @@ export function VisitRatingForm({ initial, onChange }: { initial?: VisitRating; 
       <div className="flex flex-col gap-3.5">
         {categories.map(c => (
           <div key={c.key} className="flex items-center justify-between gap-3">
-            <span className="text-sm font-semibold text-mz-text">
-              {c.icon} {c.label}
+            <span className="flex items-center gap-1.5 text-sm font-semibold text-mz-text">
+              <Icon name={c.icon} size={16} className="text-mz-muted" /> {c.label}
             </span>
             <StarRow value={stars[c.key] ?? 0} label={c.label} onChange={v => set(c.key, v)} />
           </div>
