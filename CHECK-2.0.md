@@ -218,3 +218,17 @@ Confermato durante questo passo (richiesto esplicitamente): il bottone per aggiu
 **Da controllare tu dal telefono:**
 - Indirizzo normale, solo guardare: scorri Home, Lista, Mappa, Dettaglio, Profilo (menu "App per le indicazioni") e il foglio "Novità" dal Profilo — controlla che non compaiano più faccine/emoji dove prima c'erano, specialmente nei toast se ne vedi comparire uno vero (es. "Hai superato" se sei in classifica con amici, o "Bentornato" tornando in un Mc già segnato).
 - `?demo`: apri un Dettaglio di un ristorante con "Aeroporto"/"Stazione"/"Drive"/"Mall" nel nome e controlla l'icona accanto al titolo; vota le categorie e guarda le nuove iconcine.
+
+---
+
+## Service worker, primo avvio offline — nessun commit (nessuna modifica necessaria)
+
+**Cosa ho provato, come chiede la regola 6** (`public/sw.js`, a server spento e con cache vuota): il worker non gira mai in `npm run dev` (si registra solo in build di produzione, `src/main.tsx` lo fa partire solo con `import.meta.env.PROD`), quindi ho fatto `npm run build` e servito `dist/` con `vite preview` su una porta a sé (5190, senza toccare il server di sviluppo su 5180 che stavi già usando tu). Poi:
+1. Prima visita online: il worker si installa, mette in cache la shell (`ESSENTIALS`: pagina, manifest, icone, font) e via via ogni file visitato davvero (ho controllato il contenuto della cache: oltre agli essenziali c'erano già JS/CSS di Mappa, Stats, Passaporto, Lista, Dettaglio — l'app li precarica da sola mentre navighi).
+2. **Server spento** (terminato il processo di `vite preview`, non solo disconnessa la rete) e pagina ricaricata da zero: l'app si è aperta perfettamente offline — guida di benvenuto, sfondo a motivo, font, icone, tutto a posto, zero errori in console.
+3. **Cache vuota** (cancellati service worker e cache dal browser) con il server ancora spento, ricaricata la pagina: qui non c'è modo di evitare la pagina di errore del browser ("nessuna connessione") — è inevitabile, non un bug: se il telefono non si è mai collegato nemmeno una volta, il service worker stesso non si è mai potuto installare (serve la rete anche solo per scaricarlo la prima volta). Nessuna modifica a `sw.js` può aggirarlo.
+4. Un file JS non ancora visitato (una scheda mai aperta mentre eri online, es. Amici) richiesto a server spento: fallisce con un errore di rete pulito (`TypeError: Failed to fetch`), lo stesso che avresti senza alcun service worker — non un crash, non una pagina bianca.
+
+**Decisione: non ho toccato `public/sw.js`.** Il caso reale di "primo avvio offline" (hai già usato l'app online almeno una volta, poi la apri senza rete) funziona già bene, provato sopra. L'unico modo per coprire anche una schermata mai aperta prima di andare offline sarebbe precaricare in anticipo *tutti* i file JS di ogni schermata (non solo quelli visitati) — ma i loro nomi cambiano a ogni build (`index-xxxxx.js`) e per saperli in anticipo servirebbe generare l'elenco durante la build e iniettarlo in `sw.js` (toccare `vite.config.ts` o lo script di build, non il solo `sw.js`). È più di una piccola modifica, quindi per la regola 6 non l'ho fatta: resta qui descritta, nel caso tu voglia farla fare in un lavoro a sé.
+
+**Da controllare tu dal telefono:** apri l'app online almeno una volta (come fai di solito), poi mettila in modalità aereo e riaprila: deve funzionare come nella prova sopra. Se invece provi su un telefono che non ha mai aperto l'app nemmeno una volta, in modalità aereo, vedrai la pagina di errore del browser — è l'unico caso in cui è normale vederla.
