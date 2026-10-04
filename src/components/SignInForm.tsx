@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMcdonaldStore } from '@/store/mcdonaldStore';
 import { forgetInvite, pendingInvite } from '@/services/inviteLink';
+import { Icon } from '@/components/ui/Icon';
 import {
   GOOGLE_RETURN,
   acceptInvite,
@@ -17,10 +18,10 @@ import {
   signInWithPassword,
 } from '@/services/account';
 
-const INPUT =
-  'rounded-2xl border-2 border-white/40 bg-white px-4 py-3 text-base font-semibold text-gray-800 outline-none focus:border-mc-yellow';
-const BUTTON =
-  'rounded-2xl bg-mc-yellow px-4 py-3 text-base font-bold text-gray-800 shadow-lg transition-transform active:scale-95 disabled:opacity-40';
+const INPUT = 'h-14 rounded-2xl border-0 bg-white px-4 text-base font-semibold text-[#2A1D1B] outline-none focus-visible:ring-2 focus-visible:ring-mz-yellow';
+const LABEL = 'text-sm font-bold text-white';
+const BUTTON = 'rounded-2xl bg-mz-yellow px-4 py-3 text-base font-bold text-mz-on-yellow transition-transform active:scale-95 disabled:opacity-40';
+const BUTTON_SHADOW = { boxShadow: '0 6px 0 #B8860B' };
 const LINK = 'text-sm font-semibold text-white/80 underline';
 const NOT_IN_WITH_GOOGLE = 'Questo account Google non è ancora dentro McDonaldz. Scrivi qui la tua email e chiedi di entrare.';
 
@@ -52,6 +53,7 @@ export function SignInForm({ onSignedIn }: { onSignedIn?: () => void }) {
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
   const [password, setPassword] = useState('');
+  const [passwordShown, setPasswordShown] = useState(false);
   const [google, setGoogle] = useState(false);
   /** Google's own button could not load: our button, which leaves for Google and comes back */
   const [googleRedirect, setGoogleRedirect] = useState(false);
@@ -190,7 +192,7 @@ export function SignInForm({ onSignedIn }: { onSignedIn?: () => void }) {
         placeholder="Codice"
         className={`${INPUT} min-w-0 flex-1 text-center tracking-[0.3em]`}
       />
-      <button type="submit" disabled={busy || code.length < 6} className={BUTTON}>
+      <button type="submit" disabled={busy || code.length < 6} className={BUTTON} style={BUTTON_SHADOW}>
         {busy ? '…' : 'Entra'}
       </button>
     </form>
@@ -223,7 +225,7 @@ export function SignInForm({ onSignedIn }: { onSignedIn?: () => void }) {
                   placeholder="La tua email"
                   className={`${INPUT} min-w-0 flex-1`}
                 />
-                <button type="submit" disabled={busy || !email.includes('@')} className={BUTTON}>
+                <button type="submit" disabled={busy || !email.includes('@')} className={BUTTON} style={BUTTON_SHADOW}>
                   {busy ? '…' : 'Entra'}
                 </button>
               </form>
@@ -249,7 +251,7 @@ export function SignInForm({ onSignedIn }: { onSignedIn?: () => void }) {
                   type="button"
                   disabled={busy}
                   onClick={() => void run(signInWithGoogle)}
-                  className="flex w-full items-center justify-center gap-3 rounded-2xl bg-white px-4 py-3 text-base font-bold text-gray-800 shadow-lg transition-transform active:scale-95 disabled:opacity-60"
+                  className="flex h-14 w-full items-center justify-center gap-3 rounded-2xl bg-white text-base font-bold text-[#2A1D1B] transition-transform active:scale-95 disabled:opacity-60"
                 >
                   <GoogleLogo />
                   Accedi con Google
@@ -273,32 +275,55 @@ export function SignInForm({ onSignedIn }: { onSignedIn?: () => void }) {
               });
             }}
           >
-            <input
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              placeholder="La tua email"
-              className={`${INPUT} w-full`}
-            />
-            <input
-              type="password"
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              placeholder="Password"
-              className={`${INPUT} w-full`}
-            />
-            <button type="submit" disabled={busy || !email.includes('@') || !password} className={`${BUTTON} w-full`}>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="signin-email" className={LABEL}>
+                Email
+              </label>
+              <input
+                id="signin-email"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                placeholder="nome@email.it"
+                className={`${INPUT} w-full`}
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="signin-password" className={LABEL}>
+                Password
+              </label>
+              <div className="relative flex">
+                <input
+                  id="signin-password"
+                  type={passwordShown ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  placeholder="La tua password"
+                  className={`${INPUT} w-full pr-14`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setPasswordShown(s => !s)}
+                  aria-label={passwordShown ? 'Nascondi la password' : 'Mostra la password'}
+                  className="absolute right-1 top-1 flex h-12 w-12 items-center justify-center text-[#6A5750]"
+                >
+                  <Icon name="eye" size={22} />
+                </button>
+              </div>
+            </div>
+            <button type="submit" disabled={busy || !email.includes('@') || !password} className={`${BUTTON} w-full`} style={BUTTON_SHADOW}>
               {busy ? '…' : 'Entra'}
             </button>
           </form>
           <button type="button" onClick={restart} className={`${LINK} mt-5`}>
             Prima volta o password dimenticata? Ricevi un codice
           </button>
+          <p className="mt-5 text-xs leading-snug text-white/70">La tua posizione non viene mai mostrata né agli amici né a nessun altro.</p>
         </>
       )}
 
@@ -324,7 +349,7 @@ export function SignInForm({ onSignedIn }: { onSignedIn?: () => void }) {
               placeholder="La tua email"
               className={`${INPUT} min-w-0 flex-1`}
             />
-            <button type="submit" disabled={busy || !email.includes('@')} className={BUTTON}>
+            <button type="submit" disabled={busy || !email.includes('@')} className={BUTTON} style={BUTTON_SHADOW}>
               {busy ? '…' : 'Avanti'}
             </button>
           </form>
@@ -364,7 +389,7 @@ export function SignInForm({ onSignedIn }: { onSignedIn?: () => void }) {
               placeholder="Nome e cognome"
               className={`${INPUT} w-full`}
             />
-            <button type="submit" disabled={busy || !name.trim()} className={`${BUTTON} w-full`}>
+            <button type="submit" disabled={busy || !name.trim()} className={`${BUTTON} w-full`} style={BUTTON_SHADOW}>
               {busy ? '…' : 'Chiedi di entrare'}
             </button>
           </form>

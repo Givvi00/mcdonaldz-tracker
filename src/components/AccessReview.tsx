@@ -42,10 +42,10 @@ export function AccessReview({ id, token, onClose }: { id: string; token: string
       role="dialog"
         aria-modal="true"
       aria-label="Richiesta di entrare"
-      className="fixed inset-0 z-[3100] flex flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-mc-red to-red-800 px-8 text-center text-white"
-      style={{ paddingTop: 'var(--safe-top)', paddingBottom: 'var(--safe-bottom)' }}
+      className="fixed inset-0 z-[3100] flex flex-col items-center justify-center overflow-hidden px-8 text-center text-white"
+      style={{ background: 'linear-gradient(to bottom right, #D42A1C, #A81C14)', paddingTop: 'var(--safe-top)', paddingBottom: 'var(--safe-bottom)' }}
     >
-      <FoodPattern opacity={0.16} />
+      <FoodPattern opacity={0.15} />
       <div className="relative w-full max-w-sm">
         <img
           src={`${import.meta.env.BASE_URL}icons/icon-192.png`}
@@ -81,14 +81,15 @@ export function AccessReview({ id, token, onClose }: { id: string; token: string
                 <button
                   onClick={() => void answer('reject')}
                   disabled={busy}
-                  className="flex-1 rounded-2xl bg-white/15 py-3.5 font-bold active:scale-[0.98] disabled:opacity-50"
+                  className="flex-1 rounded-2xl border-2 border-white/60 bg-black/20 py-3.5 font-bold text-white active:scale-[0.98] disabled:opacity-50"
                 >
                   Rifiuta
                 </button>
                 <button
                   onClick={() => void answer('approve')}
                   disabled={busy}
-                  className="flex-[2] rounded-2xl bg-mc-yellow py-3.5 font-bold text-gray-800 shadow-lg active:scale-[0.98] disabled:opacity-50"
+                  className="flex-[2] rounded-2xl bg-mz-yellow py-3.5 font-bold text-mz-on-yellow active:scale-[0.98] disabled:opacity-50"
+                  style={{ boxShadow: '0 6px 0 #B8860B' }}
                 >
                   {busy ? '…' : 'Accetta'}
                 </button>

@@ -5,6 +5,80 @@ cosa è cambiato, cosa è stato saltato (e perché), come provarlo dal telefono.
 
 In cima i passi ad alto rischio (provarli per primi): **Mappa**, poi **Segna visita**, poi **Ingresso**.
 
+## Prima di cominciare l'Ingresso (passo ad alto rischio, regola 4)
+
+**Cosa cambio:** solo l'aspetto, come dice la regola 3. Nessuna modifica a `services/account.ts`, al flusso dei passi
+(`Onboarding.tsx`'s `step`/ordine, `SignInForm.tsx`'s `Step` e le sue transizioni), al link "Prima volta o password
+dimenticata?" (resta, testo intatto), al minimo di 8 caratteri della password.
+
+- Onboarding (4 slide): colori esatti del gradiente invariante (#D42A1C → #A81C14, oggi era un rosso diverso),
+  pattern al 15% invece di 16%, "Salta"/"Indietro" a contrasto più alto.
+- Accesso (`SignInForm.tsx`): aggiungo etichette visibili "Email"/"Password" sopra i campi (oggi solo il
+  placeholder) e l'occhio per mostrare/nascondere la password (oggi c'era solo nel foglio "Scegli una password",
+  non qui) — un `useState` locale in più per mostrare/nascondere, nessuna chiamata diversa a `services/account.ts`.
+  Aggiungo anche la nota privacy "La tua posizione non viene mai mostrata" (DESIGN.md principio 5: va detta anche
+  qui). Bottone Google e il resto via Google: non toccati (sono già `services/account.ts`, chiamate owned da loro).
+- Scegli il nome (dentro `Onboarding.tsx`, ultimo passo): aggiungo l'etichetta "PASSO 1 DI 2" (solo quando sta per
+  seguire il passo password) e l'anteprima "Così ti vedono" (nome + icona livello, solo lettura, nessun dato nuovo).
+- Scegli una password (`PasswordGate.tsx`): etichetta "PASSO 2 DI 2", stessi colori invarianti, bottone con
+  l'ombra piena come gli altri bottoni gialli. La logica (`setPassword`, minimo 8 caratteri) resta la stessa.
+- `AccessReview.tsx` (il link "vuole entrare" dall'email di un invito): solo aspetto, stessa logica.
+
+**Come lo provo:** typecheck, build, test:data, demo (dove possibile: l'accesso vero richiede un'email reale, vedi
+sotto), scuro e chiaro (anche se la schermata resta sui suoi colori fissi, verifico che il resto dell'app intorno
+non ne risenta), 390px e 360px.
+
+**Quello che NON posso verificare da solo, lo scrivo qui invece di dire "verificato":** il flusso di accesso vero
+(codice via email, invito accettato da un altro account, Google) richiede una casella di posta reale e un secondo
+account — non è provabile con `?demo` né in autonomia. **Un utente nuovo invitato va provato da te.**
+
+---
+
+## Ingresso — commit "Redesign step 11: Ingresso"
+
+**Fatto, come annotato sopra prima di iniziare:**
+- Onboarding (4 slide): gradiente esatto `#D42A1C → #A81C14`, pattern al 15%, "Salta"/"Indietro" a contrasto alto
+  (sfondo pieno invece di bianco trasparente).
+- Passo "Come ti chiamiamo?": etichetta "PASSO 1 DI 2" (solo quando sta per seguire il passo password) e
+  anteprima "Così ti vedono" (icona del livello + nome, sola lettura).
+- Accesso (`SignInForm.tsx`): etichette "Email"/"Password" visibili sopra i campi, occhio mostra/nascondi sulla
+  password (nuovo `useState` locale, nessuna chiamata diversa a `services/account.ts`), nota privacy "La tua
+  posizione non viene mai mostrata né agli amici né a nessun altro" (DESIGN.md principio 5). Bottoni gialli con
+  l'ombra piena `0 6px 0 #B8860B` come il resto del redesign. Il link "Prima volta o password dimenticata? Ricevi
+  un codice" non è stato toccato, resta identico.
+- Scegli una password (`PasswordGate.tsx`): etichetta "PASSO 2 DI 2", stesso gradiente, etichetta "Password"
+  visibile, bottone con l'ombra piena. Stessa logica (`setPassword`, minimo 8 caratteri, un solo controllo).
+- `AccessReview.tsx` (schermata "X vuole entrare" aperta dal link nell'email): stesso gradiente, bottoni
+  Rifiuta/Accetta a contrasto alto come gli altri. Stessa logica (`reviewAccess`).
+
+**Cosa NON è cambiato:** `services/account.ts` — zero modifiche. Ogni funzione richiamata (`signInWithPassword`,
+`signInWithGoogle`, `sendCode`, `confirmCode`, `requestAccess`, `acceptInvite`, `setPassword`, `reviewAccess`) è
+la stessa di prima, chiamata dagli stessi punti, con gli stessi parametri. L'ordine dei passi in `SignInForm.tsx`
+(`Step`: invite/password/email/google/request/waiting/code) non è cambiato. Il minimo di 8 caratteri della
+password resta l'unico controllo.
+
+**Come l'ho provato:** typecheck, build, test:data verdi; grep su `dist/` per escludere sia i segnali della demo
+sia un piccolo aiuto temporaneo che avevo messo nello store solo per vedere a schermo l'Onboarding in `?demo`
+senza accendere un account vero (`window.__s = useMcdonaldStore`, tolto subito dopo aver guardato le schermate,
+mai entrato in un commit) — nessuna traccia di nessuno dei due. Viste dal vivo, forzando lo stato in console
+(mai un invio vero del modulo, mai una chiamata a Supabase): la prima slide, il passo "Come ti chiamiamo?" con
+l'anteprima, il foglio "Scegli una password" con l'etichetta "PASSO 2 DI 2" e l'occhio. Non sono riuscito a
+forzare allo stesso modo la schermata Accesso vera e propria (il suo passo interno è uno stato React locale, non
+dello store): il codice è stato scritto riusando esattamente lo stesso schema etichetta+occhio già verificato
+funzionante nel foglio password, quindi il rischio che non funzioni è basso, ma è una cosa che non ho visto con
+i miei occhi — mettilo nella lista di sotto.
+
+**Da controllare tu dal telefono (qui più che altrove, per la regola 3):**
+- Indirizzo normale, se hai un modo di vedere l'Ingresso senza perdere l'accesso con l'account vero (es. un
+  browser o profilo diverso dove non hai ancora fatto accesso): controlla la schermata **Accesso** in particolare
+  — etichette "Email"/"Password" visibili, l'occhio mostra/nasconde davvero la password, il bottone Google
+  funziona, "Prima volta o password dimenticata?" porta ancora al codice via email.
+- **Un utente nuovo invitato va provato da te**: manda un invito vero, aprilo da un altro telefono o browser, e
+  controlla tutta la sequenza Accesso → codice → Nome (passo 1 di 2) → Password (passo 2 di 2) → Home.
+- Se hai mai bisogno di rientrare con la password dimenticata, controlla che "Ricevi un codice" funzioni ancora.
+
+---
+
 Indirizzo normale: `http://192.168.1.180:5180/mcdonaldz-tracker/` (i tuoi dati veri — solo guardare, mai "Segna visita").
 Indirizzo di prova, senza toccare i dati veri: `http://192.168.1.180:5180/mcdonaldz-tracker/?demo`.
 
