@@ -32,6 +32,7 @@ import {
   Star,
   Sun,
   TrainFront,
+  Trash2,
   Trees,
   Users,
   X,
@@ -76,6 +77,7 @@ const ICONS: Record<string, LucideIcon> = {
   trees: Trees,
   zap: Zap,
   receipt: Receipt,
+  trash: Trash2,
 };
 
 export type IconName = keyof typeof ICONS;

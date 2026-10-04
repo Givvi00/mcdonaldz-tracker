@@ -99,9 +99,14 @@ export function McdonaldCard({ mc, distanceKm, variant = 'list' }: Props) {
         </span>
         {offerVerify && verifyButton('flex py-1.5 text-xs rounded-full')}
         {visited ? (
-          <SecondaryButton size="md" onClick={e => { e.stopPropagation(); focusOnMap(mc.id); }} className="text-sm">
-            <Icon name="map" size={16} /> Sulla mappa
-          </SecondaryButton>
+          <div className="flex gap-2">
+            <SecondaryButton size="md" onClick={e => { e.stopPropagation(); focusOnMap(mc.id); }} className="flex-1 text-sm">
+              <Icon name="map" size={16} /> Sulla mappa
+            </SecondaryButton>
+            <SecondaryButton size="md" aria-label="Togli visita" onClick={e => { e.stopPropagation(); requestToggle(mc.id); }} className="flex-none px-3 text-sm">
+              <Icon name="trash" size={16} />
+            </SecondaryButton>
+          </div>
         ) : (
           <PrimaryButton size="md" onClick={e => { e.stopPropagation(); requestToggle(mc.id); }} className="text-sm">
             <Icon name="check" size={16} stroke={2.6} /> Segna visita
@@ -192,9 +197,14 @@ export function McdonaldCard({ mc, distanceKm, variant = 'list' }: Props) {
           </div>
         </div>
         {visited ? (
-          <SecondaryButton size="md" onClick={e => { e.stopPropagation(); focusOnMap(mc.id); }} className="mt-3 w-full text-sm">
-            <Icon name="map" size={16} /> Sulla mappa
-          </SecondaryButton>
+          <div className="mt-3 flex gap-2">
+            <SecondaryButton size="md" onClick={e => { e.stopPropagation(); focusOnMap(mc.id); }} className="flex-1 text-sm">
+              <Icon name="map" size={16} /> Sulla mappa
+            </SecondaryButton>
+            <SecondaryButton size="md" aria-label="Togli visita" onClick={e => { e.stopPropagation(); requestToggle(mc.id); }} className="flex-none px-3 text-sm">
+              <Icon name="trash" size={16} />
+            </SecondaryButton>
+          </div>
         ) : (
           <PrimaryButton size="md" onClick={e => { e.stopPropagation(); requestToggle(mc.id); }} className="mt-3 w-full text-sm">
             <Icon name="check" size={16} stroke={2.6} /> Segna visita

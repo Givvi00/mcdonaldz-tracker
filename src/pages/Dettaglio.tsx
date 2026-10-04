@@ -13,7 +13,8 @@ import { visitCount } from '@/utils/checkins';
  * DESIGN.md "Dettaglio ristorante" (tocco sul corpo di una card): da visitare → stato, Portami lì, spiegazione del
  * sigillo blu, CTA Segna visita. Visitato/verificato → sigillo grande con data (fissa se verificata), voto, numero
  * visite. "Segna un'altra visita" non c'è: richiederebbe una nuova azione manuale di check-in (regole di visite),
- * fuori dai limiti di questo passo — annotato in CHECK-2.0.md.
+ * fuori dai limiti di questo passo — annotato in CHECK-2.0.md. "Togli visita" invece c'era già prima della 2.0
+ * (requestToggle/UnmarkConfirm) e va tenuto: un bottone discreto in fondo, non la CTA gialla principale.
  */
 export function Dettaglio() {
   const { detailId, closeDetail, mcdonalds, visits, requestToggle, verifyVisit, rateVisit, userPosition, verifying } = useMcdonaldStore();
@@ -134,11 +135,17 @@ export function Dettaglio() {
         )}
       </main>
 
-      {!visited && mc.opened && (
+      {mc.opened && (
         <footer className="flex-none border-t border-mz-line bg-mz-nav px-5 pt-3.5" style={{ paddingBottom: 'calc(14px + var(--safe-bottom))' }}>
-          <PrimaryButton onClick={() => requestToggle(mc.id)} className="w-full">
-            <Icon name="check" size={20} stroke={2.6} /> Segna visita
-          </PrimaryButton>
+          {!visited ? (
+            <PrimaryButton onClick={() => requestToggle(mc.id)} className="w-full">
+              <Icon name="check" size={20} stroke={2.6} /> Segna visita
+            </PrimaryButton>
+          ) : (
+            <button onClick={() => requestToggle(mc.id)} className="mx-auto flex min-h-11 items-center gap-1.5 px-2 text-[13px] font-bold text-mz-muted">
+              <Icon name="close" size={15} /> Togli visita
+            </button>
+          )}
         </footer>
       )}
     </div>
