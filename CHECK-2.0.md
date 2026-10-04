@@ -62,3 +62,20 @@ Indirizzo di prova, senza toccare i dati veri: `http://192.168.1.180:5180/mcdona
 **Da controllare tu dal telefono:**
 - Indirizzo normale: apri Stats, i tre numeri devono combaciare con Home/Profilo; passa a Album e controlla che le regioni completate per davvero abbiano il colore giusto (oro/argento/diamante) — questo con l'account vero lo vedo solo io a parole, tu hai i dati veri.
 - "Condividi" → "Salva come immagine": su iPhone controlla che l'immagine finisca davvero nei Download/Foto (da qui non posso provarlo); "Condividi" deve aprire il foglio di condivisione di sistema (non un download), come diceva DESIGN.md per l'iPhone installata.
+
+---
+
+## Amici — commit "Redesign step 9: Amici"
+
+**Cosa cambia:**
+- Classifica: selettore Visitati/Verificati/Regioni finite ora è il `Segmented` del redesign; ogni riga ha una medaglia disegnata (pillola colorata col numero — oro/argento/bronzo per i primi tre, neutra dagli altri) al posto delle emoji 🥇🥈🥉; riga "TU" evidenziata con lo stesso stile della Lista.
+- Card "Sfida un amico": riquadro tratteggiato, icona, titolo, testo, bottone "Invita un amico" — stesso `createInvite()`/condivisione del link di sempre, solo l'aspetto cambia.
+- Scheda amico (tocco su una riga): intestazione rossa con i suoi numeri, poi lo stesso selettore **Passaporto | Album** appena aggiunto a Stats (riusa `Passport`/`ItalyMap`/`RegionAlbum` come diceva DESIGN.md — "la scheda amico riusa Passaporto e Album").
+
+**Cosa NON è cambiato:** `services/friends.ts`, `account.ts` (l'invito usa `createInvite()` di sempre) — zero modifiche. Ordinamento (`compare`/`score`), caricamento (`checkFriends`/`load`), tutto invariato: solo l'aspetto della pagina.
+
+**Come l'ho provato:** typecheck, build, test:data verdi; dal vivo in `?demo` — classifica con le 4 righe finte (Marco/Giulia/Prova "TU"/Luca) nell'ordine giusto, cambio di selettore (Visitati/Verificati/Regioni), apertura della scheda di un amico e passaggio Passaporto↔Album al suo interno; scuro e chiaro; 360px.
+
+**Da controllare tu dal telefono:**
+- Indirizzo normale: apri Amici, controlla che la tua riga (TU) e quelle dei tuoi amici veri abbiano i numeri giusti; apri la scheda di un amico vero e guarda il suo Passaporto/Album.
+- "Invita un amico": manda un invito vero a te stesso o a qualcuno fidato per controllare che il link funzioni ancora com'era (non l'ho toccato, ma meglio una prova vera prima della 2.0).
