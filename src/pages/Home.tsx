@@ -13,9 +13,8 @@ import { levelInfo } from '@/utils/foodTheme';
 
 /**
  * DESIGN.md "Home": hero toward the next level (never the % of all 834) → Ultima visita → Vicino a te (carousel) →
- * N nuovi McDonald's → "Tutti i ristoranti" (opens the Lista, once it exists as its own screen — for now it opens
- * the Mappa, since the Mappa/Lista toggle is the next redesign step). Browsing/filtering all restaurants moves there
- * too: this screen only orients, it does not list.
+ * N nuovi McDonald's → "Tutti i ristoranti" (opens the Lista). Browsing/filtering all restaurants lives there: this
+ * screen only orients, it does not list.
  */
 export function Home() {
   const { visits, mcdonalds, userPosition, getVisitedCount, getNearestMcdonalds, locationStatus, setSelectedTab, focusOnMap } =
@@ -151,7 +150,7 @@ export function Home() {
         </button>
       )}
 
-      <SecondaryButton size="lg" onClick={() => setSelectedTab('map')} className="w-full">
+      <SecondaryButton size="lg" onClick={() => setSelectedTab('list')} className="w-full">
         <Icon name="list" size={20} />
         Tutti i ristoranti
       </SecondaryButton>

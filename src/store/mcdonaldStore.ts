@@ -97,7 +97,7 @@ interface AppStore {
   catalogInfo: CatalogInfo;
   visits: Visit[];
   user: User | null;
-  selectedTab: 'home' | 'map' | 'stats' | 'friends' | 'profile';
+  selectedTab: 'home' | 'map' | 'list' | 'stats' | 'friends' | 'profile';
   searchQuery: string;
   filterRegion: string | null;
   filterVisited: StatusValue;
@@ -200,7 +200,7 @@ interface AppStore {
   /** Deletes the account and everything with it, online and on this phone; the app starts again from the guide */
   deleteAccount: () => Promise<void>;
   finishOnboarding: () => void;
-  setSelectedTab: (tab: 'home' | 'map' | 'stats' | 'friends' | 'profile') => void;
+  setSelectedTab: (tab: 'home' | 'map' | 'list' | 'stats' | 'friends' | 'profile') => void;
   setSearchQuery: (query: string) => void;
   setFilterRegion: (region: string | null) => void;
   setFilterVisited: (visited: StatusValue) => void;
@@ -724,7 +724,7 @@ export const useMcdonaldStore = create<AppStore>((set, get) => ({
 
     if (filterVisited !== null) {
       const byId = new Map(visits.map(v => [v.mcdonaldId, v]));
-      filtered = filtered.filter(mc => matchesStatus(filterVisited, byId.get(mc.id)));
+      filtered = filtered.filter(mc => matchesStatus(filterVisited, byId.get(mc.id), mc));
     }
 
     return filtered;

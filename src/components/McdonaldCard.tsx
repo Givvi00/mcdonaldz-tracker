@@ -11,7 +11,7 @@ import { VisitRatingSheet, averageRating } from '@/components/VisitRatingSheet';
 import { VerifiedBadge } from '@/components/VerifiedBadge';
 import { visitCount } from '@/utils/checkins';
 import { Icon } from '@/components/ui/Icon';
-import { PrimaryButton, SecondaryButton } from '@/components/ui/primitives';
+import { Chip, PrimaryButton, SecondaryButton } from '@/components/ui/primitives';
 
 interface Props {
   mc: McDonald;
@@ -66,8 +66,12 @@ export function McdonaldCard({ mc, distanceKm, variant = 'list' }: Props) {
         <div className="flex items-center justify-between gap-2">
           {visit?.verified ? (
             <VerifiedBadge size={28} />
+          ) : visited ? (
+            <span className="flex h-[26px] w-[26px] flex-none items-center justify-center rounded-full bg-mz-green text-white">
+              <Icon name="check" size={14} stroke={3} />
+            </span>
           ) : (
-            <Icon name="check" size={14} stroke={3} className={visited ? 'rounded-full bg-mz-green p-1.5 text-white' : 'rounded-full border-2 border-mz-line p-1.5 text-transparent'} />
+            <span className="block h-[26px] w-[26px] flex-none rounded-full border-2 border-mz-line" />
           )}
           {distanceKm !== undefined && (
             <span className="rounded-full bg-mz-surface-2 px-2.5 py-1 text-xs font-bold text-mz-text">{formatDistance(distanceKm)}</span>
@@ -101,82 +105,75 @@ export function McdonaldCard({ mc, distanceKm, variant = 'list' }: Props) {
   return (
     <>
       <div
-        className={`p-4 rounded-2xl border transition-all cursor-pointer shadow-sm active:scale-[0.98] ${tone} ${visited ? '' : 'hover:shadow-md'}`}
+        className="cursor-pointer rounded-card border border-mz-line bg-mz-surface p-4 text-left transition-transform active:scale-[0.98]"
+        style={visit?.verified ? { borderColor: 'rgb(var(--mz-blue) / 0.5)' } : visited ? { borderColor: 'rgb(var(--mz-green) / 0.4)' } : undefined}
         onClick={() => requestToggle(mc.id)}
       >
-        <div className="flex justify-between items-start gap-3">
-          <div className="flex-1 min-w-0">
-            <h3 className="font-bold text-sm text-gray-800 dark:text-gray-100 truncate">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <h3 className="truncate font-display text-[18px] font-semibold leading-tight text-mz-text">
               {kind && <span title={kind.label} className="mr-1">{kind.emoji}</span>}
               {mc.name}
-              {!mc.opened && (
-                <span className="ml-2 align-middle text-[0.6rem] font-bold uppercase tracking-wide text-white bg-stone-500 rounded-full px-2 py-0.5">
-                  Chiuso
-                </span>
-              )}
-              {isNewlyAdded(mc) && (
-                <span className="ml-2 align-middle text-[0.6rem] font-bold uppercase tracking-wide text-gray-800 bg-mc-yellow rounded-full px-2 py-0.5">
-                  Nuovo
-                </span>
-              )}
             </h3>
-            <p className="text-xs text-gray-500 dark:text-gray-400">{mc.city}, {mc.region}</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{mc.address}</p>
-            {visit && (
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {visit.verified ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2.5 py-1 text-[0.7rem] font-semibold text-blue-800 dark:bg-blue-900/50 dark:text-blue-200">
-                    📅 Visitato il {formatVisitDate(visit.visitedAt)}
-                  </span>
+            <p className="text-sm text-mz-muted">{mc.city}, {mc.region}</p>
+            <p className="text-sm text-mz-muted">{mc.address}</p>
+            <div className="mt-1.5 flex flex-wrap gap-2">
+              {!mc.opened && <Chip className="text-mz-muted">Chiuso</Chip>}
+              {isNewlyAdded(mc) && (
+                <Chip className="bg-mz-yellow text-mz-on-yellow">
+                  <Icon name="star" size={13} stroke={2.4} /> Nuovo
+                </Chip>
+              )}
+              {visit &&
+                (visit.verified ? (
+                  <Chip>
+                    <Icon name="calendar" size={13} stroke={2.4} /> Visitato il {formatVisitDate(visit.visitedAt)}
+                  </Chip>
                 ) : (
                   <button
                     onClick={e => {
                       e.stopPropagation();
                       setEditingDate(true);
                     }}
-                    className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2.5 py-1 text-[0.7rem] font-semibold text-green-800 active:scale-95 dark:bg-green-900/40 dark:text-green-300"
+                    className="active:scale-95"
                   >
-                    📅 Visitato il {formatVisitDate(visit.visitedAt)}
-                    <span className="opacity-60">· Cambia</span>
+                    <Chip>
+                      <Icon name="calendar" size={13} stroke={2.4} /> Visitato il {formatVisitDate(visit.visitedAt)}
+                      <span className="opacity-60">· Cambia</span>
+                    </Chip>
                   </button>
-                )}
+                ))}
+              {visit && (
                 <button
                   onClick={e => {
                     e.stopPropagation();
                     setEditingRating(true);
                   }}
-                  className="inline-flex items-center gap-1 rounded-full bg-mc-yellow/25 px-2.5 py-1 text-[0.7rem] font-semibold text-yellow-800 active:scale-95 dark:bg-mc-yellow/15 dark:text-mc-yellow"
+                  className="active:scale-95"
                 >
-                  {visit.rating ? <>{visit.rating.drive && '🚗 '}★ {averageRating(visit.rating).toFixed(1)}</> : <>☆ Vota</>}
+                  <Chip className="text-mz-yellow">
+                    <Icon name="star" size={13} stroke={2.4} />
+                    {visit.rating ? `${visit.rating.drive ? 'McDrive · ' : ''}${averageRating(visit.rating).toFixed(1)}` : 'Vota'}
+                  </Chip>
                 </button>
-                {visitCount(visit) > 1 && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 px-2.5 py-1 text-[0.7rem] font-semibold text-orange-800 dark:bg-orange-900/40 dark:text-orange-200">
-                    🔁 {visitCount(visit)} volte
-                  </span>
-                )}
-                {offerVerify && verifyButton('inline-flex px-2.5 py-1 text-[0.7rem]')}
-              </div>
-            )}
+              )}
+              {visit && visitCount(visit) > 1 && <Chip>×{visitCount(visit)} visite</Chip>}
+              {offerVerify && verifyButton('inline-flex px-2.5 py-1 text-[0.7rem]')}
+            </div>
           </div>
-          <div className="flex flex-col items-end gap-2 flex-shrink-0">
+          <div className="flex flex-shrink-0 flex-col items-end gap-2.5">
             {visit?.verified ? (
               <div title="Visita verificata: eri lì">
-                <VerifiedBadge size={38} />
+                <VerifiedBadge size={26} />
               </div>
-            ) : (
-              <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-white shadow-sm ring-2 ring-white dark:ring-gray-900 ${
-                  visited ? 'bg-gradient-to-br from-green-400 to-green-600' : 'bg-gray-300 dark:bg-gray-700'
-                } ${checking ? 'animate-pulse' : ''}`}
-              >
-                {visited ? '✓' : '○'}
-              </div>
-            )}
-            {distanceKm !== undefined && (
-              <span className="text-[0.65rem] font-bold text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 px-2 py-0.5 rounded-full whitespace-nowrap">
-                {formatDistance(distanceKm)}
+            ) : visited ? (
+              <span className={`flex h-[26px] w-[26px] flex-none items-center justify-center rounded-full bg-mz-green text-white ${checking ? 'animate-pulse' : ''}`}>
+                <Icon name="check" size={14} stroke={3} />
               </span>
+            ) : (
+              <span className="block h-[26px] w-[26px] rounded-full border-2 border-mz-red-light" aria-label="Segna visita" />
             )}
+            {distanceKm !== undefined && <Chip className="whitespace-nowrap">{formatDistance(distanceKm)}</Chip>}
           </div>
         </div>
       </div>

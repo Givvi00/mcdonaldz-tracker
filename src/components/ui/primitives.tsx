@@ -37,10 +37,10 @@ export function SecondaryButton({ size = 'lg', className = '', children, ...rest
   );
 }
 
-/** A small rounded label: distance, date, vote */
+/** A small rounded label: distance, date, vote. Never wraps inside the pill; the pill itself wraps as a whole. */
 export function Chip({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full bg-mz-surface-2 px-2.5 py-1 text-[13px] font-bold text-mz-text ${className}`}>
+    <span className={`inline-flex flex-none items-center gap-1.5 whitespace-nowrap rounded-full bg-mz-surface-2 px-2.5 py-1 text-[13px] font-bold text-mz-text ${className}`}>
       {children}
     </span>
   );

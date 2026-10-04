@@ -7,8 +7,10 @@ import { Home } from '@/pages/Home';
 // anyway right after startup (see below): opening them is then immediate, and they are cached for offline use.
 const loadMap = () => import('@/components/MapView');
 const loadStats = () => import('@/pages/Stats');
+const loadLista = () => import('@/pages/Lista');
 const MapView = lazy(() => loadMap().then(m => ({ default: m.MapView })));
 const Stats = lazy(() => loadStats().then(m => ({ default: m.Stats })));
+const Lista = lazy(() => loadLista().then(m => ({ default: m.Lista })));
 const loadFriendsPage = () => import('@/pages/Friends');
 const Friends = lazy(() => loadFriendsPage().then(m => ({ default: m.Friends })));
 import { Profile } from '@/pages/Profile';
@@ -51,7 +53,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    const preload = () => void Promise.all([loadMap(), loadStats()]).catch(() => {
+    const preload = () => void Promise.all([loadMap(), loadStats(), loadLista()]).catch(() => {
       // offline before they were ever fetched: they load when opened
     });
     const idle = window.requestIdleCallback ?? ((fn: () => void) => window.setTimeout(fn, 1500));
@@ -116,8 +118,8 @@ function App() {
       <PasswordGate />
       {import.meta.env.DEV && <CelebrationLab />}
 
-      {/* Wordmark header: red, with the way to the profile (who you are, your level) */}
-      {selectedTab !== 'map' && (
+      {/* Wordmark header: red, with the way to the profile (who you are, your level). The Lista has its own testata. */}
+      {selectedTab !== 'map' && selectedTab !== 'list' && (
         <header
           className="flex flex-none items-center justify-between gap-3 bg-mz-red px-5 pb-3.5 text-white"
           style={{ paddingTop: 'max(var(--safe-top), 16px)' }}
@@ -149,6 +151,7 @@ function App() {
         {selectedTab === 'home' && <Home />}
         <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-gray-500 dark:text-gray-400">Un attimo…</div>}>
           {selectedTab === 'map' && <MapView />}
+          {selectedTab === 'list' && <Lista />}
           {selectedTab === 'stats' && <Stats />}
           {selectedTab === 'friends' && <Friends />}
         </Suspense>
@@ -162,7 +165,8 @@ function App() {
         style={{ paddingBottom: 'max(var(--safe-bottom), 10px)' }}
       >
         {NAV_ITEMS.map(({ tab, icon, label }) => {
-          const active = selectedTab === tab;
+          // The Lista is reached from Home's "Tutti i ristoranti", not its own nav item: Home stays lit there
+          const active = selectedTab === tab || (tab === 'home' && selectedTab === 'list');
           // The dot: stamps and regions not seen yet on Stats, leaderboard news on Amici (not while you are looking)
           const dot = tab === 'stats' ? unseen.length : tab === 'friends' && !active ? friendNews.length : 0;
           return (
