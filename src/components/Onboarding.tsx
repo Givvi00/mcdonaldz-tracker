@@ -254,14 +254,16 @@ export function Onboarding() {
               Indietro
             </button>
           )}
-          <button
-            onClick={() => (current < last ? go(current + 1) : void finish())}
-            disabled={blocked}
-            className="flex-[2] rounded-2xl bg-mz-yellow py-3.5 font-bold text-mz-on-yellow active:scale-[0.98] disabled:opacity-40"
-            style={{ boxShadow: '0 6px 0 #B8860B' }}
-          >
-            {current < last ? 'Avanti' : onboarding === 'again' ? 'Fatto' : 'Inizia'}
-          </button>
+          {!(current === accountStep && !signedIn) && (
+            <button
+              onClick={() => (current < last ? go(current + 1) : void finish())}
+              disabled={blocked}
+              className="flex-[2] rounded-2xl bg-mz-yellow py-3.5 font-bold text-mz-on-yellow active:scale-[0.98] disabled:opacity-40"
+              style={{ boxShadow: '0 6px 0 #B8860B' }}
+            >
+              {current < last ? 'Avanti' : onboarding === 'again' ? 'Fatto' : 'Inizia'}
+            </button>
+          )}
         </div>
       </div>
     </div>

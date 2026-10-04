@@ -11,3 +11,4 @@ dist
 .claude/worktrees/
 osm-report.md
 tsconfig.tsbuildinfo
+design/screenshots/

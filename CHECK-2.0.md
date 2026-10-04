@@ -285,3 +285,21 @@ Versione 2.0 — [data da decidere]
 **Come l'ho provato:** typecheck, build, `npm run test:data` verdi (nessun test dipendeva dalla vecchia forma); dal vivo in `?demo`, scuro e chiaro — Mappa coi filtri "Verificati", pin singolo e pin selezionato (zoomati per controllare bagliore/scintilla/anello), Lista con badge verificato nella card, Dettaglio di un verificato con sigillo grande; 360px senza tagli.
 
 **Da controllare tu dal telefono:** apri la Mappa, filtra "Verificati", guarda un pin e tocca per selezionarlo — dovrebbe sembrare la stessa goccia luminosa del mockup, non più il cerchio di prima.
+
+---
+
+## Rassegna visiva — commit "Redesign: rassegna visiva e bottone Avanti duplicato in Accesso"
+
+**Cosa ho fatto:** generati gli screenshot di ogni schermata richiesta, in `?demo`, scuro e chiaro, a 390px e 360px (iframe a larghezza fissa, come nei passi precedenti), salvati in `design/screenshots/` (aggiunta a `.gitignore`, non pubblicata). 20 schermate × 2 temi × 2 larghezze = 80 file: `Home`, `Lista`, `Mappa` (con scheda aperta), `Dettaglio`, `VisitaSegnata`, `Stats-Passaporto`, `Stats-Album`, `Condividi`, `Amici`, `SchedaAmico`, `Profilo`, `Percorso`, `Onboarding1-4`, `Account` (il passo "Sei dentro come…" fra le slide e il nome — non esplicitamente chiesto ma fa parte dello stesso giro, l'ho tenuto), `Nome`, `Accesso`, `Password`.
+
+**Nota tecnica:** Ingresso, Accesso e Password sono invarianti al tema (restano sempre sul gradiente scuro, come la Strada dei livelli) — l'ho verificato dal vivo prima di fare lo screenshot "chiaro": pixel identico a quello scuro. Per queste schermate ho copiato il file scuro invece di rifare la cattura, risparmiando un giro di navigazione identico. `Accesso` e `Password` (il modulo vero di accesso, non la sola conferma "Sei dentro come…") sono stati raggiunti forzando temporaneamente lo stato con lo stesso hook di debug già usato nel passo Ingresso (`window.__s`, mai nel codice committato) — stavolta ho potuto vederli entrambi per davvero, cosa che nel passo Ingresso avevo dovuto lasciare non verificata.
+
+**Differenze trovate, schermata per schermata, confrontando con `design/reference/`:**
+
+- **Accesso — trovato e corretto un bug vero**: sotto il modulo email/password (o sotto "Accedi con Google"/"Ricevi un codice") restava visibile, disattivato ma ben visibile, anche il bottone globale "Avanti" dell'onboarding — doppio rispetto al bottone "Entra" del modulo stesso, che il mockup non ha. **Corretto** in `Onboarding.tsx`: quel bottone ora non si disegna affatto mentre il modulo di accesso è a schermo (restano i puntini di pagina e "Indietro", per poter tornare alle slide). Verificato dal vivo: ora c'è solo "Entra".
+- **Condividi — "Salva come immagine" va a capo su due righe**, nel bottone dimezzato accanto a "Condividi": il mockup (`Condividi.html`) ha lì solo la parola "Salva", senza icona. **Non corretto**: `DESIGN.md` (riga 116) chiede esplicitamente "Condividi" / "Salva come immagine" per esteso, e per le regole del progetto `DESIGN.md` vince sempre sul mockup quando sono in disaccordo. Il testo va a capo ma resta leggibile, centrato, senza tagli — lo segnalo come piccola imperfezione estetica voluta dal testo più lungo, non la cambio.
+- **Tutte le altre schermate** (Home, Lista, Mappa, Dettaglio, VisitaSegnata, Stats, Amici, SchedaAmico, Profilo, Onboarding, Nome): confrontate a vista con i rispettivi `design/reference/*.html` — nessuna differenza degna di nota oltre a quelle già annotate nei passi precedenti (Mappa, pulsanti Chiudi, pin verificato). Percorso resta volutamente senza equivalente chiaro, come già scritto nel passo Profilo.
+
+**Come l'ho provato:** typecheck, build, `npm run test:data` verdi dopo la correzione; verificato dal vivo in `?demo` che il bottone duplicato in Accesso sia sparito e che "Entra" funzioni da solo.
+
+**Da controllare tu dal telefono:** apri `design/screenshots/` sul computer (non è nel repository pubblicato) per vedere tutte le 80 immagini; se vuoi, prova anche tu il passo Accesso da telefono vero (serve un invito) per confermare che il bottone duplicato non c'è più.
