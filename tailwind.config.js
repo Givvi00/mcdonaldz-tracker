@@ -56,7 +56,8 @@ export default {
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
-        mono: ['"DM Mono"', 'ui-monospace', 'monospace'],
+        // The receipt (Receipt.tsx, shareCard.ts): system monospace, same as the shared image — no font to bundle
+        mono: ['ui-monospace', '"SF Mono"', 'Menlo', 'Consolas', '"Roboto Mono"', '"Courier New"', 'monospace'],
         display: ['Fredoka', 'system-ui', 'sans-serif'],
       },
     },

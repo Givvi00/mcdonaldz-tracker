@@ -136,4 +136,30 @@ Onboarding a 4 slide (Benvenuto → Segna i Mc → Se sei lì vale di più, con 
 
 ## Come lavorare
 
-Una schermata alla volta, con controllo visivo a 360px e prova da PWA installata su iPhone dopo ogni passo; commit dopo ogni passo. Ordine: token e base → header/nav → Home → Mappa+Lista → Segna visita (Dettaglio e foglio) → Stats e Condividi → Amici → Profilo e Strada → Ingresso → pulizia emoji di sistema (toast, changelog, titoli, stati vuoti) → controllo finale e uscita 2.0 col changelog. I passi ad alto rischio (Mappa, Segna visita, Ingresso) vanno provati sul telefono prima di proseguire.
+**Un passo alla volta. Dopo ogni passo fermarsi e aspettare l'ok esplicito dell'utente prima di proseguire.** Mai due passi insieme. Commit dopo ogni passo, con un messaggio che dice cosa cambia.
+
+Ordine:
+
+1. token e base (colori, componenti, icone)
+2. header e nav
+3. Home
+4. **font inclusi nell'app** (passo a parte, vedi sotto)
+5. **Lista** (ricerca e filtri nello store condiviso, ordinamento, menu regione; il bottone "Tutti i ristoranti" della Home la apre)
+6. **Mappa** (interruttore Mappa/Lista, pin, scheda fissa in basso al posto del popup)
+7. Segna visita (foglio "Visita segnata" e Dettaglio)
+8. Stats e Condividi
+9. Amici
+10. Profilo e Strada dei livelli
+11. Ingresso (onboarding, accesso, nome, password)
+12. illustrazioni personalizzate e pulizia delle emoji di sistema
+13. controllo finale e uscita 2.0 col changelog
+
+I passi ad alto rischio (Mappa, Segna visita, Ingresso) vanno provati sul telefono prima di proseguire. Prima di toccare il codice in questi passi: dire cosa si intende cambiare e come lo si proverà, e aspettare l'ok.
+
+### Regole di lavoro
+
+- **Font inclusi davvero:** Inter e Fredoka (woff2, solo latin, solo i pesi usati) in `public/fonts/`, caricati in locale e precaricati dal service worker, verificati con cache svuotata e telefono in modalità aereo. DM Mono solo se l'immagine dello scontrino (shareCard) la usa; altrimenti un font monospazio di sistema. Niente caricamento da Google Fonts.
+- **Non toccare la logica:** store, servizi (account, sync, db), `supabase/`, regole di visite, verifica, timbri, amici e sincronizzazione restano com'è, salvo quanto dichiarato esplicitamente in un passo (es. spostare ricerca e filtri nello store per la Lista).
+- **Prove sul telefono senza toccare i dati veri:** usare un account di prova o dati finti. Con l'account reale si guarda soltanto: niente "Segna visita".
+- **Stato intermedio:** le pagine non ancora rifatte restano con lo stile vecchio sotto il nuovo header e la nuova nav. È accettato, perché la 2.0 esce in un colpo solo e non si pubblica nulla a metà.
+- **Tema:** ogni schermata va controllata in scuro e in chiaro (e con "Sistema").

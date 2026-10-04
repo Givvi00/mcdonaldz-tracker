@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import { Capacitor } from '@capacitor/core'
 import App from './App'
 import { initInstallCapture } from '@/services/install'
+import './fonts.css'
 import './App.css'
 
 // Before rendering: the browser can offer installation very early, and only once

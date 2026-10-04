@@ -12,7 +12,22 @@ const CACHE = PREFIX + BUILD;
 
 // Kept from the start, not only once shown: the sign-in screen can appear offline (e.g. after Esci) and its logo
 // would otherwise be missing
-const ESSENTIALS = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/icon.svg'];
+const ESSENTIALS = [
+  './',
+  'manifest.webmanifest',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/apple-touch-icon.png',
+  'icons/icon.svg',
+  // Inter and Fredoka (src/fonts.css): precached so the text looks right offline from the very first launch
+  'fonts/inter-latin-400-normal.woff2',
+  'fonts/inter-latin-500-normal.woff2',
+  'fonts/inter-latin-600-normal.woff2',
+  'fonts/inter-latin-700-normal.woff2',
+  'fonts/fredoka-latin-500-normal.woff2',
+  'fonts/fredoka-latin-600-normal.woff2',
+  'fonts/fredoka-latin-700-normal.woff2',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
