@@ -303,3 +303,67 @@ Versione 2.0 — [data da decidere]
 **Come l'ho provato:** typecheck, build, `npm run test:data` verdi dopo la correzione; verificato dal vivo in `?demo` che il bottone duplicato in Accesso sia sparito e che "Entra" funzioni da solo.
 
 **Da controllare tu dal telefono:** apri `design/screenshots/` sul computer (non è nel repository pubblicato) per vedere tutte le 80 immagini; se vuoi, prova anche tu il passo Accesso da telefono vero (serve un invito) per confermare che il bottone duplicato non c'è più.
+
+---
+
+## Otto difetti trovati dal vivo sul telefono (5 ottobre 2026), un commit ciascuno
+
+Dopo la rassegna visiva, hai provato l'app vera sul telefono (non solo gli screenshot) e segnalato otto cose. Risolte tutte, una per commit:
+
+### 1. Mappa -> Elenco -> Indietro portava alla Home, non restava nella sezione Mappa -- commit "fix: Mappa/Lista come un'unica sezione con interruttore condiviso"
+
+**Il problema:** `Lista.tsx` aveva un bottone "Indietro" con un trucco di `history.pushState`/`popstate` che tornava sempre e solo alla Home -- un residuo di quando la Lista era raggiungibile solo dal bottone "Tutti i ristoranti" della Home. Da quando la Mappa ha un interruttore Mappa/Elenco in alto a destra, passare da Mappa a Elenco e poi toccare Indietro (o il tasto indietro del telefono) ti rispediva alla Home invece di restare "nella Mappa".
+
+**Causa vera:** confrontando `design/reference/Lista.html` con `Mappa.html`/`MappaChiaro.html` ho visto che il mockup della Lista non ha affatto un bottone Indietro -- ha la stessa identica testata della Mappa (ricerca + lo stesso interruttore Mappa/Elenco, qui con Elenco acceso). `DESIGN.md` riga 110 lo conferma: "Lista: stessa testata...". Sono due vedute dello stesso elenco filtrato, non una schermata a se' con un suo Indietro.
+
+**Corretto:** creato `MapListSwitch` (`src/components/ui/primitives.tsx`), lo stesso interruttore ora usato sia in `MapView.tsx` che in `Lista.tsx`. Tolto il bottone Indietro, il `pushState`/`popstate` e `goBack` da `Lista.tsx`. Il nav inferiore ora accende "Mappa" anche quando sei sull'Elenco (prima accendeva "Home").
+
+**Provato dal vivo in `?demo`:** Mappa -> tocca Elenco (si accende, "Mappa" resta acceso sotto) -> tasto indietro del browser: nessuna voce di history da consumare, resti dove sei (prima di questo passo sarebbe saltato alla Home).
+
+### 2. Piu' nessun modo per togliere una visita gia' segnata -- commit "fix: ripristina il modo di togliere una visita gia' segnata"
+
+**Importante, segnalato per primo da te.** `requestToggle`/`UnmarkConfirm` (chiede conferma prima di togliere, con l'avviso che perdi voto/verifica) erano ancora nel codice ma irraggiungibili: appena un ristorante risultava visitato, la card mostrava solo "Sulla mappa", il Dettaglio nascondeva del tutto il bottone in fondo, e la scheda sulla mappa mostrava "Verifica ora"/indicazioni ma niente per togliere la visita.
+
+**Causa:** nel passo "Decisione: Segna un'altra visita resta fuori dalla 2.0" il bottone del Dettaglio per un visitato era stato tolto *del tutto* (giustamente, non c'era alternativa prevista), ma cosi' facendo e' sparita anche l'unica via per invocare `requestToggle` su un visitato -- non solo la funzione nuova scartata, ma anche quella vecchia gia' esistente.
+
+**Corretto:** aggiunto un bottone discreto (non la CTA gialla principale, per non confonderlo con "segna") in tre punti: icona cestino accanto a "Sulla mappa" nella card (Lista e Home), icona cestino accanto a "Indicazioni" nella scheda della Mappa, "Togli visita" testuale in fondo al Dettaglio quando il ristorante e' gia' visitato. Tutti richiamano `requestToggle`, che apre lo stesso foglio di conferma di sempre -- nessuna logica nuova, solo resa di nuovo raggiungibile.
+
+**Provato dal vivo in `?demo`:** Lista filtrata "Visitati" -> cestino su una card -> si apre "Togli la visita?" con nome e avviso -> Annulla (non ho confermato, per non alterare i dati demo di prova).
+
+### 3. Il "portafoglio" nelle Stats non aveva lo sfondo di Home/Profilo e il layout sembrava diverso -- commit "fix: portafoglio nelle Stats allineato a design/reference/Stats.html"
+
+**Causa:** non era un problema di sfondo mancante -- il "portafoglio" nel mockup (`design/reference/Stats.html`/`StatsChiaro.html`) non e' affatto un eroe rosso come Home/Profilo: e' un titolo normale ("Il tuo portafoglio", non maiuscolo/piccolo) piu' tre card neutre affiancate (`bg-mz-surface`/`border-mz-line`, le stesse di ogni altra card dell'app), ciascuna con un numero grande e un pallino colorato prima dell'etichetta. L'app aveva invece una card rossa piena con tre colonne di solo testo bianco: diversa da Home/Profilo (niente motivo a cibo) *e* diversa dal vero disegno di Stats.
+
+**Corretto:** rifatta la sezione come il riferimento -- titolo normale, bottone condividi come gli altri bottoni a icona dell'app, tre card `bg-mz-surface` in griglia.
+
+### 6. Nel "portafoglio" Visitati e Verificati non si distinguevano a colpo d'occhio -- stesso commit del punto 3
+
+Stessa correzione: ogni card ha ora un pallino colorato prima dell'etichetta -- verde per Visitati, blu per Verificati, giallo per Regioni -- gli stessi colori (`--mz-green`/`--mz-blue`/`--mz-yellow`) gia' usati per lo stato nella Lista e nelle card ristorante, cosi' il codice colore e' coerente in tutta l'app, non inventato apposta per questa card.
+
+### 7. "0 regioni" non si capiva cosa volesse dire -- stesso commit del punto 3
+
+Il riferimento mostra "0/20" (regioni complete su 20, le regioni italiane totali), non il numero nudo. Corretto: ora mostra `{regionsDone}/{summaries.length}`.
+
+### 4. Il Percorso (Strada dei livelli) non aveva il tema chiaro -- commit "fix: Percorso, tema chiaro, linea gialla intera, testo doppio nei blocchi"
+
+**Causa:** un commento nel codice diceva "niente tema chiaro... non c'e' una PercorsoChiaro.html di riferimento" -- non era (piu') vero, `design/reference/PercorsoChiaro.html` esiste con una sua palette completa (sfondo crema `#FFF8F0`, card bianche, stessi gialli/rossi di marca). Non so se il file non c'era quando e' stato scritto quel commento o se l'ho mancato io in un passo precedente: in ogni caso, oggi il riferimento chiaro c'e' e la schermata non lo usava.
+
+**Corretto:** la pagina ora sceglie fra due palette (scura esistente, chiara nuova dal riferimento) in base al tema di sistema/app, con lo stesso meccanismo (`MutationObserver` sulla classe `dark` di `<html>`) gia' usato in `MapView.tsx`.
+
+### 2bis. La linea gialla del percorso copriva solo l'ultimo tratto, non tutta la strada gia' fatta -- stesso commit del punto 4
+
+**Causa:** il codice disegnava in giallo solo il tratto dal livello attuale al prossimo (con l'avanzamento parziale) -- i tratti *gia' completati* prima del livello attuale restavano del colore di sfondo (grigio/marrone), come se non fossi mai passato di li'.
+
+**Corretto:** ora si disegna per intero, in giallo pieno, ogni tratto dal livello 1 fino al livello attuale, e poi il tratto verso il prossimo livello con l'avanzamento parziale come prima.
+
+### 5. Nei blocchi bloccati, il numero di ristoranti compariva due volte ("LIVELLO 5 - 50 RISTORANTI" e poi "??? 50 RISTORANTI" sotto) -- stesso commit del punto 4
+
+**Causa:** il codice aggiungeva "- N RISTORANTI" nell'etichetta LIVELLO per ogni blocco *bloccato*, e sotto ripeteva "N ristoranti" come sottotitolo -- la stessa soglia due volte. Confrontando col riferimento, la soglia nell'etichetta in alto va mostrata solo per il blocco *subito dopo* quello attuale (quello con la barra di avanzamento, "LIVELLO 2 - 5 RISTORANTI" nell'esempio chiaro), non per i bloccati piu' lontani.
+
+**Corretto, con la tua idea di cambiare le parole invece di ripeterle:** l'etichetta in alto mostra la soglia solo sul blocco subito dopo quello attuale (come nel riferimento); i blocchi bloccati piu' lontani mostrano, una volta sola, "Mancano N ristoranti" (calcolato dalla soglia del livello meno le visite attuali) invece della soglia assoluta ripetuta.
+
+**Come ho provato i punti 2bis, 4, 5 insieme:** typecheck, build, `npm run test:data` verdi; dal vivo in `?demo`, Profilo -> Strada dei livelli, scuro e chiaro -- verificato che la linea gialla arrivi intera fino al livello 4 (attuale), che i blocchi bloccati dicano "Mancano N ristoranti" una sola volta, che il blocco "prossimo" (livello 5) mostri la soglia nell'etichetta e la barra d'avanzamento come prima.
+
+**Verificato dal vivo in `?demo` per tutti e otto i punti:** typecheck, build, `npm run test:data` verdi dopo ogni correzione; build di produzione ricontrollata senza alcuna traccia di `demoMode`/dati demo (`grep -rl demoMode dist/assets/*.js` vuoto).
+
+**Da controllare tu dal telefono:** gli otto punti con l'app vera, non solo gli screenshot -- in particolare il punto 2 (Togli visita, l'avevi segnalato come il piu' urgente) e il punto 1 (Mappa/Elenco/Indietro, serve il tasto indietro vero del telefono per essere sicuri al 100%, io l'ho provato solo col tasto indietro del browser desktop).
