@@ -159,10 +159,10 @@ export function MapView() {
       });
 
       const marker = L.marker([mc.lat, mc.lon], { icon, mcVisited: visited, mcNew: fresh, zIndexOffset: selected ? 1000 : fresh ? 500 : 0 } as L.MarkerOptions);
-      marker.on('click', () => {
-        setSelectedId(mc.id);
-        focusMarker(mc, marker);
-      });
+      // Just select it: a marker you can tap is already on screen, so nothing needs re-centring (used to jump the
+      // map under your finger — disorienting while you are exploring). `focusMarker` is still for cases where the
+      // restaurant might be off-screen or inside a cluster: search results and "il più vicino" from Home.
+      marker.on('click', () => setSelectedId(mc.id));
 
       markers.current.set(mc.id, marker);
       clusterGroup.current!.addLayer(marker);

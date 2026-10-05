@@ -236,7 +236,7 @@ export function FoodRain() {
   const tiers = regionTiers(celebration.kind === 'region');
 
   return (
-    <div className="food-rain fixed inset-0 z-[2500] overflow-hidden pointer-events-none" aria-hidden="true">
+    <div className="food-rain fixed inset-0 z-[2700] overflow-hidden pointer-events-none" aria-hidden="true">
       {big && <Veil ms={plan.time} />}
       {/* Under the box, so a fry comes out from behind its front */}
       {show.rockets.map(p => (
@@ -454,7 +454,7 @@ function StampShow({ stamps }: { stamps: string[] }) {
   const secret = shown.some(id => ACHIEVEMENTS[id]?.secret);
 
   return (
-    <div className="food-rain fixed inset-0 z-[2500] overflow-hidden pointer-events-none" aria-hidden="true">
+    <div className="food-rain fixed inset-0 z-[2700] overflow-hidden pointer-events-none" aria-hidden="true">
       <Veil ms={total * 1000} />
       <div className="absolute inset-x-0 flex flex-col items-center gap-6" style={{ top: '42%', transform: 'translateY(-50%)' }}>
         <p

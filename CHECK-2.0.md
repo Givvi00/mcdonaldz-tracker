@@ -429,3 +429,27 @@ Il riferimento mostra "0/20" (regioni complete su 20, le regioni italiane totali
 **Come l'ho provato:** typecheck, build, `npm run test:data` verdi; dal vivo in `?demo`, Stats -> Album, sia in scuro che in chiaro (cambiato dal Profilo) -- il corallo di "in corso" non assomiglia piu' a un metallo, "vuota" resta quasi invisibile sullo sfondo mentre "argento" nella legenda si vede chiaramente come grigio pieno, ben separata.
 
 **Da controllare tu dal telefono:** stesso giro di prima (Stats -> Album) -- controlla che il nuovo corallo ti convinca di piu' del terracotta, e che "vuota" e "argento" ora si distinguano bene a colpo d'occhio.
+
+---
+
+## Due difetti sulla Mappa trovati dal telefono: ricentra da solo, pioggia sotto il foglio -- commit "fix: tocco su un pin non ricentra piu' la mappa, pioggia sopra il foglio Visita segnata"
+
+**I problemi, segnalati da te dopo aver provato l'app vera:**
+1. Toccare un pin ricentrava sempre la mappa (e la riportava a uno zoom fisso), facendoti perdere il punto della mappa che stavi guardando.
+2. Segnando una visita, la pioggia di emoji della celebrazione cadeva *sotto* il foglio "Visita segnata!" invece che sopra.
+
+**Causa 1:** in `MapView.tsx`, il click su un pin chiamava sempre `focusMarker(mc, marker)`, che fa `map.setView(..., 16, ...)` e poi centra di nuovo sul marker -- pensata per i casi in cui il ristorante potrebbe essere fuori schermo o dentro un cluster (risultato di ricerca, "il piu' vicino" dalla Home), ma usata anche per il caso piu' comune: toccare un pin gia' visibile sullo schermo, dove non serve spostare nulla.
+
+**Causa 2:** `FoodRain` (`z-[2500]`) ha sempre avuto uno z-index piu' basso del foglio "Visita segnata!" (`VisitaSegnataSheet`, `z-[2600]`) -- una scelta voluta all'inizio (commento nel codice: il foglio doveva restare sopra per essere subito usabile), ma visivamente sbagliata secondo te: la pioggia restava nascosta dietro.
+
+**Corretto:**
+- `MapView.tsx`: il tocco su un pin ora chiama solo `setSelectedId(mc.id)` -- seleziona il pin (anello giallo, scheda in basso) senza toccare la mappa. `focusMarker` resta invariata e viene ancora usata per i due casi che ne hanno davvero bisogno: risultato di ricerca e "il piu' vicino" dalla Home.
+- `FoodRain.tsx`: z-index portato da `2500` a `2700`, sopra ai `2600` del foglio "Visita segnata!" (e di `VisitRatingSheet` quando `aboveCelebration`). La pioggia resta `pointer-events-none`, quindi cade sopra senza bloccare i tocchi sul foglio.
+
+**Cosa NON e' cambiato:** nessuna logica di visite/conteggio/celebrazioni -- solo *dove* si clicca per spostare la mappa e *l'ordine visivo* di due livelli gia' esistenti.
+
+**Come l'ho provato:** typecheck, build, `npm run test:data` verdi; dal vivo in `?demo` -- toccati piu' pin "da visitare"/"visitato" in sequenza: la mappa e' rimasta esattamente nella stessa inquadratura (stesso pan, stesso zoom) ogni volta, solo il pin toccato si seleziona (anello giallo) e la scheda in basso cambia; segnata una visita, controllato che `.food-rain` compaia con `z-index: 2700` (sopra il foglio, che e' a 2600). **Nota per la prova dal telefono:** la pioggia per una visita "semplice" (nessun livello/regione/timbro sbloccato) e' molto breve -- nei miei test durava meno di un secondo invece dei 3,6s che il codice sembra prevedere, un comportamento che c'era gia' prima di questa correzione e che non ho toccato (non era quello che mi avevi segnalato); se sul telefono ti sembra troppo veloce per notare che ora e' sopra invece che sotto, dimmelo e lo guardo a parte.
+
+**Da controllare tu dal telefono:**
+- Mappa: tocca diversi pin in sequenza, anche zoomando/spostandoti prima -- la mappa non deve piu' saltare altrove.
+- `?demo`: segna una visita e guarda se vedi la pioggia di emoji passare sopra il foglio "Visita segnata!" (potrebbe essere molto rapida, vedi nota sopra).

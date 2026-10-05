@@ -4,8 +4,9 @@ import { VisitaSegnataSheet } from '@/components/VisitaSegnataSheet';
 
 /**
  * Right when a restaurant is marked visited, shows the "Visita segnata!" sheet (progress, voto facoltativo,
- * Cambia data, Fatto — DESIGN.md "Segna visita") together with (or a beat before) whatever celebration plays,
- * sitting above its veil so both are usable at once, rather than waiting for a long level/region/stamp show first.
+ * Cambia data, Fatto — DESIGN.md "Segna visita") together with (or a beat before) whatever celebration plays. The
+ * sheet sits under the celebration's falling food (FoodRain, z-2700 vs the sheet's z-2600): the confetti is
+ * decorative and `pointer-events-none`, so it rains over the sheet without blocking it.
  */
 export function AutoRatingPrompt() {
   const { pendingRatingFor, clearPendingRating, visits, mcdonalds } = useMcdonaldStore();
