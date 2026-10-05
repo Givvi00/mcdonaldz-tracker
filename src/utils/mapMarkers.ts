@@ -29,7 +29,9 @@ export function pinMarkup(color: string, visited: boolean, selected: boolean): s
 /**
  * The verified pin (design/reference/Mappa.html and MappaChiaro.html): the same teardrop, but a glossy blue
  * gradient with a soft glow and a sparkle, instead of a colour fill. The halo behind it follows the theme
- * (`--mz-blue`: darker on the cream background, lighter on dark — same values the two references use).
+ * (`--mz-blue`: darker on the cream background, lighter on dark — same values the two references use). The glow
+ * breathes and the sparkles twinkle (`mz-verified-glow`/`mz-verified-sparkle`, App.css — the same two classes the
+ * rosette seal uses everywhere else) so "verificato" reads as lucente, not a flat static icon.
  */
 export function verifiedPinMarkup(id: string, selected: boolean): string {
   const gid = `vpin-${id}`;
@@ -45,12 +47,13 @@ export function verifiedPinMarkup(id: string, selected: boolean): string {
       <ellipse cx="0" cy="2" rx="9" ry="3" fill="#000" opacity=".3" />
       ${ring}
       <g style="filter:drop-shadow(0 0 7px rgba(91,155,255,.95))">
-        <circle cx="0" cy="-26" r="22" fill="rgb(var(--mz-blue))" opacity=".22" />
+        <circle cx="0" cy="-26" r="22" fill="rgb(var(--mz-blue))" opacity=".22" class="mz-verified-glow" />
         <path d="${TEARDROP_PATH}" fill="url(#${gid})" stroke="#fff" stroke-width="2.5" />
         <path d="M-9 -33a10 10 0 0 1 8 -6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".75" />
         <path d="m-6 -26 4 4 8 -9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
       </g>
-      <path d="M19 -44l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" fill="#fff" />
+      <path d="M19 -44l1.8 4.6 4.6 1.8-4.6 1.8-1.8 4.6-1.8-4.6-4.6-1.8 4.6-1.8z" fill="#fff" class="mz-verified-sparkle" />
+      <path d="M-20 -16l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z" fill="#fff" opacity=".85" class="mz-verified-sparkle" style="animation-delay:1s" />
     </svg>
   `;
 }

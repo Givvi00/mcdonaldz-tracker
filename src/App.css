@@ -599,3 +599,21 @@ input, textarea, button {
 @media (prefers-reduced-motion: reduce) {
   .mc-new-marker::before, .mc-new-sparkle { animation: none; }
 }
+
+/* "Lucente": the verified pin on the map and the rosette seal everywhere else (VerifiedBadge) share this same
+   breathing glow and twinkling sparkle, instead of sitting static. */
+.mz-verified-glow {
+  animation: mz-verified-glow 2.6s ease-in-out infinite;
+}
+.mz-verified-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mc-new-twinkle 1.8s ease-in-out infinite;
+}
+@keyframes mz-verified-glow {
+  0%, 100% { opacity: .18; }
+  50% { opacity: .4; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mz-verified-glow, .mz-verified-sparkle { animation: none; }
+}

@@ -453,3 +453,24 @@ Il riferimento mostra "0/20" (regioni complete su 20, le regioni italiane totali
 **Da controllare tu dal telefono:**
 - Mappa: tocca diversi pin in sequenza, anche zoomando/spostandoti prima -- la mappa non deve piu' saltare altrove.
 - `?demo`: segna una visita e guarda se vedi la pioggia di emoji passare sopra il foglio "Visita segnata!" (potrebbe essere molto rapida, vedi nota sopra).
+
+---
+
+## Il sigillo verificato: punte non uniformi, pin della Mappa poco lucente -- commit "fix: sigillo verificato con punte uniformi e un po' di scintillio, ovunque nell'app"
+
+**I problemi, segnalati da te:** il pin verificato sulla Mappa non sembrava abbastanza lucente/dinamico; il sigillo blu (il "badge" con la spunta, nell'Elenco e altrove) aveva le punte della rosetta non uniformi tra loro. Chiesto di sistemarlo e renderlo un po' piu' dinamico, **ovunque compare nell'app**.
+
+**Causa delle punte non uniformi:** `SEAL_PATH` in `VerifiedBadge.tsx` era il percorso ricalcato a mano da `design/reference/*.html` -- fedele al mockup, ma le sue 18 coordinate non erano equidistanti dal centro: alcune punte della rosetta risultavano piu' lunghe o piu' strette di altre. Non un bug di rendering: proprio i numeri del percorso erano asimmetrici.
+
+**Un solo componente condiviso, quindi una sola correzione per tutta l'app:** `VerifiedBadge.tsx` e' gia' l'unico componente usato per il sigillo ovunque compaia -- l'ho verificato cercandolo nel codice: card di Lista e Home (`McdonaldCard.tsx`), Dettaglio, lo scontrino di Condividi (`Receipt.tsx`), la scheda di esempio nell'Onboarding, "Sei di nuovo qui?" (`NearbyPrompt.tsx`), il toast di verifica riuscita (`VerifyToast.tsx`), "Togli visita" (`UnmarkConfirm.tsx`) e l'etichetta sulla Mappa. Sistemare questo componente una volta sola allinea tutte queste schermate insieme, come chiesto.
+
+**Corretto:**
+- **`VerifiedBadge.tsx`**: nuovo `SEAL_PATH`, calcolato (non ricalcato a mano) come una vera rosetta a sei punte -- dodici vertici alternati a due raggi fissi (10,2 e 7,3) ogni 30°, quindi tutte e sei le punte sono identiche per costruzione, non ad occhio. Aggiunto un alone blu morbido dietro al sigillo (stesso colore del bagliore gia' presente) e due piccole scintille bianche su due punte opposte, che si accendono e spengono a turno.
+- **`utils/mapMarkers.ts`** (`verifiedPinMarkup`, il pin sulla Mappa): stesso linguaggio -- l'alone dietro la goccia ora respira (l'opacita' sale e scende piano) e ho aggiunto una seconda stellina scintillante sul lato opposto alla prima (che gia' c'era ma era statica), cosi' il pin non sta piu' fermo.
+- **`App.css`**: due nuove classi condivise, `mz-verified-glow` (il respiro dell'alone) e `mz-verified-sparkle` (lo scintillio, che riusa lo stesso movimento gia' usato per la stella dei McDonald's nuovi sulla Mappa, `mc-new-twinkle` -- non ne ho inventato uno nuovo) -- usate sia dal sigillo React sia dal pin, che e' markup SVG scritto a mano per Leaflet: stesse due classi, stesso comportamento, un solo posto dove sono definite. Rispettano "meno movimento" (`prefers-reduced-motion`), come gia' le altre animazioni dell'app.
+
+**Cosa NON e' cambiato:** nessuna logica di verifica -- solo la forma del percorso e due animazioni CSS aggiunte a elementi gia' esistenti.
+
+**Come l'ho provato:** typecheck, build, `npm run test:data` verdi; dal vivo in `?demo` -- Mappa filtrata "Verificati", zoomato su piu' pin singoli (il bagliore si vede bene, le scintille sono piccole e si notano meno in uno screenshot fermo ma ci sono, confermate anche leggendo il codice generato); Elenco filtrato "Verificati", zoomato sul sigillo di una card: le sei punte sono ora chiaramente identiche; Dettaglio (sigillo piu' grande, 56px): punte uniformi e le due scintille ben visibili accanto al sigillo. Scuro e chiaro (cambiato dal Profilo, tornato sulla Mappa): il bagliore si vede bene su entrambi gli sfondi.
+
+**Da controllare tu dal telefono:** apri l'Elenco o il Dettaglio di un verificato -- le sei punte del sigillo devono sembrarti tutte uguali; guarda il sigillo per qualche secondo per cogliere lo scintillio (e' discreto, non vistoso). Sulla Mappa, filtra "Verificati" e guarda un pin per qualche secondo: il bagliore blu dietro dovrebbe respirare piano invece di restare fermo. Dimmi se vuoi che lo scintillio sia piu' marcato o piu' discreto.
