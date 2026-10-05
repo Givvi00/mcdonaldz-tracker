@@ -415,3 +415,17 @@ Il riferimento mostra "0/20" (regioni complete su 20, le regioni italiane totali
 **Come l'ho provato:** typecheck, build, `npm run test:data` verdi; dal vivo in `?demo`, Stats -> Album -- con i dati demo (2 regioni "in corso", il resto vuote) il terracotta delle regioni iniziate e' ora chiaramente diverso dal giallo che userebbe l'oro, la legenda sotto elenca tutti e 5 i colori e corrisponde esattamente a quelli sulla mappa; controllato in scuro e chiaro (cambiato tema dal Profilo, tornato su Stats -> Album): il terracotta resta ben distinto dal crema di "Vuota" in entrambi i temi.
 
 **Da controllare tu dal telefono:** apri Stats -> Album con l'account vero -- le regioni dove hai iniziato ma non finito dovrebbero ora saltare all'occhio come "in corso" (terracotta), non piu' come un oro sbiadito; se hai gia' qualche regione oro o argento vera, controlla che restino ben distinguibili dalle "in corso".
+
+---
+
+## Ritocco ai colori "vuota" e "in corso" -- stesso giorno, commit "fix: in corso corallo invece di terracotta, vuota piu' chiara di argento"
+
+**Ancora il tuo feedback, sulla correzione appena fatta:** il terracotta di "in corso" sembrava "bronzo" (troppo spento/metallico per una regione non ancora un traguardo), e temevi che "vuota" (grigio-beige chiaro) si confondesse con "argento" (grigio-blu chiaro) -- due colori chiari vicini sulla stessa mappa.
+
+**Corretto in `utils/regionColors.ts`:**
+- `progress` ("in corso"): da terracotta spento (`#D9A46B`) a corallo acceso (`#FF8F6B`) -- la stessa famiglia cromatica di "Da visitare" gia' usata altrove nell'app (`#FF8A7A` nei filtri di stato): una regione in corso non e' ancora un traguardo, quindi usa lo stesso linguaggio visivo di "non ancora fatto", non un colore metallico/dorato.
+- `empty` ("vuota"): schiarito ancora (`#E4DED3` -> `#F2ECE1`, quasi carta bianca) e `silver` ("argento") scurito e reso piu' freddo/saturo (`#B9C2CB` -> `#9FA9B3`, un vero grigio metallo) -- i due ora si separano chiaramente per luminosita' e saturazione, non solo per tonalita'.
+
+**Come l'ho provato:** typecheck, build, `npm run test:data` verdi; dal vivo in `?demo`, Stats -> Album, sia in scuro che in chiaro (cambiato dal Profilo) -- il corallo di "in corso" non assomiglia piu' a un metallo, "vuota" resta quasi invisibile sullo sfondo mentre "argento" nella legenda si vede chiaramente come grigio pieno, ben separata.
+
+**Da controllare tu dal telefono:** stesso giro di prima (Stats -> Album) -- controlla che il nuovo corallo ti convinca di piu' del terracotta, e che "vuota" e "argento" ora si distinguano bene a colpo d'occhio.
