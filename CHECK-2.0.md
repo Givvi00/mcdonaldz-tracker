@@ -486,3 +486,28 @@ Il riferimento mostra "0/20" (regioni complete su 20, le regioni italiane totali
 **Come l'ho provato:** typecheck, build, `npm run test:data` verdi; in `?demo`, Elenco filtrato "Verificati": il sigillo ha ora la forma a 10 punte.
 
 **Da controllare tu dal telefono:** sigillo nell'Elenco e nel Dettaglio (ingrandito si vede meglio): dieci punte uguali.
+
+---
+
+## Richiesta di entrare: niente codice, niente seconda email dopo Google -- commit "fix: richiesta di entrare senza codice, email di conferma quando vieni accettato"
+
+**I problemi, segnalati da te (provando come nuovo utente):** (1) dopo "Chiedi di entrare" l'app mostrava il campo per il codice, che avevamo detto di eliminare; (2) entrando con Google con un account non ancora dentro, l'app chiedeva di riscrivere l'email, che Google aveva gia' dato; (3) Google mostra un sito dall'aspetto strano al momento dell'accesso.
+
+**Causa:** (1) il passo "Richiesta inviata" (`SignInForm.tsx`) conteneva il modulo del codice, e il server (`review-access`) all'accettazione mandava il codice via Supabase. (2) L'errore "non sei dentro" non portava con se' l'email: l'app tornava al passo "scrivi la tua email". (3) Non e' nel codice: e' l'indirizzo tecnico di Supabase che Google mostra come nome dell'app.
+
+**Cosa ho cambiato:**
+- `supabase/functions/review-access`: quando accetti, non parte piu' il codice; parte una mail "Sei dentro McDonaldz!" (Resend, come la mail di richiesta) con il bottone "Apri McDonaldz". La risposta dice `notified`.
+- `AccessReview.tsx`: dice "Gli e' arrivata un'email: puo' entrare", o, se non e' partita, "avvisalo tu".
+- `SignInForm.tsx`: "Richiesta inviata" senza campo codice, solo "Ho capito"; con Google, se l'account non esiste, si salta a "chiedi di entrare" (solo il nome) con l'email gia' presa da Google; se eri gia' stato accettato, si va al normale accesso.
+- `account.ts`: `NotInvitedError` porta l'email letta dalla prova di Google (solo per precompilare: il server non se ne fida).
+
+**Cosa NON e' cambiato:** il codice resta per chi arriva da un invito di un amico e per "Prima volta o password dimenticata?".
+
+**Come l'ho provato:** typecheck, build, `npm run test:data` (incluso `test-account`) verdi. Non provato dal vivo: i flussi usano Supabase e Google veri, e le regole dicono zero richieste in prova.
+
+**Da fare tu (fuori dal codice):**
+1. Pubblicare la funzione: `supabase functions deploy review-access`.
+2. Resend con `onboarding@resend.dev` puo' scrivere solo al tuo indirizzo: per scrivere agli altri serve verificare un tuo dominio in Resend e cambiare `from`. Finche' non lo fai, la mail non parte e la schermata dice "avvisalo tu".
+3. Sito strano di Google: console Google Cloud, "Schermata consenso OAuth", imposta nome app e dominio.
+
+**Da controllare tu dal telefono:** con un account Google nuovo: solo "scrivi come ti chiami", senza ridigitare la mail; dopo "Chiedi di entrare" nessun campo codice; all'accettazione, la mail arriva (se il dominio e' verificato).

@@ -36,7 +36,7 @@ type Step =
   | 'google'
   /** The email has no account yet: your name, to ask to join */
   | 'request'
-  /** Asked: waiting for the owner to accept, then the code arrives */
+  /** Asked: waiting for the owner to accept, then an email says so */
   | 'waiting'
   /** The code was sent */
   | 'code';
@@ -44,7 +44,7 @@ type Step =
 /**
  * Signing in, on the red background of the guide: email and password (or Google). The code sent by email is only for
  * the first time and for a forgotten password; after it the app asks for a password (PasswordGate). An email with no account can
- * ask to join: the owner accepts from their email, and only then the code arrives. Each step says in its own words
+ * ask to join: the owner accepts from their email, and an email tells the person they are in (no code on the way). Each step says in its own words
  * what is happening and what comes next. Once in, the sync starts by itself.
  */
 export function SignInForm({ onSignedIn }: { onSignedIn?: () => void }) {
@@ -91,7 +91,11 @@ export function SignInForm({ onSignedIn }: { onSignedIn?: () => void }) {
           onSignedIn?.();
         }),
       e => {
-        if (e instanceof NotInvitedError) {
+        if (e instanceof NotInvitedError && e.email) {
+          // Google already told us the email: straight to asking to join
+          setEmail(e.email);
+          setStep('request');
+        } else if (e instanceof NotInvitedError) {
           setStep('email');
           setError(NOT_IN_WITH_GOOGLE);
         } else setError(e.message);
@@ -376,9 +380,11 @@ export function SignInForm({ onSignedIn }: { onSignedIn?: () => void }) {
               void run(async () => {
                 const result = await requestAccess(email, name);
                 if (result === 'busy') throw new Error('Troppe richieste in attesa: riprova più tardi.');
-                // Accepted in the meantime: straight to the code
-                if (result === 'exists') await sendTheCode();
-                else setStep('waiting');
+                // Accepted in the meantime: signing in is enough
+                if (result === 'exists') {
+                  setStep('password');
+                  setError('Sei già dentro: entra con Google, oppure con la tua email.');
+                } else setStep('waiting');
               });
             }}
           >
@@ -408,10 +414,12 @@ export function SignInForm({ onSignedIn }: { onSignedIn?: () => void }) {
           </div>
           <p className="text-lg font-bold">Richiesta inviata</p>
           <p className="mt-2 mb-5 text-base leading-relaxed text-white/90">
-            Appena viene accettata ti arriva un'email a <span className="font-semibold">{shownEmail}</span> con il codice: scrivilo qui. Se
-            chiudi l'app, torna qui, scrivi la tua email e ti mandiamo un codice nuovo.
+            Appena viene accettata ti arriva un'email a <span className="font-semibold">{shownEmail}</span>: a quel punto puoi chiudere
+            questa pagina e tornare a entrare.
           </p>
-          {codeForm}
+          <button type="button" onClick={() => setStep('password')} className={`${BUTTON} w-full`} style={BUTTON_SHADOW}>
+            Ho capito
+          </button>
           <button type="button" onClick={restart} className={`${LINK} mt-4`}>
             Ho sbagliato email
           </button>

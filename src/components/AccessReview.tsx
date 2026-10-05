@@ -12,8 +12,8 @@ export function reviewLink(): { id: string; token: string } | null {
 
 /**
  * Opened from the email "X vuole entrare in McDonaldz": shows who asks, and accepts or refuses. Works on any phone,
- * signed in or not: the secret in the link is the permission. Accepting creates the account and sends the person the
- * code to sign in.
+ * signed in or not: the secret in the link is the permission. Accepting creates the account and emails the person
+ * that they are in.
  */
 export function AccessReview({ id, token, onClose }: { id: string; token: string; onClose: () => void }) {
   const [request, setRequest] = useState<AccessRequest | null>(null);
@@ -71,9 +71,9 @@ export function AccessReview({ id, token, onClose }: { id: string; token: string
             </p>
             {request.status === 'approved' && (
               <p className="mt-5 rounded-2xl bg-black/20 px-4 py-3 text-sm">
-                {request.codeSent === false
-                  ? 'Account creato. Il codice non è partito: digli di aprire l’app e chiederne uno.'
-                  : 'Gli è arrivato il codice per entrare via email.'}
+                {request.notified === false
+                  ? 'Account creato, ma l’email non è partita: avvisalo tu che può entrare.'
+                  : 'Gli è arrivata un’email: può entrare.'}
               </p>
             )}
             {request.status === 'pending' && (
