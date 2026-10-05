@@ -273,7 +273,7 @@ export function MapView() {
 
   return (
     <div className="relative w-full" style={{ height: '100%' }}>
-      <div className="absolute left-3 right-3 z-[1000] flex flex-col gap-2.5" style={{ top: 'calc(0.75rem + var(--safe-top))' }}>
+      <div className="absolute left-5 right-5 z-[1000] flex flex-col gap-2.5" style={{ top: 'max(var(--safe-top), 16px)' }}>
         <div className="flex items-center gap-2.5">
           <label className="flex min-h-14 flex-1 items-center gap-2.5 rounded-[18px] border border-mz-line bg-mz-surface px-3.5 text-mz-muted shadow-md">
             <Icon name="search" size={20} />

@@ -367,3 +367,17 @@ Il riferimento mostra "0/20" (regioni complete su 20, le regioni italiane totali
 **Verificato dal vivo in `?demo` per tutti e otto i punti:** typecheck, build, `npm run test:data` verdi dopo ogni correzione; build di produzione ricontrollata senza alcuna traccia di `demoMode`/dati demo (`grep -rl demoMode dist/assets/*.js` vuoto).
 
 **Da controllare tu dal telefono:** gli otto punti con l'app vera, non solo gli screenshot -- in particolare il punto 2 (Togli visita, l'avevi segnalato come il piu' urgente) e il punto 1 (Mappa/Elenco/Indietro, serve il tasto indietro vero del telefono per essere sicuri al 100%, io l'ho provato solo col tasto indietro del browser desktop).
+
+---
+
+## Nono difetto dal telefono: l'intestazione "saltava" passando da Mappa a Elenco -- commit "fix: intestazione Mappa allineata all'Elenco, niente piu' salto nel passaggio"
+
+**Il problema:** segnalato da te -- passando dalla Mappa all'Elenco (o viceversa) con l'interruttore, la barra di ricerca e l'interruttore stesso si spostavano di qualche pixel invece di restare fermi, anche se DESIGN.md e il riferimento li vogliono come un'unica testata condivisa tra le due viste.
+
+**Causa:** `MapView.tsx` posizionava quella testata (ricerca + `MapListSwitch`) a 12px dai lati (`left-3 right-3`) e a `calc(0.75rem + var(--safe-top))` dall'alto (12px + area sicura, nessun minimo), mentre `Lista.tsx` la mette a 20px dai lati (`px-5`, lo stesso usato in Home/Stats/Profilo/Amici) e a `max(var(--safe-top), 16px)` dall'alto -- lo stesso valore gia' usato dall'header rosso condiviso in `App.tsx`. Due valori diversi per la stessa testata: da qui il salto.
+
+**Corretto:** `MapView.tsx` ora usa `left-5 right-5` e `top: max(var(--safe-top), 16px)`, identici a `Lista.tsx` -- nessun'altra modifica, la testata di Mappa ed Elenco ora condivide esattamente la stessa posizione.
+
+**Come l'ho provato:** typecheck, build, `npm run test:data` verdi. Confronto dei valori (non uno screenshot pixel-perfect: in questa sessione lo strumento di cattura schermo si e' bloccato proprio passando da Mappa a Elenco, lo stesso intoppo gia' annotato altrove in questo file come limite dello strumento di prova, non dell'app -- confermato comunque con `read_page` che l'Elenco si carica correttamente subito dopo il cambio vista) -- i due file usano ora esattamente gli stessi valori (`left-5 right-5` / `px-5` = 20px; `max(var(--safe-top), 16px)` in entrambi), quindi non c'e' piu' alcuna differenza che possa produrre uno spostamento.
+
+**Da controllare tu dal telefono:** apri la Mappa, passa all'Elenco e viceversa piu' volte con l'interruttore -- la barra di ricerca non deve piu' muoversi.
