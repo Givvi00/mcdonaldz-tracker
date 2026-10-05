@@ -474,3 +474,15 @@ Il riferimento mostra "0/20" (regioni complete su 20, le regioni italiane totali
 **Come l'ho provato:** typecheck, build, `npm run test:data` verdi; dal vivo in `?demo` -- Mappa filtrata "Verificati", zoomato su piu' pin singoli (il bagliore si vede bene, le scintille sono piccole e si notano meno in uno screenshot fermo ma ci sono, confermate anche leggendo il codice generato); Elenco filtrato "Verificati", zoomato sul sigillo di una card: le sei punte sono ora chiaramente identiche; Dettaglio (sigillo piu' grande, 56px): punte uniformi e le due scintille ben visibili accanto al sigillo. Scuro e chiaro (cambiato dal Profilo, tornato sulla Mappa): il bagliore si vede bene su entrambi gli sfondi.
 
 **Da controllare tu dal telefono:** apri l'Elenco o il Dettaglio di un verificato -- le sei punte del sigillo devono sembrarti tutte uguali; guarda il sigillo per qualche secondo per cogliere lo scintillio (e' discreto, non vistoso). Sulla Mappa, filtra "Verificati" e guarda un pin per qualche secondo: il bagliore blu dietro dovrebbe respirare piano invece di restare fermo. Dimmi se vuoi che lo scintillio sia piu' marcato o piu' discreto.
+
+---
+
+## Il sigillo verificato a 10 punte -- commit "fix: sigillo verificato a 10 punte"
+
+**Richiesta tua:** il sigillo blu passa da 6 a 10 punte.
+
+**Cosa ho cambiato:** solo `SEAL_PATH` in `VerifiedBadge.tsx`: venti vertici alternati a due raggi fissi (10 e 8) ogni 18°, quindi le dieci punte sono identiche per costruzione. Le due scintille sono state spostate su due punte opposte della nuova forma. Essendo l'unico componente usato ovunque (Lista, Home, Dettaglio, scontrino, Onboarding, ecc.), cambia dappertutto insieme. Il pin della Mappa e' una goccia, non un sigillo: invariato.
+
+**Come l'ho provato:** typecheck, build, `npm run test:data` verdi; in `?demo`, Elenco filtrato "Verificati": il sigillo ha ora la forma a 10 punte.
+
+**Da controllare tu dal telefono:** sigillo nell'Elenco e nel Dettaglio (ingrandito si vede meglio): dieci punte uguali.
