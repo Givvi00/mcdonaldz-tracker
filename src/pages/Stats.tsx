@@ -12,13 +12,18 @@ import { Segmented } from '@/components/ui/primitives';
 import type { Achievement } from '@shared/types';
 import { levelInfo } from '@/utils/foodTheme';
 import { lastCounted, visitCount } from '@/utils/checkins';
+import { TIER_FILL } from '@/utils/regionColors';
 
 type View = 'passaporto' | 'album';
 
-const TIER_LEGEND: Array<{ tier: 'silver' | 'gold' | 'diamond'; label: string; color: string }> = [
-  { tier: 'silver', label: 'Argento', color: '#8E99A4' },
-  { tier: 'gold', label: 'Oro', color: '#E0A100' },
-  { tier: 'diamond', label: 'Diamante', color: '#3AA0DC' },
+// Gli stessi colori dipinti sulla mappa (TIER_FILL), non una seconda tavolozza a parte: prima la legenda aveva i
+// suoi valori, diversi da quelli veri sulla mappa, e mancavano "Vuota" e "In corso" (due dei cinque colori usati).
+const TIER_LEGEND: Array<{ tier: RegionTier; label: string; color: string }> = [
+  { tier: 'empty', label: 'Vuota', color: TIER_FILL.empty },
+  { tier: 'progress', label: 'In corso', color: TIER_FILL.progress },
+  { tier: 'silver', label: 'Argento', color: TIER_FILL.silver },
+  { tier: 'gold', label: 'Oro', color: TIER_FILL.gold },
+  { tier: 'diamond', label: 'Diamante', color: TIER_FILL.diamond },
 ];
 
 /**

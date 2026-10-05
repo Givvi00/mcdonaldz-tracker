@@ -395,3 +395,23 @@ Il riferimento mostra "0/20" (regioni complete su 20, le regioni italiane totali
 **Come l'ho provato:** typecheck, build, `npm run test:data` verdi; dal vivo in `?demo` -- la sezione mostra 5 McDonald's di Napoli/Salerno con ritorni veri nei dati demo, ordinati, il tocco su una riga apre il Dettaglio giusto (controllato "McDonald's Casavatore": nome, visite, voto tutti corretti). Il tema scuro non l'ho riprovato con uno screenshot in questa sessione (lo strumento di cattura si e' bloccato ripetutamente, stesso limite gia' annotato sopra) -- la sezione pero' usa solo token `mz-*` (`bg-mz-surface`, `bg-mz-surface-2`, `text-mz-text`, `text-mz-muted`) gia' provati al buio in ogni altra parte di questa pagina, nessun colore nuovo.
 
 **Da controllare tu dal telefono:** apri Stats con l'account vero -- se hai almeno un ritorno su un McDonald's, controlla che "I tuoi preferiti" mostri i posti giusti con il numero di visite corretto, e che il tocco apra il Dettaglio; se non hai mai un secondo ritorno sullo stesso posto, la sezione non deve comparire affatto (atteso, non un bug). Anche in tema scuro.
+
+---
+
+## Colori delle regioni (Album) troppo simili tra loro -- commit "fix: colori delle regioni distinti, legenda allineata alla mappa vera"
+
+**Il problema, segnalato da te:** nell'Album di Stats i colori delle regioni "si confondono troppo tra oro e argento" -- una regione appena iniziata sembra "quasi gia' completata" anche se non lo e'.
+
+**Causa, due bug distinti trovati guardando il codice:**
+1. La legenda sopra la mappa (`TIER_LEGEND` in `Stats.tsx`) aveva una sua tavolozza di colori scritta a mano, diversa da quella vera dipinta sulla mappa (`TIER_FILL` in `utils/regionColors.ts`) -- due fonti di colore mai allineate. In piu' la legenda spiegava solo 3 dei 5 colori usati davvero (Argento/Oro/Diamante): "Vuota" e "In corso" non comparivano affatto, quindi una regione dipinta di uno di quei due colori non aveva alcuna spiegazione sotto.
+2. Il colore vero di "In corso" (`progress`, una regione iniziata ma non finita) era un giallo pallido (`#F6E7B0`), molto vicino al giallo pieno di "Oro" (`#F5C542`, regione completa) -- la stessa famiglia di colore, solo piu' chiara. Una regione appena iniziata, dipinta di quel giallo pallido, poteva leggersi a colpo d'occhio come "quasi oro".
+
+**Corretto:**
+- `utils/regionColors.ts`: `progress` ora e' un terracotta spento (`#D9A46B`), fuori dalla famiglia di colore di oro e argento -- non si legge piu' come "oro sbiadito". `silver` e `empty` leggermente ritoccati (`#B9C2CB`/`#E4DED3`) per restare ben distinti l'uno dall'altro e dal nuovo terracotta. `gold` e `diamond` invariati (gia' ben distinti, nessuna lamentela su quelli).
+- `Stats.tsx`: `TIER_LEGEND` ora importa `TIER_FILL` e usa esattamente quei colori, invece di una copia scritta a mano -- la legenda e la mappa non potranno piu' disallinearsi. Aggiunte le due voci mancanti, "Vuota" e "In corso": ora tutti e 5 i colori dipinti sulla mappa hanno una voce in legenda.
+
+**Cosa NON e' cambiato:** nessuna modifica a `services/regions.ts` -- la logica che decide il tier di una regione (`regionTier`: diamond/gold/silver/progress/empty) e' la stessa di sempre, ho cambiato solo i colori con cui quei cinque stati vengono disegnati.
+
+**Come l'ho provato:** typecheck, build, `npm run test:data` verdi; dal vivo in `?demo`, Stats -> Album -- con i dati demo (2 regioni "in corso", il resto vuote) il terracotta delle regioni iniziate e' ora chiaramente diverso dal giallo che userebbe l'oro, la legenda sotto elenca tutti e 5 i colori e corrisponde esattamente a quelli sulla mappa; controllato in scuro e chiaro (cambiato tema dal Profilo, tornato su Stats -> Album): il terracotta resta ben distinto dal crema di "Vuota" in entrambi i temi.
+
+**Da controllare tu dal telefono:** apri Stats -> Album con l'account vero -- le regioni dove hai iniziato ma non finito dovrebbero ora saltare all'occhio come "in corso" (terracotta), non piu' come un oro sbiadito; se hai gia' qualche regione oro o argento vera, controlla che restino ben distinguibili dalle "in corso".
