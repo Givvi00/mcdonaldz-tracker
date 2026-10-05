@@ -381,3 +381,17 @@ Il riferimento mostra "0/20" (regioni complete su 20, le regioni italiane totali
 **Come l'ho provato:** typecheck, build, `npm run test:data` verdi. Confronto dei valori (non uno screenshot pixel-perfect: in questa sessione lo strumento di cattura schermo si e' bloccato proprio passando da Mappa a Elenco, lo stesso intoppo gia' annotato altrove in questo file come limite dello strumento di prova, non dell'app -- confermato comunque con `read_page` che l'Elenco si carica correttamente subito dopo il cambio vista) -- i due file usano ora esattamente gli stessi valori (`left-5 right-5` / `px-5` = 20px; `max(var(--safe-top), 16px)` in entrambi), quindi non c'e' piu' alcuna differenza che possa produrre uno spostamento.
 
 **Da controllare tu dal telefono:** apri la Mappa, passa all'Elenco e viceversa piu' volte con l'interruttore -- la barra di ricerca non deve piu' muoversi.
+
+---
+
+## Nuova sezione "I tuoi preferiti" nelle Stats -- commit "feat: sezione I tuoi preferiti (Mc piu' visitati) nelle Stats"
+
+**Richiesta tua, non un difetto:** "aggiungerei una sezione, non so dove, dei Mc piu' visitati personale, forse nelle Stats".
+
+**Cosa ho fatto:** nuova sezione in `Stats.tsx`, subito sotto il portafoglio (3 numeri) e prima del selettore Passaporto/Album -- elenco dei tuoi 5 McDonald's con piu' ritorni (calcolati con `visitCount`/`lastCounted` di `utils/checkins.ts`, la stessa funzione gia' usata per "×N visite" in Dettaglio e nelle card), in ordine decrescente. Ogni riga: numero, nome, citta', un chip "×N visite"; il tocco apre il Dettaglio dello stesso McDonald's (`openDetail`, la stessa apertura gia' usata da Home/Lista/carosello "Vicino a te"). La sezione non compare affatto se non hai ancora nessun ritorno (tutti a 1 visita): una classifica dove son tutti pari merito non direbbe niente. Aggiunta anche l'icona "fiamma" (`flame`, lucide-react) al set in `components/ui/Icon.tsx`, non ce n'era una adatta.
+
+**Cosa NON e' cambiato:** nessun file in `services/`, nessuna nuova logica di conteggio -- la sezione legge soltanto `visits`/`mcdonalds` gia' in `useMcdonaldStore`, con la stessa funzione `visitCount` usata altrove; non inventa un contatore nuovo.
+
+**Come l'ho provato:** typecheck, build, `npm run test:data` verdi; dal vivo in `?demo` -- la sezione mostra 5 McDonald's di Napoli/Salerno con ritorni veri nei dati demo, ordinati, il tocco su una riga apre il Dettaglio giusto (controllato "McDonald's Casavatore": nome, visite, voto tutti corretti). Il tema scuro non l'ho riprovato con uno screenshot in questa sessione (lo strumento di cattura si e' bloccato ripetutamente, stesso limite gia' annotato sopra) -- la sezione pero' usa solo token `mz-*` (`bg-mz-surface`, `bg-mz-surface-2`, `text-mz-text`, `text-mz-muted`) gia' provati al buio in ogni altra parte di questa pagina, nessun colore nuovo.
+
+**Da controllare tu dal telefono:** apri Stats con l'account vero -- se hai almeno un ritorno su un McDonald's, controlla che "I tuoi preferiti" mostri i posti giusti con il numero di visite corretto, e che il tocco apra il Dettaglio; se non hai mai un secondo ritorno sullo stesso posto, la sezione non deve comparire affatto (atteso, non un bug). Anche in tema scuro.

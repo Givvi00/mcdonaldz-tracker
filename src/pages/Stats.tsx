@@ -11,7 +11,7 @@ import { Icon } from '@/components/ui/Icon';
 import { Segmented } from '@/components/ui/primitives';
 import type { Achievement } from '@shared/types';
 import { levelInfo } from '@/utils/foodTheme';
-import { visitCount } from '@/utils/checkins';
+import { lastCounted, visitCount } from '@/utils/checkins';
 
 type View = 'passaporto' | 'album';
 
@@ -26,7 +26,7 @@ const TIER_LEGEND: Array<{ tier: 'silver' | 'gold' | 'diamond'; label: string; c
  * il prossimo livello resta solo in Home ("un posto solo per ogni cosa"): qui non si ripete.
  */
 export function Stats() {
-  const { user, visits, getVisitedCount, getCountedTotal, getRegionStats, mcdonalds, focusedAchievements, clearFocusedAchievement } =
+  const { user, visits, getVisitedCount, getCountedTotal, getRegionStats, mcdonalds, focusedAchievements, clearFocusedAchievement, openDetail } =
     useMcdonaldStore();
   const [achievements, setAchievements] = useState<Achievement[]>([]);
   const [view, setView] = useState<View>('passaporto');
@@ -61,6 +61,13 @@ export function Stats() {
   const verifiedCount = visits.filter(v => v.verified).length;
   // Every time you went, returns included (utils/checkins)
   const allVisits = visits.reduce((sum, v) => sum + visitCount(v), 0);
+  // I tuoi preferiti: solo chi ha almeno un ritorno, altrimenti sarebbero tutti a pari merito con 1
+  const mcById = new Map(mcdonalds.map(m => [m.id, m]));
+  const topVisited = visits
+    .map(v => ({ visit: v, mc: mcById.get(v.mcdonaldId), count: visitCount(v) }))
+    .filter((r): r is { visit: typeof visits[number]; mc: NonNullable<ReturnType<typeof mcById.get>>; count: number } => r.count >= 2 && !!r.mc)
+    .sort((a, b) => b.count - a.count || lastCounted(b.visit) - lastCounted(a.visit))
+    .slice(0, 5);
   // Verified visits per region, for the receipt
   const regionOf = new Map(mcdonalds.map(m => [m.id, m.region]));
   const verifiedByRegion = new Map<string, number>();
@@ -138,6 +145,33 @@ export function Stats() {
           <p className="text-center text-xs font-semibold text-mz-muted">{allVisits} visite in tutto, ritorni compresi</p>
         )}
       </section>
+
+      {topVisited.length > 0 && (
+        <section className="flex flex-col gap-2.5">
+          <h2 className="flex items-center gap-1.5 font-display text-[17px] font-semibold text-mz-text">
+            <Icon name="flame" size={18} className="text-mz-red" /> I tuoi preferiti
+          </h2>
+          <ol className="flex flex-col gap-2">
+            {topVisited.map(({ mc, count }, i) => (
+              <li key={mc.id}>
+                <button
+                  onClick={() => openDetail(mc.id)}
+                  className="flex w-full items-center gap-3 rounded-card border border-mz-line bg-mz-surface p-3 text-left transition-transform active:scale-[0.98]"
+                >
+                  <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-mz-surface-2 font-display text-sm font-bold text-mz-muted">
+                    {i + 1}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-display text-base font-semibold text-mz-text">{mc.name}</span>
+                    <span className="block truncate text-[13px] text-mz-muted">{mc.city}</span>
+                  </span>
+                  <span className="flex-none rounded-full bg-mz-surface-2 px-2.5 py-1 text-xs font-bold text-mz-text">×{count} visite</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       <Segmented
         label="Passaporto o Album"
