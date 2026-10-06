@@ -8,6 +8,7 @@ import { Passport } from '@/components/Passport';
 import { RegionAlbum } from '@/components/RegionAlbum';
 import { Icon } from '@/components/ui/Icon';
 import { Segmented } from '@/components/ui/primitives';
+import { VerifiedBadge } from '@/components/VerifiedBadge';
 import type { Achievement } from '@shared/types';
 import { lastCounted, visitCount } from '@/utils/checkins';
 import { TIER_FILL } from '@/utils/regionColors';
@@ -24,16 +25,20 @@ const TIER_LEGEND: Array<{ tier: RegionTier; label: string; color: string }> = [
   { tier: 'diamond', label: 'Diamante', color: TIER_FILL.diamond },
 ];
 
-function StatCard({ value, suffix, label, color, of }: {
+function StatCard({ value, suffix, label, color, of, badge }: {
   value: number;
   suffix?: string;
   label: string;
   color: string;
   of: number;
+  badge: React.ReactNode;
 }) {
   const pct = of > 0 ? Math.min(100, (value / of) * 100) : 0;
   return (
-    <div className="flex flex-col gap-1 overflow-hidden rounded-[20px] border border-mz-line bg-mz-surface p-3.5">
+    <div className="relative flex flex-col gap-1 rounded-[20px] border border-mz-line bg-mz-surface p-3.5">
+      <span className="absolute right-3 top-3 flex" aria-hidden>
+        {badge}
+      </span>
       <span className="whitespace-nowrap font-display text-[30px] font-bold leading-none" style={{ color }}>
         {value}
         {suffix && <span className="text-base text-mz-muted">{suffix}</span>}
@@ -123,12 +128,19 @@ export function Stats() {
             value={visitedCount}
             label="Visitati"
             color="rgb(var(--mz-green))"
-            of={totalMcdonalds}          />
+            of={totalMcdonalds}
+            badge={
+              <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-mz-green text-white">
+                <Icon name="check" size={14} stroke={3} />
+              </span>
+            }
+          />
           <StatCard
             value={verifiedCount}
             label="Verificati"
             color="rgb(var(--mz-blue))"
             of={visitedCount}
+            badge={<VerifiedBadge size={30} />}
           />
           <StatCard
             value={regionsDone}
@@ -136,6 +148,11 @@ export function Stats() {
             label="Regioni"
             color="rgb(var(--mz-yellow))"
             of={summaries.length}
+            badge={
+              <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-mz-yellow text-mz-on-yellow">
+                <Icon name="map" size={14} stroke={2.4} />
+              </span>
+            }
           />
         </div>
         {allVisits > visitedCount && (

@@ -621,3 +621,5 @@ Contano solo i ritorni e le visite confermate dal GPS, come gli altri timbri sul
 **Come l'ho provato.** Typecheck e demo (`?demo`): colori, icone e barre si vedono.
 
 **Da controllare tu dal telefono.** Stats: i tre numeri sono colorati con la barra sotto, ben visibile anche se quasi vuota; il tema chiaro e le barre molto corte (40 su 834) si leggono bene.
+
+**Aggiunta (simboli nelle card).** In alto a destra di ogni card c'è il simbolo già usato nel resto dell'app: il cerchio verde con la spunta delle card ristorante (Visitati), il sigillo blu di "Visita verificata" (Verificati), un cerchio giallo con l'icona mappa (Regioni). Nessun disegno nuovo. Da controllare dal telefono: i tre simboli stanno in alto a destra senza coprire il numero.
