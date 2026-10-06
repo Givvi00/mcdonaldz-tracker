@@ -36,6 +36,7 @@ export function Stats() {
   const [achievements, setAchievements] = useState<Achievement[]>([]);
   const [view, setView] = useState<View>('passaporto');
   const [sharing, setSharing] = useState(false);
+  const [favoritesOpen, setFavoritesOpen] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -152,29 +153,38 @@ export function Stats() {
       </section>
 
       {topVisited.length > 0 && (
-        <section className="flex flex-col gap-2.5">
-          <h2 className="flex items-center gap-1.5 font-display text-[17px] font-semibold text-mz-text">
-            <Icon name="flame" size={18} className="text-mz-red" /> I tuoi preferiti
-          </h2>
-          <ol className="flex flex-col gap-2">
-            {topVisited.map(({ mc, count }, i) => (
-              <li key={mc.id}>
-                <button
-                  onClick={() => openDetail(mc.id)}
-                  className="flex w-full items-center gap-3 rounded-card border border-mz-line bg-mz-surface p-3 text-left transition-transform active:scale-[0.98]"
-                >
-                  <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-mz-surface-2 font-display text-sm font-bold text-mz-muted">
-                    {i + 1}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-display text-base font-semibold text-mz-text">{mc.name}</span>
-                    <span className="block truncate text-[13px] text-mz-muted">{mc.city}</span>
-                  </span>
-                  <span className="flex-none rounded-full bg-mz-surface-2 px-2.5 py-1 text-xs font-bold text-mz-text">×{count} visite</span>
-                </button>
-              </li>
-            ))}
-          </ol>
+        <section className="overflow-hidden rounded-card border border-mz-line bg-mz-surface">
+          <button
+            onClick={() => setFavoritesOpen(o => !o)}
+            aria-expanded={favoritesOpen}
+            className="flex min-h-11 w-full items-center gap-2 px-3.5 py-2.5 text-left"
+          >
+            <Icon name="flame" size={18} className="flex-none text-mz-red" />
+            <span className="flex-1 font-display text-[15px] font-semibold text-mz-text">I tuoi preferiti</span>
+            <Icon
+              name="chevronRight"
+              size={18}
+              className={`text-mz-muted transition-transform ${favoritesOpen ? 'rotate-90' : ''}`}
+            />
+          </button>
+          {favoritesOpen && (
+            <ol className="flex flex-col border-t border-mz-line">
+              {topVisited.map(({ mc, count }, i) => (
+                <li key={mc.id} className={i > 0 ? 'border-t border-mz-line' : ''}>
+                  <button
+                    onClick={() => openDetail(mc.id)}
+                    className="flex min-h-11 w-full items-center gap-2.5 px-3.5 py-2 text-left active:bg-mz-surface-2"
+                  >
+                    <span className="w-4 flex-none text-center font-display text-sm font-bold text-mz-muted">{i + 1}</span>
+                    <span className="min-w-0 flex-1 truncate text-sm font-semibold text-mz-text">
+                      {mc.name} <span className="font-normal text-mz-muted">· {mc.city}</span>
+                    </span>
+                    <span className="flex-none text-xs font-bold text-mz-text">×{count}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          )}
         </section>
       )}
 

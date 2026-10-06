@@ -539,3 +539,15 @@ Il riferimento mostra "0/20" (regioni complete su 20, le regioni italiane totali
 **Da controllare tu dal telefono:** Elenco: la freccia a destra della barra e la sfumatura devono dire "c'e' altro"; scorrendo, cambiano lato.
 
 **Ritocco ai filtri (dopo la tua prova):** la sfumatura era troppo corta e la freccia poco visibile. In `StatusFilter.tsx` la sfumatura passa da 28 a 56 px e la freccia e' piu' grande (18 px) e piu' contrastata. Provato in `?demo`: la freccia si legge bene accanto al filtro che sfuma.
+
+---
+
+## I tuoi preferiti: compatti e a scomparsa -- commit "fix: I tuoi preferiti compatti, a scomparsa"
+
+**Segnalato da te:** la sezione era troppo invadente; volevi tenerla ma molto piu' compatta (scelta: riga a scomparsa).
+
+**Cosa ho cambiato:** `Stats.tsx`: ora e' una sola riga "I tuoi preferiti" con una freccia, chiusa all'inizio. Toccandola si apre un unico riquadro con i 5 posti su righe sottili (numero, nome, citta', ×N). Toccare un posto apre sempre il suo Dettaglio. Chiusa occupa una riga; resta nascosta se non hai ritorni.
+
+**Come l'ho provato:** typecheck, build, `test:data` verdi; in `?demo`: chiusa, una riga sotto i tre numeri; aperta, le 5 righe.
+
+**Da controllare tu dal telefono:** Stats: la riga si apre e si chiude, i posti si toccano comodamente e portano al Dettaglio.
