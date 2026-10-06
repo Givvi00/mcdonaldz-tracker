@@ -265,4 +265,16 @@ test('punti nelle figurine: stanno dentro il contorno e sono sempre gli stessi',
   assert.ok(pointInPolygon(5, 5, pathPoints(square)) && !pointInPolygon(15, 5, pathPoints(square)));
 });
 
+test('i timbri Ritorni contano i ritorni e le visite totali', () => {
+  const m = mc();
+  const back = (extra: number): Visit => ({ ...visit(m), checkins: Array.from({ length: extra }, (_, i) => 1_000_000 + i) });
+  assert.ok(!done([m], [visit(m)], 'RETURN_2'));
+  assert.ok(!done([m], [back(1)], 'RETURN_2'));
+  assert.ok(done([m], [back(2)], 'RETURN_2'));
+  assert.ok(!done([m], [back(4)], 'RETURN_5'));
+  assert.ok(done([m], [back(5)], 'RETURN_5'));
+  assert.ok(!done([m], [back(48)], 'VISITS_50'));
+  assert.ok(done([m], [back(49)], 'VISITS_50'));
+});
+
 console.log(`\n${passed} controlli superati.`);

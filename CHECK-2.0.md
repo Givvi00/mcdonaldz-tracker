@@ -584,3 +584,15 @@ Il riferimento mostra "0/20" (regioni complete su 20, le regioni italiane totali
 2. Tocca un ristorante visitato: scheda in basso con sfondo scuro. Trascinala in giù dal centro (sul nome, sul voto…): si chiude. Prova anche a toccare lo sfondo.
 3. Tocca uno da visitare: non si chiude trascinando né toccando lo sfondo, solo con la X.
 4. Con la scheda lunga: scorri il contenuto, poi torna in cima e trascina: deve chiudersi senza saltare.
+
+## Timbri: nuova pagina "Ritorni"
+
+**Causa.** Volevi timbri legati alle visite e "ritorni" e "fedeltà" insieme creavano confusione: ho tenuto un solo tema, semplice.
+
+**Cosa ho cambiato.** Nel Passaporto c'è una pagina nuova, "Ritorni", con tre timbri: "Ci siamo già visti" (2 volte nello stesso McDonald's), "Di casa" (5 volte), "Cinquanta pasti" (50 visite in tutto, ritorni compresi). Due simboli nuovi (freccia di ritorno, casetta), inchiostro verde acqua. I ritorni contano solo se rilevati dal GPS (a distanza di almeno 4 ore), come per il contatore.
+
+**Come l'ho provato.** Typecheck, build, test dati (nuovo controllo sui tre timbri).
+
+**Da controllare tu dal telefono.**
+1. Stats → Passaporto: scorri le pagine, c'è "Ritorni" con i tre timbri e il loro avanzamento.
+2. I timbri non ancora presi sono spenti, con il contatore (es. 0/2).

@@ -22,6 +22,8 @@ export const STAMP_SYMBOLS: Record<string, string> = {
   sun: '<circle cx="24" cy="22" r="7"/><path d="M24 8V11M24 33V36M10 22H13M35 22H38M14 12L16 14M32 30L34 32M34 12L32 14M14 32L16 30"/><path d="M6 42H42"/>',
   two: '<circle cx="18" cy="24" r="10"/><circle cx="30" cy="24" r="10"/>',
   seven: '<path d="M12 12H36L21 41"/><path d="M15 26H30"/>',
+  return: '<path d="M38 24a14 14 0 1 1-4.1-9.9"/><path d="M37 8V17H28"/>',
+  home: '<path d="M8 23L24 9L40 23"/><path d="M13 20V39H35V20"/><path d="M21 39V28H27V39"/>',
   key: '<circle cx="24" cy="19" r="7"/><path d="M21 25L19 39H29L27 25"/>',
 };
 
@@ -36,6 +38,7 @@ export const STAMP_INK: Record<string, string> = {
   regioni: '#C8281C',
   geo: '#1E7A44',
   tipi: '#2B5FA8',
+  ritorni: '#0F7C8A',
   rari: '#B36B00',
   segreti: '#6B3FA0',
 };
