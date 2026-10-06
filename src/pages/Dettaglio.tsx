@@ -1,6 +1,7 @@
+import { useRef, useState } from 'react';
 import { useMcdonaldStore } from '@/store/mcdonaldStore';
 import { Icon } from '@/components/ui/Icon';
-import { PrimaryButton, Eyebrow } from '@/components/ui/primitives';
+import { PrimaryButton, SecondaryButton, Eyebrow } from '@/components/ui/primitives';
 import { VisitRatingForm, averageRating } from '@/components/VisitRatingForm';
 import { VerifiedBadge } from '@/components/VerifiedBadge';
 import { restaurantKind } from '@/utils/foodTheme';
@@ -12,14 +13,19 @@ import { visitCount } from '@/utils/checkins';
 /**
  * DESIGN.md "Dettaglio ristorante" (tocco sul corpo di una card): da visitare → stato, Portami lì, spiegazione del
  * sigillo blu, CTA Segna visita. Visitato/verificato → sigillo grande con data (fissa se verificata), voto, numero
- * visite. "Segna un'altra visita" non c'è: richiederebbe una nuova azione manuale di check-in (regole di visite),
- * fuori dai limiti di questo passo — annotato in CHECK-2.0.md. "Togli visita" invece c'era già prima della 2.0
- * (requestToggle/UnmarkConfirm) e va tenuto: un bottone discreto in fondo, non la CTA gialla principale.
+ * visite. A tutto schermo come la "Visita segnata": sale dal basso. Se non c'è un bottone in fondo (visitato o chiuso: sola
+ * consultazione) si chiude anche trascinando la maniglia verso il basso; con "Segna visita" in fondo si esce solo
+ * dalla X, per non perdere una scelta a metà. "Togli visita" è il bidone in alto, uguale a card e mappa, e chiede di
+ * tenere premuto.
  */
 export function Dettaglio() {
   const { detailId, closeDetail, mcdonalds, visits, requestToggle, verifyVisit, rateVisit, userPosition, verifying } = useMcdonaldStore();
   const mc = detailId ? mcdonalds.find(m => m.id === detailId) : undefined;
   const visit = detailId ? visits.find(v => v.mcdonaldId === detailId) : undefined;
+
+  const [dragY, setDragY] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const startY = useRef(0);
 
   if (!detailId || !mc) return null;
 
@@ -29,13 +35,52 @@ export function Dettaglio() {
   const checking = verifying.includes(mc.id);
   const distance = userPosition ? distanceKm(userPosition.lat, userPosition.lon, mc.lat, mc.lon) : undefined;
 
+  const hasFooterAction = mc.opened && !visited;
+  const canSwipe = !hasFooterAction;
+  const onDown = (e: React.PointerEvent) => {
+    if (!canSwipe || (e.target as HTMLElement).closest('button')) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    startY.current = e.clientY;
+    setDragging(true);
+  };
+  const onMove = (e: React.PointerEvent) => {
+    if (dragging) setDragY(Math.max(0, e.clientY - startY.current));
+  };
+  const onUp = () => {
+    if (!dragging) return;
+    setDragging(false);
+    if (dragY > 120) closeDetail();
+    else setDragY(0);
+  };
+
   return (
-    <div className="fixed inset-0 z-[2000] flex flex-col bg-mz-bg text-mz-text">
-      <header className="flex flex-none items-center gap-1 px-3 pb-2" style={{ paddingTop: 'max(var(--safe-top), 16px)' }}>
-        <button onClick={closeDetail} aria-label="Indietro" className="flex h-12 w-12 items-center justify-center rounded-full text-mz-text">
-          <Icon name="chevronLeft" size={26} />
-        </button>
-        <span className="font-display text-[19px] font-semibold">Dettaglio</span>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={mc.name}
+      className="fixed inset-0 z-[2000] flex flex-col bg-mz-bg text-mz-text animate-[sheet-up_0.3s_ease-out]"
+      style={{ transform: dragY ? `translateY(${dragY}px)` : undefined, transition: dragging ? 'none' : 'transform 0.2s ease-out' }}
+    >
+      <header
+        className={`flex flex-none flex-col ${canSwipe ? '[touch-action:none]' : ''}`}
+        style={{ paddingTop: 'max(var(--safe-top), 8px)' }}
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+      >
+        <span className="mx-auto mt-1 h-[5px] w-11 rounded-full bg-mz-surface-2" />
+        <div className="flex items-center gap-2 px-5 pb-2 pt-1">
+          <span className="flex-1 font-display text-[19px] font-semibold">Dettaglio</span>
+          {visited && (
+            <SecondaryButton onClick={() => requestToggle(mc.id)} aria-label="Togli visita" className="w-[52px] flex-none px-0">
+              <Icon name="trash" size={20} />
+            </SecondaryButton>
+          )}
+          <button onClick={closeDetail} aria-label="Chiudi" className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-mz-surface-2 text-mz-muted">
+            <Icon name="close" size={16} />
+          </button>
+        </div>
       </header>
 
       <main className="flex-1 overflow-y-auto px-5 pb-6 pt-2">
@@ -135,17 +180,11 @@ export function Dettaglio() {
         )}
       </main>
 
-      {mc.opened && (
+      {hasFooterAction && (
         <footer className="flex-none border-t border-mz-line bg-mz-nav px-5 pt-3.5" style={{ paddingBottom: 'calc(14px + var(--safe-bottom))' }}>
-          {!visited ? (
-            <PrimaryButton onClick={() => requestToggle(mc.id)} className="w-full">
-              <Icon name="check" size={20} stroke={2.6} /> Segna visita
-            </PrimaryButton>
-          ) : (
-            <button onClick={() => requestToggle(mc.id)} className="mx-auto flex min-h-11 items-center gap-1.5 px-2 text-[13px] font-bold text-mz-muted">
-              <Icon name="close" size={15} /> Togli visita
-            </button>
-          )}
+          <PrimaryButton onClick={() => requestToggle(mc.id)} className="w-full">
+            <Icon name="check" size={20} stroke={2.6} /> Segna visita
+          </PrimaryButton>
         </footer>
       )}
     </div>

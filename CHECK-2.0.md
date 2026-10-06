@@ -551,3 +551,21 @@ Il riferimento mostra "0/20" (regioni complete su 20, le regioni italiane totali
 **Come l'ho provato:** typecheck, build, `test:data` verdi; in `?demo`: chiusa, una riga sotto i tre numeri; aperta, le 5 righe.
 
 **Da controllare tu dal telefono:** Stats: la riga si apre e si chiude, i posti si toccano comodamente e portano al Dettaglio.
+
+## Dettaglio a tutto schermo, bidone uguale ovunque, "Togli visita" più difficile
+
+**Cosa non andava.** Il Dettaglio non si capiva come un "foglio" (comparsa secca), si chiudeva solo con la freccia, e "Togli visita" era una X con scritta, mentre su card e mappa è un bidone. Togliere una visita bastava un tocco + un tocco.
+
+**Cosa è cambiato.**
+- Stats: tolta la scritta "Il tuo portafoglio" (restano il pulsante condividi e i tre numeri).
+- Dettaglio: sale dal basso a tutto schermo, con la maniglia in alto. Se sotto non c'è un bottone (ristorante già visitato o chiuso = solo consultazione) puoi trascinare la maniglia verso il basso per chiuderlo. Se sotto c'è "Segna visita", il trascinamento non c'è: si esce dalla X.
+- La X di chiusura è la stessa di tutti gli altri fogli (tonda, in alto a destra).
+- "Togli visita" è ora il bidone (stesso di card e mappa), in alto accanto alla X. Per confermare bisogna **tenere premuto** il bottone rosso per quasi un secondo (vale ovunque si tolga una visita).
+- Controllo generale: bidone = togli visita, X = chiudi, in tutta l'app; non ho trovato altre incoerenze di questo tipo.
+
+**Come l'ho provato.** Solo con `?demo`: aperto un ristorante da visitare (nessun trascinamento, X ok) e uno visitato (bidone, conferma con tasto da tenere premuto, trascinamento maniglia che chiude). Typecheck, build, test:data ok.
+
+**Da controllare tu dal telefono.**
+1. Tocca un ristorante da visitare: sale dal basso, c'è "Segna visita" e la X.
+2. Tocca un ristorante visitato: trascina la barretta in alto verso il basso, si chiude.
+3. Su un visitato tocca il bidone: serve tenere premuto "Tieni premuto" finché si riempie; se lasci prima, non succede niente.

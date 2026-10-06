@@ -617,3 +617,12 @@ input, textarea, button {
 @media (prefers-reduced-motion: reduce) {
   .mz-verified-glow, .mz-verified-sparkle { animation: none; }
 }
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
