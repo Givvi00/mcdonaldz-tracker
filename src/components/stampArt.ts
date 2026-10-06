@@ -25,6 +25,9 @@ export const STAMP_SYMBOLS: Record<string, string> = {
   return: '<path d="M38 24a14 14 0 1 1-4.1-9.9"/><path d="M37 8V17H28"/>',
   pins: '<path d="M17 40C17 40 8 30 8 23a9 9 0 1 1 18 0C26 30 17 40 17 40Z"/><path d="M32 41C32 41 24 33 24 27a8 8 0 1 1 16 0C40 33 32 41 32 41Z"/>',
   calendar: '<rect x="8" y="11" width="32" height="29" rx="4"/><path d="M8 20H40M16 7V14M32 7V14"/><path d="M15 27H18M22.5 27H25.5M30 27H33M15 33H18M22.5 33H25.5"/>',
+  heart: '<path d="M24 40C10 30 7 22 7 17a8.5 8.5 0 0 1 17-2a8.5 8.5 0 0 1 17 2C41 22 38 30 24 40Z"/>',
+  route: '<circle cx="12" cy="34" r="4"/><circle cx="36" cy="14" r="4"/><path d="M16 34H28a6 6 0 0 0 0-12H20a6 6 0 0 1 0-12H32"/>',
+  cutlery: '<path d="M14 7V20a4 4 0 0 0 8 0V7M18 7V41"/><path d="M34 41V7C28 10 27 20 27 25H34"/>',
   home: '<path d="M8 23L24 9L40 23"/><path d="M13 20V39H35V20"/><path d="M21 39V28H27V39"/>',
   key: '<circle cx="24" cy="19" r="7"/><path d="M21 25L19 39H29L27 25"/>',
 };

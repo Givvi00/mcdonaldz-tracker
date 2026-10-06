@@ -289,3 +289,26 @@ test('il timbro Ritmo vuole 4 settimane di fila con visite confermate dal GPS', 
 });
 
 
+test('Fedelissimo, Pendolare e Pranzo e cena', () => {
+  const m = mc();
+  const back = (x: McDonald, extra: number): Visit => ({
+    ...visit(x),
+    checkins: Array.from({ length: extra }, (_, i) => 1_000_000 + i),
+  });
+  assert.ok(!done([m], [back(m, 9)], 'RETURN_PLACE_10'));
+  assert.ok(done([m], [back(m, 10)], 'RETURN_PLACE_10'));
+
+  const roma = [mc(), mc(), mc()];
+  assert.ok(!done(roma, roma.slice(0, 2).map(x => back(x, 1)), 'COMMUTER'));
+  assert.ok(done(roma, roma.map(x => back(x, 1)), 'COMMUTER'));
+  const mixed = [mc(), mc(), mc({ city: 'Milano' })];
+  assert.ok(!done(mixed, mixed.map(x => back(x, 1)), 'COMMUTER'), 'province diverse non si sommano');
+
+  const day = new Date(2026, 2, 7, 12, 0).getTime();
+  const H = 3600_000;
+  assert.ok(!done([m], [{ ...visit(m, day), verified: true, verifiedAt: day }], 'LUNCH_DINNER'));
+  assert.ok(done([m], [{ ...visit(m, day), verified: true, verifiedAt: day, checkins: [day + 6 * H] }], 'LUNCH_DINNER'));
+  assert.ok(!done([m], [{ ...visit(m, day), verified: true, verifiedAt: day, checkins: [day + 30 * H] }], 'LUNCH_DINNER'));
+});
+
+console.log(`\n${passed} controlli superati.`);

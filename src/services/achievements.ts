@@ -69,7 +69,10 @@ export const ACHIEVEMENT_LIST: readonly AchievementDef[] = [
   def('RETURN_2', 'ritorni', 'circle', 'return', 'Habitué', "Torna 2 volte nello stesso McDonald's"),
   def('RETURN_5', 'ritorni', 'circle', 'home', 'Di casa', "Torna 5 volte nello stesso McDonald's"),
   def('RETURN_10', 'ritorni', 'circle', 'pins', 'Cliente affezionato', "Torna almeno 2 volte in 10 McDonald's diversi"),
+  def('RETURN_PLACE_10', 'ritorni', 'circle', 'heart', 'Fedelissimo', "Torna 10 volte nello stesso McDonald's"),
+  def('COMMUTER', 'ritorni', 'circle', 'route', 'Pendolare', "Torna in 3 McDonald's diversi della stessa provincia"),
   def('WEEKS_4', 'ritmo', 'circle', 'calendar', 'Settimana dopo settimana', 'Almeno una visita a settimana per 4 settimane di fila'),
+  def('LUNCH_DINNER', 'ritmo', 'circle', 'cutlery', 'Pranzo e cena', "Pranzo e cena nello stesso McDonald's, lo stesso giorno"),
   def('BEFORE_CLOSING', 'rari', 'shield', 'hourglass', 'Ci sono stato prima che chiudesse', "Hai visitato un McDonald's che poi ha chiuso"),
   def('PIONEER', 'rari', 'shield', 'rocket', 'Pioniere', "Una visita verificata in un McDonald's appena aperto"),
   def('CRITIC', 'rari', 'shield', 'star', 'Critico gastronomico', "Vota almeno 10 McDonald's che hai visitato"),
@@ -158,6 +161,24 @@ export function getAchievementProgress(mcdonalds: McDonald[], visits: Visit[]): 
   const bestReturns = Math.max(0, ...visits.map(v => visitCount(v) - 1));
   const loyalPlaces = visits.filter(v => visitCount(v) >= 3).length;
 
+  // Back at the same restaurant at least once, grouped by province (the "city" of the list is the province)
+  const backByProvince = new Map<string, number>();
+  for (const v of visits) {
+    const city = visitCount(v) >= 2 ? byId.get(v.mcdonaldId)?.city : undefined;
+    if (city) backByProvince.set(city, (backByProvince.get(city) ?? 0) + 1);
+  }
+  const commuter = Math.max(0, ...backByProvince.values());
+
+  // Lunch and dinner: two counted visits to the same restaurant on one calendar day (a return counts 4 hours apart at least)
+  const lunchDinner = visits.some(v => {
+    const days = new Map<string, number>();
+    for (const at of [...(v.verified ? [v.verifiedAt ?? v.visitedAt] : []), ...(v.checkins ?? [])]) {
+      const key = new Date(at).toDateString();
+      days.set(key, (days.get(key) ?? 0) + 1);
+    }
+    return [...days.values()].some(n => n >= 2);
+  });
+
   // Rhythm: weeks (Monday to Sunday) with at least one visit the GPS confirmed, returns included; the longest run in a row
   const weekOf = (at: number) => {
     const d = new Date(at);
@@ -196,7 +217,10 @@ export function getAchievementProgress(mcdonalds: McDonald[], visits: Visit[]): 
     RETURN_2: count(bestReturns, 2),
     RETURN_5: count(bestReturns, 5),
     RETURN_10: count(loyalPlaces, 10),
+    RETURN_PLACE_10: count(bestReturns, 10),
+    COMMUTER: count(commuter, 3),
     WEEKS_4: count(bestWeekRun, 4),
+    LUNCH_DINNER: yes(lunchDinner),
     BEFORE_CLOSING: yes(beforeClosing),
     PIONEER: yes(pioneer),
     CRITIC: count(visits.filter(v => v.rating).length, 10),

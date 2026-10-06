@@ -592,10 +592,12 @@ Il riferimento mostra "0/20" (regioni complete su 20, le regioni italiane totali
 **Cosa ho cambiato.** Due pagine nuove nel Passaporto.
 - Ritorni: "Habitué" (2 ritorni nello stesso McDonald's), "Di casa" (5 ritorni), "Cliente affezionato" (almeno 2 ritorni in 10 McDonald's diversi).
 - Ritmo: "Settimana dopo settimana" (almeno una visita a settimana per 4 settimane di fila, lunedì-domenica).
+- Anche: "Fedelissimo" (10 ritorni nello stesso McDonald's) e "Pendolare" (ritorni in 3 McDonald's diversi della stessa provincia: nell'elenco la "città" è in realtà la provincia, es. Anzio conta come Roma).
+- Ritmo, in più: "Pranzo e cena" (due visite contate nello stesso McDonald's lo stesso giorno, a 4 ore di distanza).
 Contano solo i ritorni e le visite confermate dal GPS, come gli altri timbri sul quando.
 
 **Come l'ho provato.** Typecheck, build, test passaporto (serie di settimane, settimana saltata, visite solo segnate).
 
 **Da controllare tu dal telefono.**
 1. Stats, Passaporto: scorri fino alle pagine "Ritorni" e "Ritmo".
-2. I timbri sono spenti con il contatore (es. 0/2, 0/10, 0/4).
+2. I timbri sono spenti con il contatore (es. 0/2, 0/10, 0/4). Ritorni ora ne ha 5, Ritmo 2.
