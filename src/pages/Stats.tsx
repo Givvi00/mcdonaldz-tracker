@@ -113,8 +113,7 @@ export function Stats() {
   return (
     <div className="flex flex-col gap-5 px-5 pb-8 pt-5">
       <section className="flex flex-col gap-3.5">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-[21px] font-semibold text-mz-text">Il tuo portafoglio</h2>
+        <div className="flex items-center justify-end">
           <button
             onClick={() => setSharing(true)}
             aria-label="Condividi i tuoi numeri"
