@@ -94,7 +94,7 @@ export function StatusFilter({
     };
   }, [includeNew]);
 
-  const fade = `linear-gradient(to right, ${more.left ? "transparent, #000 28px" : "#000, #000"}, ${more.right ? "#000 calc(100% - 28px), transparent" : "#000, #000"})`;
+  const fade = `linear-gradient(to right, ${more.left ? "transparent, #000 56px" : "#000, #000"}, ${more.right ? "#000 calc(100% - 56px), transparent" : "#000, #000"})`;
   return (
     <div
       className={`relative rounded-2xl bg-gray-100 dark:bg-gray-800 ${className}`}
@@ -129,15 +129,15 @@ export function StatusFilter({
       {more.left && (
         <Icon
           name="chevronLeft"
-          size={14}
-          className="pointer-events-none absolute left-1.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-300"
+          size={18}
+          className="pointer-events-none absolute left-1.5 top-1/2 -translate-y-1/2 text-gray-700 dark:text-gray-100"
         />
       )}
       {more.right && (
         <Icon
           name="chevronRight"
-          size={14}
-          className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-300"
+          size={18}
+          className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 text-gray-700 dark:text-gray-100"
         />
       )}
     </div>

@@ -537,3 +537,5 @@ Il riferimento mostra "0/20" (regioni complete su 20, le regioni italiane totali
 **Come l'ho provato:** typecheck, build, `test:data` verdi; in `?demo`, restringendo la barra: all'inizio sfuma a destra con la freccia, in fondo sfuma a sinistra con la freccia opposta.
 
 **Da controllare tu dal telefono:** Elenco: la freccia a destra della barra e la sfumatura devono dire "c'e' altro"; scorrendo, cambiano lato.
+
+**Ritocco ai filtri (dopo la tua prova):** la sfumatura era troppo corta e la freccia poco visibile. In `StatusFilter.tsx` la sfumatura passa da 28 a 56 px e la freccia e' piu' grande (18 px) e piu' contrastata. Provato in `?demo`: la freccia si legge bene accanto al filtro che sfuma.
