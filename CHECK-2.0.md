@@ -601,3 +601,13 @@ Contano solo i ritorni e le visite confermate dal GPS, come gli altri timbri sul
 **Da controllare tu dal telefono.**
 1. Stats, Passaporto: scorri fino alle pagine "Ritorni" e "Ritmo".
 2. I timbri sono spenti con il contatore (es. 0/2, 0/10, 0/4). Ritorni ora ne ha 5, Ritmo 2.
+
+## Stats: frase sotto i tre numeri
+
+**Causa.** "48 visite in tutto, ritorni compresi" non era chiara.
+
+**Cosa ho cambiato.** Ora dice "48 visite totali, in 40 McDonald's diversi" (compare solo quando hai fatto almeno un ritorno).
+
+**Come l'ho provato.** Typecheck.
+
+**Da controllare tu dal telefono.** Stats: sotto i tre numeri c'è la nuova frase (solo se hai ritorni).

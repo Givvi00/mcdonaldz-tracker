@@ -114,7 +114,7 @@ export function Stats() {
           </div>
         </div>
         {allVisits > visitedCount && (
-          <p className="text-center text-xs font-semibold text-mz-muted">{allVisits} visite in tutto, ritorni compresi</p>
+          <p className="text-center text-xs font-semibold text-mz-muted">{allVisits} visite totali, in {visitedCount} McDonald's diversi</p>
         )}
       </section>
 
