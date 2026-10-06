@@ -523,3 +523,17 @@ Il riferimento mostra "0/20" (regioni complete su 20, le regioni italiane totali
 **Come l'ho provato:** typecheck e build verdi.
 
 **Da controllare tu dal telefono:** Stats, Condividi: sotto i due bottoni non c'e' piu' la frase.
+
+---
+
+## Filtri (Tutti / Da visitare / ...): si capisce che la barra scorre -- commit "fix: i filtri mostrano dove si puo' scorrere"
+
+**Segnalato da te:** nella barra dei filtri non si capiva che bisogna scorrere di lato.
+
+**Causa:** su un telefono stretto "Nuovi" (e a volte "Verificati") esce dal bordo, ma non c'era nessun segno che ci fosse altro.
+
+**Cosa ho cambiato:** `StatusFilter.tsx`: sul lato dove c'e' ancora da scorrere, la barra sfuma verso il bordo e compare una piccola freccia. Il segno sparisce da solo quando sei arrivato in fondo e riappare sul lato opposto. Se la barra entra tutta, non si vede nulla. Vale ovunque la barra scorre (la Lista).
+
+**Come l'ho provato:** typecheck, build, `test:data` verdi; in `?demo`, restringendo la barra: all'inizio sfuma a destra con la freccia, in fondo sfuma a sinistra con la freccia opposta.
+
+**Da controllare tu dal telefono:** Elenco: la freccia a destra della barra e la sfumatura devono dire "c'e' altro"; scorrendo, cambiano lato.
