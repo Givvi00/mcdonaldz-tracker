@@ -8,6 +8,7 @@ import { Passport } from '@/components/Passport';
 import { RegionAlbum } from '@/components/RegionAlbum';
 import { Icon } from '@/components/ui/Icon';
 import { Segmented } from '@/components/ui/primitives';
+import { SEAL_PATH } from '@/components/VerifiedBadge';
 import type { Achievement } from '@shared/types';
 import { lastCounted, visitCount } from '@/utils/checkins';
 import { TIER_FILL } from '@/utils/regionColors';
@@ -24,12 +25,38 @@ const TIER_LEGEND: Array<{ tier: RegionTier; label: string; color: string }> = [
   { tier: 'diamond', label: 'Diamante', color: TIER_FILL.diamond },
 ];
 
+function StatCard({ value, suffix, label, color, of, icon }: {
+  value: number;
+  suffix?: string;
+  label: string;
+  color: string;
+  of: number;
+  icon: React.ReactNode;
+}) {
+  const pct = of > 0 ? Math.min(100, (value / of) * 100) : 0;
+  return (
+    <div className="relative flex flex-col gap-1 overflow-hidden rounded-[20px] border border-mz-line bg-mz-surface p-3.5">
+      <span className="pointer-events-none absolute -right-2 -top-2 opacity-[0.18]" style={{ color }} aria-hidden>
+        {icon}
+      </span>
+      <span className="relative font-display text-[30px] font-bold leading-none" style={{ color }}>
+        {value}
+        {suffix && <span className="text-base text-mz-muted">{suffix}</span>}
+      </span>
+      <span className="relative text-[13px] font-semibold text-mz-muted">{label}</span>
+      <span className="relative mt-1.5 h-1 overflow-hidden rounded-full bg-mz-surface-2" aria-hidden>
+        <span className="block h-full rounded-full" style={{ width: `${pct}%`, background: color }} />
+      </span>
+    </div>
+  );
+}
+
 /**
  * DESIGN.md "Stats": tre numeri (Visitati, Verificati, Regioni) → selettore Passaporto | Album. Il progresso verso
  * il prossimo livello resta solo in Home ("un posto solo per ogni cosa"): qui non si ripete.
  */
 export function Stats() {
-  const { user, visits, getVisitedCount, mcdonalds, focusedAchievements, clearFocusedAchievement, openDetail } =
+  const { user, visits, getVisitedCount, getCountedTotal, mcdonalds, focusedAchievements, clearFocusedAchievement, openDetail } =
     useMcdonaldStore();
   const [achievements, setAchievements] = useState<Achievement[]>([]);
   const [view, setView] = useState<View>('passaporto');
@@ -59,6 +86,7 @@ export function Stats() {
   }, [focusedAchievements, clearFocusedAchievement]);
 
   const visitedCount = getVisitedCount();
+  const totalMcdonalds = getCountedTotal();
   const verifiedCount = visits.filter(v => v.verified).length;
   // Every time you went, returns included (utils/checkins)
   const allVisits = visits.reduce((sum, v) => sum + visitCount(v), 0);
@@ -89,29 +117,35 @@ export function Stats() {
   return (
     <div className="flex flex-col gap-5 px-5 pb-8 pt-5">
       <section className="flex flex-col gap-3.5">
-        {/* Un pallino colore per etichetta, come card ristorante e stato nella Lista: altrimenti i tre numeri si
-            confondono a colpo d'occhio */}
+        {/* Un colore per numero (verde visitati, blu verificati, giallo regioni), lo stesso del pallino nelle card
+            ristorante e nella Lista; una grande icona in trasparenza e una barra con quanto manca */}
         <div className="grid grid-cols-3 gap-2.5">
-          <div className="flex flex-col gap-1 rounded-[20px] border border-mz-line bg-mz-surface p-3.5">
-            <span className="font-display text-[30px] font-bold leading-none text-mz-text">{visitedCount}</span>
-            <span className="flex items-center gap-1.5 text-[13px] font-semibold text-mz-muted">
-              <span className="h-2 w-2 flex-none rounded-full bg-mz-green" /> Visitati
-            </span>
-          </div>
-          <div className="flex flex-col gap-1 rounded-[20px] border border-mz-line bg-mz-surface p-3.5">
-            <span className="font-display text-[30px] font-bold leading-none text-mz-text">{verifiedCount}</span>
-            <span className="flex items-center gap-1.5 text-[13px] font-semibold text-mz-muted">
-              <span className="h-2 w-2 flex-none rounded-full bg-mz-blue" /> Verificati
-            </span>
-          </div>
-          <div className="flex flex-col gap-1 rounded-[20px] border border-mz-line bg-mz-surface p-3.5">
-            <span className="font-display text-[30px] font-bold leading-none text-mz-text">
-              {regionsDone}<span className="text-base text-mz-muted">/{summaries.length}</span>
-            </span>
-            <span className="flex items-center gap-1.5 text-[13px] font-semibold text-mz-muted">
-              <span className="h-2 w-2 flex-none rounded-full bg-mz-yellow" /> Regioni
-            </span>
-          </div>
+          <StatCard
+            value={visitedCount}
+            label="Visitati"
+            color="rgb(var(--mz-green))"
+            of={totalMcdonalds}
+            icon={<Icon name="check" size={46} stroke={3} />}
+          />
+          <StatCard
+            value={verifiedCount}
+            label="Verificati"
+            color="rgb(var(--mz-blue))"
+            of={visitedCount}
+            icon={
+              <svg viewBox="0 0 24 24" width={46} height={46} fill="currentColor" aria-hidden>
+                <path d={SEAL_PATH} />
+              </svg>
+            }
+          />
+          <StatCard
+            value={regionsDone}
+            suffix={`/${summaries.length}`}
+            label="Regioni"
+            color="rgb(var(--mz-yellow))"
+            of={summaries.length}
+            icon={<Icon name="map" size={46} stroke={2.4} />}
+          />
         </div>
         {allVisits > visitedCount && (
           <p className="text-center text-xs font-semibold text-mz-muted">{allVisits} visite totali, in {visitedCount} McDonald's diversi</p>

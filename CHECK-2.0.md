@@ -611,3 +611,13 @@ Contano solo i ritorni e le visite confermate dal GPS, come gli altri timbri sul
 **Come l'ho provato.** Typecheck.
 
 **Da controllare tu dal telefono.** Stats: sotto i tre numeri c'è la nuova frase (solo se hai ritorni).
+
+## Stats: tre numeri a colori, con icona e barra
+
+**Causa.** I tre numeri erano tutti bianchi e "spenti": si distinguevano solo per un pallino.
+
+**Cosa ho cambiato.** Ogni card ha il numero del suo colore (verde Visitati, blu Verificati, giallo Regioni), una grande icona in trasparenza (spunta, sigillo, mappa) e una barretta sottile: visitati su tutti i McDonald's, verificati sui visitati, regioni completate sul totale.
+
+**Come l'ho provato.** Typecheck e demo (`?demo`): colori, icone e barre si vedono.
+
+**Da controllare tu dal telefono.** Stats: i tre numeri sono colorati, con l'icona sullo sfondo e la barra sotto; il tema chiaro e le barre molto corte (40 su 834) si leggono bene.
