@@ -4,6 +4,7 @@ import { applyUpdate, checkForUpdate, type UpdateCheck } from '@/services/update
 import { refreshCatalog, type CatalogRefresh } from '@/services/catalogRefresh';
 import { InstallSection } from '@/components/InstallPrompt';
 import { useMcdonaldStore } from '@/store/mcdonaldStore';
+import { ShareSection } from '@/components/ShareSection';
 import { AccountSection } from '@/components/AccountSection';
 import { useTheme, type ThemeMode } from '@/hooks/useTheme';
 import { FoodPattern } from '@/components/FoodPattern';
@@ -74,6 +75,8 @@ export function Profile() {
         <Icon name="chevronRight" size={20} className="flex-none text-mz-muted" />
       </button>
       {roadmapOpen && <Percorso visited={getVisitedCount()} onBack={() => setRoadmapOpen(false)} />}
+
+      <ShareSection />
 
       <AccountSection />
 

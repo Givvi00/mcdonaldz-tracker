@@ -6,11 +6,9 @@ import { regionRecordType, regionSummaries, regionTier, type RegionTier } from '
 import { ItalyMap } from '@/components/ItalyMap';
 import { Passport } from '@/components/Passport';
 import { RegionAlbum } from '@/components/RegionAlbum';
-import { ShareSheet } from '@/components/ShareSheet';
 import { Icon } from '@/components/ui/Icon';
 import { Segmented } from '@/components/ui/primitives';
 import type { Achievement } from '@shared/types';
-import { levelInfo } from '@/utils/foodTheme';
 import { lastCounted, visitCount } from '@/utils/checkins';
 import { TIER_FILL } from '@/utils/regionColors';
 
@@ -31,11 +29,10 @@ const TIER_LEGEND: Array<{ tier: RegionTier; label: string; color: string }> = [
  * il prossimo livello resta solo in Home ("un posto solo per ogni cosa"): qui non si ripete.
  */
 export function Stats() {
-  const { user, visits, getVisitedCount, getCountedTotal, getRegionStats, mcdonalds, focusedAchievements, clearFocusedAchievement, openDetail } =
+  const { user, visits, getVisitedCount, mcdonalds, focusedAchievements, clearFocusedAchievement, openDetail } =
     useMcdonaldStore();
   const [achievements, setAchievements] = useState<Achievement[]>([]);
   const [view, setView] = useState<View>('passaporto');
-  const [sharing, setSharing] = useState(false);
   const [favoritesOpen, setFavoritesOpen] = useState(false);
 
   useEffect(() => {
@@ -62,8 +59,6 @@ export function Stats() {
   }, [focusedAchievements, clearFocusedAchievement]);
 
   const visitedCount = getVisitedCount();
-  const regionStats = getRegionStats();
-  const totalMcdonalds = getCountedTotal();
   const verifiedCount = visits.filter(v => v.verified).length;
   // Every time you went, returns included (utils/checkins)
   const allVisits = visits.reduce((sum, v) => sum + visitCount(v), 0);
@@ -74,14 +69,6 @@ export function Stats() {
     .filter((r): r is { visit: typeof visits[number]; mc: NonNullable<ReturnType<typeof mcById.get>>; count: number } => r.count >= 2 && !!r.mc)
     .sort((a, b) => b.count - a.count || lastCounted(b.visit) - lastCounted(a.visit))
     .slice(0, 5);
-  // Verified visits per region, for the receipt
-  const regionOf = new Map(mcdonalds.map(m => [m.id, m.region]));
-  const verifiedByRegion = new Map<string, number>();
-  for (const v of visits) {
-    const region = v.verified ? regionOf.get(v.mcdonaldId) : undefined;
-    if (region) verifiedByRegion.set(region, (verifiedByRegion.get(region) ?? 0) + 1);
-  }
-  const receiptRows = regionStats.map(r => ({ ...r, verified: verifiedByRegion.get(r.region) ?? 0 }));
   const progress = getAchievementProgress(mcdonalds, visits);
   const summaries = regionSummaries(mcdonalds, visits);
   const unlockedIds = new Set(achievements.map(a => a.type));
@@ -98,30 +85,10 @@ export function Stats() {
   for (const r of summaries) tiers[r.region] = regionTier(r, wasComplete.has(r.region));
   const regionsDone = Object.values(tiers).filter(t => t === 'gold' || t === 'diamond').length;
 
-  const level = levelInfo(visitedCount);
-  const shareData = {
-    username: user?.name,
-    visited: visitedCount,
-    total: totalMcdonalds,
-    verified: verifiedCount,
-    level: level.number,
-    levelName: level.level.name,
-    stamps: achievements.filter(a => !a.type.startsWith('REGION:') && !a.type.startsWith('DIAMOND:')).length,
-    regions: receiptRows.map(r => ({ region: r.region, visited: r.visited, verified: r.verified, total: r.total, tier: tiers[r.region] ?? 'empty' as RegionTier })),
-  };
 
   return (
     <div className="flex flex-col gap-5 px-5 pb-8 pt-5">
       <section className="flex flex-col gap-3.5">
-        <div className="flex items-center justify-end">
-          <button
-            onClick={() => setSharing(true)}
-            aria-label="Condividi i tuoi numeri"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-mz-line bg-mz-surface text-mz-text transition-transform active:scale-95"
-          >
-            <Icon name="share" size={18} />
-          </button>
-        </div>
         {/* Un pallino colore per etichetta, come card ristorante e stato nella Lista: altrimenti i tre numeri si
             confondono a colpo d'occhio */}
         <div className="grid grid-cols-3 gap-2.5">
@@ -215,7 +182,6 @@ export function Stats() {
         </div>
       )}
 
-      {sharing && <ShareSheet name={user?.name} data={shareData} rows={shareData.regions} onClose={() => setSharing(false)} />}
     </div>
   );
 }
