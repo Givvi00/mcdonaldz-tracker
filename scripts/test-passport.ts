@@ -265,16 +265,27 @@ test('punti nelle figurine: stanno dentro il contorno e sono sempre gli stessi',
   assert.ok(pointInPolygon(5, 5, pathPoints(square)) && !pointInPolygon(15, 5, pathPoints(square)));
 });
 
-test('i timbri Ritorni contano i ritorni e le visite totali', () => {
+test('i timbri Ritorni contano i ritorni nello stesso posto e i posti in cui torni', () => {
   const m = mc();
   const back = (extra: number): Visit => ({ ...visit(m), checkins: Array.from({ length: extra }, (_, i) => 1_000_000 + i) });
-  assert.ok(!done([m], [visit(m)], 'RETURN_2'));
   assert.ok(!done([m], [back(1)], 'RETURN_2'));
   assert.ok(done([m], [back(2)], 'RETURN_2'));
   assert.ok(!done([m], [back(4)], 'RETURN_5'));
   assert.ok(done([m], [back(5)], 'RETURN_5'));
-  assert.ok(!done([m], [back(48)], 'VISITS_50'));
-  assert.ok(done([m], [back(49)], 'VISITS_50'));
+  const many = (n: number) => Array.from({ length: n }, () => back(2));
+  assert.ok(!done([m], many(9), 'RETURN_10'));
+  assert.ok(done([m], many(10), 'RETURN_10'));
 });
 
-console.log(`\n${passed} controlli superati.`);
+test('il timbro Ritmo vuole 4 settimane di fila con visite confermate dal GPS', () => {
+  const m = mc();
+  const week = (k: number) => new Date(2026, 0, 5 + 7 * k, 13).getTime();
+  const gps = (...ks: number[]): Visit[] => ks.map(k => ({ ...verified(m, week(k)), verifiedAt: week(k) }));
+  assert.ok(!done([m], gps(0, 1, 2), 'WEEKS_4'));
+  assert.ok(done([m], gps(0, 1, 2, 3), 'WEEKS_4'));
+  assert.ok(!done([m], gps(0, 1, 3, 4), 'WEEKS_4'), 'una settimana saltata rompe la serie');
+  assert.ok(done([m], [{ ...visit(m), verified: true, verifiedAt: week(0), checkins: [week(1), week(2), week(3)] }], 'WEEKS_4'));
+  assert.ok(!done([m], [0, 1, 2, 3].map(k => visit(m, week(k))), 'WEEKS_4'), 'le visite solo segnate non contano');
+});
+
+

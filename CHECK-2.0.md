@@ -585,14 +585,17 @@ Il riferimento mostra "0/20" (regioni complete su 20, le regioni italiane totali
 3. Tocca uno da visitare: non si chiude trascinando né toccando lo sfondo, solo con la X.
 4. Con la scheda lunga: scorri il contenuto, poi torna in cima e trascina: deve chiudersi senza saltare.
 
-## Timbri: nuova pagina "Ritorni"
+## Timbri: pagine Ritorni e Ritmo
 
-**Causa.** Volevi timbri legati alle visite e "ritorni" e "fedeltà" insieme creavano confusione: ho tenuto un solo tema, semplice.
+**Causa.** Volevi timbri legati alle visite. La prima versione (Ritorni / Fedeltà) misurava due volte la stessa cosa, e il "Cinquanta pasti" non andava bene: tolto.
 
-**Cosa ho cambiato.** Nel Passaporto c'è una pagina nuova, "Ritorni", con tre timbri: "Ci siamo già visti" (2 volte nello stesso McDonald's), "Di casa" (5 volte), "Cinquanta pasti" (50 visite in tutto, ritorni compresi). Due simboli nuovi (freccia di ritorno, casetta), inchiostro verde acqua. I ritorni contano solo se rilevati dal GPS (a distanza di almeno 4 ore), come per il contatore.
+**Cosa ho cambiato.** Due pagine nuove nel Passaporto.
+- Ritorni: "Habitué" (2 ritorni nello stesso McDonald's), "Di casa" (5 ritorni), "Cliente affezionato" (almeno 2 ritorni in 10 McDonald's diversi).
+- Ritmo: "Settimana dopo settimana" (almeno una visita a settimana per 4 settimane di fila, lunedì-domenica).
+Contano solo i ritorni e le visite confermate dal GPS, come gli altri timbri sul quando.
 
-**Come l'ho provato.** Typecheck, build, test dati (nuovo controllo sui tre timbri).
+**Come l'ho provato.** Typecheck, build, test passaporto (serie di settimane, settimana saltata, visite solo segnate).
 
 **Da controllare tu dal telefono.**
-1. Stats → Passaporto: scorri le pagine, c'è "Ritorni" con i tre timbri e il loro avanzamento.
-2. I timbri non ancora presi sono spenti, con il contatore (es. 0/2).
+1. Stats, Passaporto: scorri fino alle pagine "Ritorni" e "Ritmo".
+2. I timbri sono spenti con il contatore (es. 0/2, 0/10, 0/4).

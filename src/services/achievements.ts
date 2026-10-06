@@ -8,7 +8,7 @@ import { completedRegions } from './regions';
 // The achievements are the stamps of the passport. Each one belongs to a family (colour and page in the passport)
 // and has a shape and a symbol (see components/stampArt.ts). Secret ones show only "???" until you get them.
 
-export type StampFamily = 'regioni' | 'geo' | 'tipi' | 'ritorni' | 'rari' | 'segreti';
+export type StampFamily = 'regioni' | 'geo' | 'tipi' | 'ritorni' | 'ritmo' | 'rari' | 'segreti';
 export type StampShape = 'circle' | 'rect' | 'shield' | 'hex';
 
 export interface AchievementProgress {
@@ -32,6 +32,7 @@ export const FAMILIES: ReadonlyArray<{ id: StampFamily; title: string; blurb: st
   { id: 'geo', title: 'Geografia', blurb: 'Dove sei arrivato.' },
   { id: 'tipi', title: 'Tipi di locale', blurb: 'Aeroporti, stazioni, drive: ogni locale ha il suo timbro.' },
   { id: 'ritorni', title: 'Ritorni', blurb: "Quando un McDonald's diventa il tuo posto: tornarci conta." },
+  { id: 'ritmo', title: 'Ritmo', blurb: 'Non quante volte: quanto spesso. La costanza fa il ritmo.' },
   { id: 'rari', title: 'Rarità', blurb: 'Quelli che non capitano a tutti.' },
   { id: 'segreti', title: 'Pagina segreta', blurb: 'Alcuni timbri non dicono come si ottengono: li scopri per caso.' },
 ];
@@ -65,9 +66,10 @@ export const ACHIEVEMENT_LIST: readonly AchievementDef[] = [
   def('MALL', 'tipi', 'rect', 'bag', 'Shopping e panini', "Un McDonald's in un centro commerciale"),
   def('HIGHWAY', 'tipi', 'rect', 'road', 'Pausa in autostrada', "Un McDonald's in area di servizio"),
   def('ALL_KINDS', 'tipi', 'rect', 'star', 'Collezione completa', 'Un McDonald\'s per ogni tipo di locale'),
-  def('RETURN_2', 'ritorni', 'circle', 'return', 'Ci siamo già visti', "Torna 2 volte nello stesso McDonald's"),
+  def('RETURN_2', 'ritorni', 'circle', 'return', 'Habitué', "Torna 2 volte nello stesso McDonald's"),
   def('RETURN_5', 'ritorni', 'circle', 'home', 'Di casa', "Torna 5 volte nello stesso McDonald's"),
-  def('VISITS_50', 'ritorni', 'circle', 'star', 'Cinquanta pasti', "50 visite in tutto, ritorni compresi"),
+  def('RETURN_10', 'ritorni', 'circle', 'pins', 'Cliente affezionato', "Torna almeno 2 volte in 10 McDonald's diversi"),
+  def('WEEKS_4', 'ritmo', 'circle', 'calendar', 'Settimana dopo settimana', 'Almeno una visita a settimana per 4 settimane di fila'),
   def('BEFORE_CLOSING', 'rari', 'shield', 'hourglass', 'Ci sono stato prima che chiudesse', "Hai visitato un McDonald's che poi ha chiuso"),
   def('PIONEER', 'rari', 'shield', 'rocket', 'Pioniere', "Una visita verificata in un McDonald's appena aperto"),
   def('CRITIC', 'rari', 'shield', 'star', 'Critico gastronomico', "Vota almeno 10 McDonald's che hai visitato"),
@@ -154,7 +156,20 @@ export function getAchievementProgress(mcdonalds: McDonald[], visits: Visit[]): 
 
   // Returns are counted by the GPS only (utils/checkins), so they cannot be typed in
   const bestReturns = Math.max(0, ...visits.map(v => visitCount(v) - 1));
-  const totalVisits = visits.reduce((sum, v) => sum + visitCount(v), 0);
+  const loyalPlaces = visits.filter(v => visitCount(v) >= 3).length;
+
+  // Rhythm: weeks (Monday to Sunday) with at least one visit the GPS confirmed, returns included; the longest run in a row
+  const weekOf = (at: number) => {
+    const d = new Date(at);
+    return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY + 3) / 7);
+  };
+  const weeks = [...new Set([...live.map(v => v.at), ...visits.flatMap(v => v.checkins ?? [])].map(weekOf))].sort((a, b) => a - b);
+  let weekRun = 0;
+  let bestWeekRun = 0;
+  weeks.forEach((w, i) => {
+    weekRun = i > 0 && w === weeks[i - 1] + 1 ? weekRun + 1 : 1;
+    bestWeekRun = Math.max(bestWeekRun, weekRun);
+  });
 
   const kind = (label: string) => yes(kinds.has(label));
 
@@ -180,7 +195,8 @@ export function getAchievementProgress(mcdonalds: McDonald[], visits: Visit[]): 
     ALL_KINDS: count(ALL_KINDS.filter(k => kinds.has(k)).length, ALL_KINDS.length),
     RETURN_2: count(bestReturns, 2),
     RETURN_5: count(bestReturns, 5),
-    VISITS_50: count(totalVisits, 50),
+    RETURN_10: count(loyalPlaces, 10),
+    WEEKS_4: count(bestWeekRun, 4),
     BEFORE_CLOSING: yes(beforeClosing),
     PIONEER: yes(pioneer),
     CRITIC: count(visits.filter(v => v.rating).length, 10),
