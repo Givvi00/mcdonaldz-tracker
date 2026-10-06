@@ -511,3 +511,15 @@ Il riferimento mostra "0/20" (regioni complete su 20, le regioni italiane totali
 3. Sito strano di Google: console Google Cloud, "Schermata consenso OAuth", imposta nome app e dominio.
 
 **Da controllare tu dal telefono:** con un account Google nuovo: solo "scrivi come ti chiami", senza ridigitare la mail; dopo "Chiedi di entrare" nessun campo codice; all'accettazione, la mail arriva (se il dominio e' verificato).
+
+---
+
+## Condividi: tolta la frase "Solo numeri: niente posizione, niente nomi di amici" -- commit "fix: tolta la frase sotto Condividi"
+
+**Segnalato da te:** la frase in fondo al foglio Condividi non si capisce.
+
+**Cosa ho cambiato:** in `ShareSheet.tsx` ho tolto la riga. Nient'altro: il contenuto dell'immagine condivisa non cambia.
+
+**Come l'ho provato:** typecheck e build verdi.
+
+**Da controllare tu dal telefono:** Stats, Condividi: sotto i due bottoni non c'e' piu' la frase.

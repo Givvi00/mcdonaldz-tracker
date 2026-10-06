@@ -63,7 +63,6 @@ export function ShareSheet({ name, data, rows, onClose }: Props) {
             {busy === 'save' ? 'Un attimo…' : 'Salva come immagine'}
           </SecondaryButton>
         </div>
-        <p className="text-center text-xs text-mz-muted">Solo numeri: niente posizione, niente nomi di amici.</p>
       </div>
     </div>
   );
