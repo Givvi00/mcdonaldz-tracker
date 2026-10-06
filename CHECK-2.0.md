@@ -569,3 +569,18 @@ Il riferimento mostra "0/20" (regioni complete su 20, le regioni italiane totali
 1. Tocca un ristorante da visitare: sale dal basso, c'è "Segna visita" e la X.
 2. Tocca un ristorante visitato: trascina la barretta in alto verso il basso, si chiude.
 3. Su un visitato tocca il bidone: serve tenere premuto "Tieni premuto" finché si riempie; se lasci prima, non succede niente.
+
+## Condividi nel Profilo, Dettaglio come scheda (non a tutto schermo), trascinabile ovunque
+
+**Cosa è cambiato.**
+- "Condividi i tuoi numeri" non è più in Stats: è una riga nel Profilo (sopra Account). Stesso scontrino di prima.
+- Il Dettaglio non è più a tutto schermo: è una scheda in basso, della stessa forma di quella che si apre toccando un ristorante sulla mappa, con lo sfondo scurito come nel foglio "Visita segnata". Sale dal basso.
+- Nella sola consultazione (ristorante visitato o chiuso) la scheda si chiude trascinandola verso il basso da **qualsiasi punto** (non solo dalla barretta), oppure toccando lo sfondo scuro. Se in fondo c'è "Segna visita" non si trascina e lo sfondo non chiude: si esce dalla X. Se la scheda è lunga e scorri il contenuto, il trascinamento parte solo quando sei in cima.
+
+**Come l'ho provato.** Solo `?demo`: scheda in basso con sfondo scuro, trascinamento dal titolo che chiude (simulato col mouse; col dito non l'ho potuto provare). Typecheck, build, test:data ok.
+
+**Da controllare tu dal telefono.**
+1. Profilo: c'è "Condividi i tuoi numeri" e apre lo scontrino; in Stats non c'è più.
+2. Tocca un ristorante visitato: scheda in basso con sfondo scuro. Trascinala in giù dal centro (sul nome, sul voto…): si chiude. Prova anche a toccare lo sfondo.
+3. Tocca uno da visitare: non si chiude trascinando né toccando lo sfondo, solo con la X.
+4. Con la scheda lunga: scorri il contenuto, poi torna in cima e trascina: deve chiudersi senza saltare.

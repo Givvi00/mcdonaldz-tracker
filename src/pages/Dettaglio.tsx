@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useMcdonaldStore } from '@/store/mcdonaldStore';
 import { Icon } from '@/components/ui/Icon';
 import { PrimaryButton, SecondaryButton, Eyebrow } from '@/components/ui/primitives';
@@ -13,19 +13,78 @@ import { visitCount } from '@/utils/checkins';
 /**
  * DESIGN.md "Dettaglio ristorante" (tocco sul corpo di una card): da visitare → stato, Portami lì, spiegazione del
  * sigillo blu, CTA Segna visita. Visitato/verificato → sigillo grande con data (fissa se verificata), voto, numero
- * visite. A tutto schermo come la "Visita segnata": sale dal basso. Se non c'è un bottone in fondo (visitato o chiuso: sola
- * consultazione) si chiude anche trascinando la maniglia verso il basso; con "Segna visita" in fondo si esce solo
- * dalla X, per non perdere una scelta a metà. "Togli visita" è il bidone in alto, uguale a card e mappa, e chiede di
- * tenere premuto.
+ * visite. Scheda in basso come quella sulla mappa, sopra uno sfondo scuro; sale dal basso. Se non c'è un bottone in fondo
+ * (visitato o chiuso: sola consultazione) si chiude trascinandola in giù da qualsiasi punto o toccando lo sfondo; con
+ * "Segna visita" si esce solo dalla X. "Togli visita" è il bidone in alto, uguale a card e mappa, e chiede di tenere premuto.
  */
 export function Dettaglio() {
   const { detailId, closeDetail, mcdonalds, visits, requestToggle, verifyVisit, rateVisit, userPosition, verifying } = useMcdonaldStore();
   const mc = detailId ? mcdonalds.find(m => m.id === detailId) : undefined;
   const visit = detailId ? visits.find(v => v.mcdonaldId === detailId) : undefined;
 
-  const [dragY, setDragY] = useState(0);
-  const [dragging, setDragging] = useState(false);
-  const startY = useRef(0);
+  const card = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLElement>(null);
+  const canSwipeRef = useRef(false);
+  const closeRef = useRef(closeDetail);
+  closeRef.current = closeDetail;
+  const open = !!detailId && !!mc;
+
+  // Trascinamento verso il basso da qualsiasi punto della scheda (solo consultazione). Con il dito servono i
+  // listener nativi non passivi: per bloccare lo scorrimento della pagina serve preventDefault.
+  useEffect(() => {
+    const el = card.current;
+    if (!el) return;
+    let startY = 0;
+    let dy = 0;
+    let active = false;
+    const setY = (y: number, animate: boolean) => {
+      el.style.transition = animate ? 'transform 0.2s ease-out' : 'none';
+      el.style.transform = y ? `translateY(${y}px)` : '';
+    };
+    const start = (y: number, target: EventTarget | null) => {
+      active = false;
+      dy = 0;
+      if (!canSwipeRef.current || (target as HTMLElement | null)?.closest('button, input, textarea, a')) return;
+      startY = y;
+      active = true;
+    };
+    const move = (y: number, e: Event) => {
+      if (!active) return;
+      const d = y - startY;
+      if (d <= 0 || (body.current && body.current.scrollTop > 0 && dy === 0)) return;
+      dy = d;
+      if (e.cancelable) e.preventDefault();
+      setY(d, false);
+    };
+    const end = () => {
+      if (!active) return;
+      active = false;
+      if (dy > 120) closeRef.current();
+      else setY(0, true);
+      dy = 0;
+    };
+    const ts = (e: TouchEvent) => start(e.touches[0].clientY, e.target);
+    const tm = (e: TouchEvent) => move(e.touches[0].clientY, e);
+    const ps = (e: PointerEvent) => e.pointerType === 'mouse' && start(e.clientY, e.target);
+    const pm = (e: PointerEvent) => e.pointerType === 'mouse' && move(e.clientY, e);
+    const pu = (e: PointerEvent) => e.pointerType === 'mouse' && end();
+    el.addEventListener('touchstart', ts, { passive: true });
+    el.addEventListener('touchmove', tm, { passive: false });
+    el.addEventListener('touchend', end);
+    el.addEventListener('touchcancel', end);
+    el.addEventListener('pointerdown', ps);
+    window.addEventListener('pointermove', pm);
+    window.addEventListener('pointerup', pu);
+    return () => {
+      el.removeEventListener('touchstart', ts);
+      el.removeEventListener('touchmove', tm);
+      el.removeEventListener('touchend', end);
+      el.removeEventListener('touchcancel', end);
+      el.removeEventListener('pointerdown', ps);
+      window.removeEventListener('pointermove', pm);
+      window.removeEventListener('pointerup', pu);
+    };
+  }, [open]);
 
   if (!detailId || !mc) return null;
 
@@ -36,41 +95,25 @@ export function Dettaglio() {
   const distance = userPosition ? distanceKm(userPosition.lat, userPosition.lon, mc.lat, mc.lon) : undefined;
 
   const hasFooterAction = mc.opened && !visited;
-  const canSwipe = !hasFooterAction;
-  const onDown = (e: React.PointerEvent) => {
-    if (!canSwipe || (e.target as HTMLElement).closest('button')) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    startY.current = e.clientY;
-    setDragging(true);
-  };
-  const onMove = (e: React.PointerEvent) => {
-    if (dragging) setDragY(Math.max(0, e.clientY - startY.current));
-  };
-  const onUp = () => {
-    if (!dragging) return;
-    setDragging(false);
-    if (dragY > 120) closeDetail();
-    else setDragY(0);
-  };
+  canSwipeRef.current = !hasFooterAction;
 
   return (
     <div
+      className="fixed inset-0 z-[2000] flex items-end justify-center bg-black/60"
+      onClick={() => canSwipeRef.current && closeDetail()}
+    >
+    <div
+      ref={card}
       role="dialog"
       aria-modal="true"
       aria-label={mc.name}
-      className="fixed inset-0 z-[2000] flex flex-col bg-mz-bg text-mz-text animate-[sheet-up_0.3s_ease-out]"
-      style={{ transform: dragY ? `translateY(${dragY}px)` : undefined, transition: dragging ? 'none' : 'transform 0.2s ease-out' }}
+      onClick={e => e.stopPropagation()}
+      className="mx-3 mb-3 flex w-full max-w-lg flex-col overflow-hidden rounded-hero border border-mz-line bg-mz-surface text-mz-text shadow-[0_14px_36px_rgba(0,0,0,.5)] animate-[sheet-up_0.3s_ease-out]"
+      style={{ maxHeight: 'calc(100dvh - max(var(--safe-top), 24px))', marginBottom: 'calc(12px + var(--safe-bottom))' }}
     >
-      <header
-        className={`flex flex-none flex-col ${canSwipe ? '[touch-action:none]' : ''}`}
-        style={{ paddingTop: 'max(var(--safe-top), 8px)' }}
-        onPointerDown={onDown}
-        onPointerMove={onMove}
-        onPointerUp={onUp}
-        onPointerCancel={onUp}
-      >
-        <span className="mx-auto mt-1 h-[5px] w-11 rounded-full bg-mz-surface-2" />
-        <div className="flex items-center gap-2 px-5 pb-2 pt-1">
+      <header className="flex flex-none flex-col pt-2">
+        <span className="mx-auto h-[5px] w-11 rounded-full bg-mz-surface-2" />
+        <div className="flex items-center gap-2 px-5 pb-1 pt-1">
           <span className="flex-1 font-display text-[19px] font-semibold">Dettaglio</span>
           {visited && (
             <SecondaryButton onClick={() => requestToggle(mc.id)} aria-label="Togli visita" className="w-[52px] flex-none px-0">
@@ -83,7 +126,7 @@ export function Dettaglio() {
         </div>
       </header>
 
-      <main className="flex-1 overflow-y-auto px-5 pb-6 pt-2">
+      <main ref={body} className="min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-2">
         <section className="flex flex-col gap-2">
           <h1 className="font-display text-[30px] font-bold leading-tight">
             {kind && (
@@ -181,12 +224,13 @@ export function Dettaglio() {
       </main>
 
       {hasFooterAction && (
-        <footer className="flex-none border-t border-mz-line bg-mz-nav px-5 pt-3.5" style={{ paddingBottom: 'calc(14px + var(--safe-bottom))' }}>
+        <footer className="flex-none px-5 pb-5 pt-1">
           <PrimaryButton onClick={() => requestToggle(mc.id)} className="w-full">
             <Icon name="check" size={20} stroke={2.6} /> Segna visita
           </PrimaryButton>
         </footer>
       )}
+    </div>
     </div>
   );
 }
