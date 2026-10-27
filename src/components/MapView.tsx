@@ -330,7 +330,7 @@ export function MapView() {
         onClick={centerOnUser}
         aria-label="Centra sulla mia posizione"
         disabled={!userPosition}
-        className="absolute right-3 z-[1000] flex h-[52px] w-[52px] items-center justify-center rounded-full border border-mz-line bg-mz-surface text-mz-text shadow-[0_8px_24px_rgba(0,0,0,.4)] transition-[bottom] active:scale-95 disabled:opacity-40"
+        className="absolute right-3 z-[1000] flex h-[52px] w-[52px] items-center justify-center rounded-full border border-mz-line bg-mz-surface text-mz-text shadow-[0_8px_24px_rgba(0,0,0,.4)] transition-[bottom] active:scale-95 disabled:text-mz-muted disabled:opacity-75"
         style={{ bottom: selectedMc ? 232 : 96 }}
       >
         <Icon name="locate" size={24} />

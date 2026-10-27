@@ -669,3 +669,13 @@ Contano solo i ritorni e le visite confermate dal GPS, come gli altri timbri sul
 **Come l'ho provato.** Solo `?demo`, schermo da 360 px in tema chiaro e scuro: l'interruttore si vede intero. Typecheck ok.
 
 **Da controllare tu dal telefono.** Mappa: in alto ci sono la ricerca e i due pulsanti (mappa gialla e lista) tutti visibili, anche su un telefono piccolo.
+
+## Mappa: il pulsante "Centra sulla mia posizione" si vede anche quando è spento
+
+**Causa.** Senza la posizione del telefono il pulsante è spento e lo era troppo (40% di opacità, grigio su mappa scura): sembrava sparito.
+
+**Cosa ho cambiato.** Da spento resta ben visibile (75%) e con l'icona in grigio chiaro; da acceso è come prima.
+
+**Come l'ho provato.** Solo `?demo` (dove la posizione non c'è, quindi il pulsante è spento), tema chiaro e scuro. Typecheck ok.
+
+**Da controllare tu dal telefono.** Mappa, in basso a destra sopra lo zoom: il pulsante si vede sempre; con la posizione attiva è bianco/scuro come le card, e toccandolo centra la mappa su di te.
