@@ -70,7 +70,7 @@ L'app si apre poche volte: deve aiutare l'utente a trovare/ricordare i Mc, non f
 - Fatto e in attesa di conferma: punti tolti da Stats e Profilo (erano uguali alle visite), vassoio tolto da Stats (resta lo stato vuoto in Home)
 
 ## Idee medie (da valutare)
-- [ ] **Revisione completa dei timbri** (07/10/2026, richiesta tua): rivedere tutti i timbri in funzione di visite e visite verificate, e rendere più difficili alcuni (oggi molti si prendono presto). Da decidere insieme, timbro per timbro: cosa conta (visita segnata o solo verificata dal GPS), soglie, e chi resta facile come primo passo. Vedi `src/services/achievements.ts`
+- [ ] **Revisione completa dei timbri** (07/10/2026, richiesta tua). 27/10: fatti regioni/geografia solo con le verificate e le pagine Visite e Verificate; restano da rivedere timbri a timbro (tipi di locale, rari, segreti): rivedere tutti i timbri in funzione di visite e visite verificate, e rendere più difficili alcuni (oggi molti si prendono presto). Da decidere insieme, timbro per timbro: cosa conta (visita segnata o solo verificata dal GPS), soglie, e chi resta facile come primo passo. Vedi `src/services/achievements.ts`
 - [ ] Diario delle visite: scartato il 26/09/2026 (prototipo sul ramo `diario`, non pubblicato)
 - [x] Card da condividere a scontrino (26/09/2026)
 - [x] Achievement per regione completata e serie di giorni consecutivi — regioni fatte; le serie di giorni sono state tolte

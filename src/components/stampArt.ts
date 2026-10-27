@@ -43,6 +43,8 @@ export const STAMP_INK: Record<string, string> = {
   regioni: '#C8281C',
   geo: '#1E7A44',
   tipi: '#2B5FA8',
+  visite: '#4F7F1F',
+  verificate: '#1F5FBF',
   ritorni: '#0F7C8A',
   ritmo: '#B8336A',
   rari: '#B36B00',

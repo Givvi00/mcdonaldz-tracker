@@ -71,15 +71,15 @@ test('primo timbro, esploratore e mezza Italia contano le regioni visitate', () 
   const list = regions.map(r => mc({ region: r, city: r }));
   assert.ok(done(list, [visit(list[0])], 'FIRST_STAMP'));
   assert.ok(!done(list, list.slice(0, 4).map(m => visit(m)), 'EXPLORER'));
-  assert.ok(done(list, list.slice(0, 5).map(m => visit(m)), 'EXPLORER'));
-  assert.ok(!done(list, list.slice(0, 9).map(m => visit(m)), 'HALF_ITALY'));
-  assert.ok(done(list, list.map(m => visit(m)), 'HALF_ITALY'));
+  assert.ok(done(list, list.slice(0, 5).map(m => verified(m)), 'EXPLORER'));
+  assert.ok(!done(list, list.slice(0, 9).map(m => verified(m)), 'HALF_ITALY'));
+  assert.ok(done(list, list.map(m => verified(m)), 'HALF_ITALY'));
 });
 
 test('eroe del quartiere: 5 nella stessa regione', () => {
   const list = Array.from({ length: 6 }, () => mc());
   assert.ok(!done(list, list.slice(0, 4).map(m => visit(m)), 'LOCAL_HERO'));
-  assert.ok(done(list, list.slice(0, 5).map(m => visit(m)), 'LOCAL_HERO'));
+  assert.ok(done(list, list.slice(0, 5).map(m => verified(m)), 'LOCAL_HERO'));
 });
 
 test('tipi di locale: aeroporto, stazione, drive, centro commerciale, area di servizio, e tutti insieme', () => {
@@ -106,24 +106,24 @@ test('geografia: nord e sud, isole, metropoli, 30 province', () => {
   const sardinia = mc({ lat: 40, region: 'Sardegna', city: 'Cagliari' });
   const middle = mc({ lat: 42 });
   const list = [north, south, sardinia, middle];
-  assert.ok(!done(list, [visit(north)], 'NORTH_SOUTH'));
-  assert.ok(done(list, [visit(north), visit(south)], 'NORTH_SOUTH'));
-  assert.ok(!done(list, [visit(south)], 'ISLANDER'));
-  assert.ok(done(list, [visit(south), visit(sardinia)], 'ISLANDER'));
+  assert.ok(!done(list, [verified(north)], 'NORTH_SOUTH'));
+  assert.ok(done(list, [verified(north), verified(south)], 'NORTH_SOUTH'));
+  assert.ok(!done(list, [verified(south)], 'ISLANDER'));
+  assert.ok(done(list, [verified(south), verified(sardinia)], 'ISLANDER'));
 
   const cities = ['Roma', 'Milano', 'Napoli', 'Torino'].map(city => mc({ city }));
-  assert.ok(!done(cities, cities.slice(0, 3).map(m => visit(m)), 'METROPOLITAN'));
-  assert.ok(done(cities, cities.map(m => visit(m)), 'METROPOLITAN'));
+  assert.ok(!done(cities, cities.slice(0, 3).map(m => verified(m)), 'METROPOLITAN'));
+  assert.ok(done(cities, cities.map(m => verified(m)), 'METROPOLITAN'));
 
   const provinces = Array.from({ length: 30 }, (_, i) => mc({ city: `P${i}` }));
-  assert.ok(!done(provinces, provinces.slice(0, 29).map(m => visit(m)), 'PROVINCES_30'));
-  assert.ok(done(provinces, provinces.map(m => visit(m)), 'PROVINCES_30'));
+  assert.ok(!done(provinces, provinces.slice(0, 29).map(m => verified(m)), 'PROVINCES_30'));
+  assert.ok(done(provinces, provinces.map(m => verified(m)), 'PROVINCES_30'));
 });
 
 test('rarità: un chiuso visitato conta, uno mai visitato no; pioniere solo entro 30 giorni dall apertura', () => {
   const closed = mc({ opened: false, closedAt: '2026-08-01' });
   const open = mc();
-  assert.ok(done([closed, open], [visit(closed)], 'BEFORE_CLOSING'));
+  assert.ok(done([closed, open], [verified(closed)], 'BEFORE_CLOSING'));
   assert.ok(!done([closed, open], [visit(open)], 'BEFORE_CLOSING'));
 
   const fresh = mc({ addedAt: '2026-06-01' });
@@ -190,7 +190,43 @@ test('regioni: completa quando ogni ristorante che conta è visitato; il chiuso 
   assert.deepEqual([s.total, s.visited, s.complete], [2, 1, false]);
   s = regionSummaries(list, [visit(a), visit(b)]).find(r => r.region === 'Molise')!;
   assert.ok(s.complete);
-  assert.ok(done(list, [visit(a), visit(b)], 'REGIONAL_MASTER'));
+  assert.ok(!done(list, [visit(a), visit(b)], 'REGIONAL_MASTER'));
+  assert.ok(done(list, [verified(a), verified(b)], 'REGIONAL_MASTER'));
+});
+
+test('regioni e geografia contano solo le visite verificate; i tipi di locale e il primo timbro tutte', () => {
+  const regions = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+  const list = regions.map(r => mc({ region: r, city: r }));
+  const plain = list.map(m => visit(m));
+  for (const id of ['EXPLORER', 'HALF_ITALY', 'PROVINCES_30', 'NORTH_SOUTH', 'ISLANDER', 'METROPOLITAN']) assert.ok(!done(list, plain, id), id);
+  assert.ok(done(list, plain, 'FIRST_STAMP'));
+  const airport = mc({ name: "McDonald's Ciampino Aeroporto" });
+  assert.ok(done([airport], [visit(airport)], 'AIRPORT'));
+  // metà e metà: 4 verificate + 6 solo segnate non bastano per 5 regioni
+  assert.ok(!done(list, [...list.slice(0, 4).map(m => verified(m)), ...list.slice(4).map(m => visit(m))], 'EXPLORER'));
+});
+
+test('timbri sulle visite: McDonald diversi segnati, ritorni esclusi', () => {
+  const list = Array.from({ length: 250 }, (_, i) => mc({ city: `P${i}` }));
+  const upTo = (k: number) => list.slice(0, k).map(m => visit(m));
+  const steps: Array<[string, number]> = [['VISITS_10', 10], ['VISITS_25', 25], ['VISITS_50', 50], ['VISITS_100', 100], ['VISITS_250', 250]];
+  for (const [id, k] of steps) {
+    assert.ok(!done(list, upTo(k - 1), id), id);
+    assert.ok(done(list, upTo(k), id), id);
+  }
+  // due visite allo stesso Mc sono un Mc solo
+  assert.ok(!done(list, [...upTo(9), visit(list[0])], 'VISITS_10'));
+});
+
+test('timbri sulle verificate: 5, 25 (Sul posto), 50, 100 visite verificate; le solo segnate non contano', () => {
+  const list = Array.from({ length: 100 }, () => mc());
+  const ver = (k: number) => list.slice(0, k).map(m => verified(m));
+  const steps: Array<[string, number]> = [['VERIFIED_5', 5], ['GPS_VERIFIED', 25], ['VERIFIED_50', 50], ['VERIFIED_100', 100]];
+  for (const [id, k] of steps) {
+    assert.ok(!done(list, ver(k - 1), id), id);
+    assert.ok(done(list, ver(k), id), id);
+    assert.ok(!done(list, list.slice(0, k).map(m => visit(m)), id), id);
+  }
 });
 
 test('regioni: un ristorante nuovo la fa passare da oro ad argento, una chiusura non toglie nulla', () => {

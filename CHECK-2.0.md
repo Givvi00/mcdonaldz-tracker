@@ -623,3 +623,22 @@ Contano solo i ritorni e le visite confermate dal GPS, come gli altri timbri sul
 **Da controllare tu dal telefono.** Stats: i tre numeri sono colorati con la barra sotto, ben visibile anche se quasi vuota; il tema chiaro e le barre molto corte (40 su 834) si leggono bene.
 
 **Aggiunta (simboli nelle card).** In alto a destra di ogni card c'è il simbolo già usato nel resto dell'app: il cerchio verde con la spunta delle card ristorante (Visitati), il sigillo blu di "Visita verificata" (Verificati), un cerchio giallo con l'icona mappa (Regioni). Nessun disegno nuovo. Da controllare dal telefono: i tre simboli stanno in alto a destra senza coprire il numero.
+
+## Timbri: regioni e geografia solo con le visite verificate, nuove pagine Visite e Verificate
+
+**Causa.** Molti timbri si prendevano troppo presto, e non c'erano timbri sul numero di visite.
+
+**Cosa ho cambiato.**
+- Regioni e Geografia (Esploratore, Mezza Italia, Giro d'Italia a morsi, Eroe del quartiere, Regione spolpata, Album a metà, Da Nord a Sud, Isolano, Metropolitano, Una per provincia) ora contano **solo le visite verificate dal GPS**. Le soglie sono rimaste uguali: la difficoltà viene dalla verifica. Le descrizioni lo dicono ("visite verificate").
+- Restano su tutte le visite: "Primo timbro", i tipi di locale, "Ci sono stato prima che chiudesse", "Critico gastronomico" e "Fortunello".
+- Chi ha già preso un timbro lo tiene: i timbri ottenuti non si tolgono mai.
+- Nuova pagina **Visite** (McDonald's diversi segnati): 10, 25, 50, 100, 250.
+- Nuova pagina **Verificate**: 5, 25, 50, 100. "Sul posto" (25) si è spostato qui dalle Rarità, stesso id, quindi chi lo ha lo tiene. Nuovi: Primo sigillo, Sigillo di ferro, Cento sigilli.
+- Per i simboli ho riusato quelli già nel passaporto. Due colori nuovi di inchiostro (verde e blu).
+
+**Come l'ho provato.** Typecheck, build e test:data (test del passaporto aggiornati e due nuovi).
+
+**Da controllare tu dal telefono.**
+1. Stats, Passaporto: ci sono due pagine nuove, "Visite" e "Verificate".
+2. Nel demo alcune visite sono verificate e altre no: i timbri Regioni e Geografia devono riflettere solo quelle verificate.
+3. "Sul posto" ora sta nella pagina Verificate.

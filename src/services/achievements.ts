@@ -8,7 +8,7 @@ import { completedRegions } from './regions';
 // The achievements are the stamps of the passport. Each one belongs to a family (colour and page in the passport)
 // and has a shape and a symbol (see components/stampArt.ts). Secret ones show only "???" until you get them.
 
-export type StampFamily = 'regioni' | 'geo' | 'tipi' | 'ritorni' | 'ritmo' | 'rari' | 'segreti';
+export type StampFamily = 'regioni' | 'geo' | 'tipi' | 'visite' | 'verificate' | 'ritorni' | 'ritmo' | 'rari' | 'segreti';
 export type StampShape = 'circle' | 'rect' | 'shield' | 'hex';
 
 export interface AchievementProgress {
@@ -31,6 +31,8 @@ export const FAMILIES: ReadonlyArray<{ id: StampFamily; title: string; blurb: st
   { id: 'regioni', title: 'Regioni', blurb: "Il tuo giro d'Italia, un timbro alla volta." },
   { id: 'geo', title: 'Geografia', blurb: 'Dove sei arrivato.' },
   { id: 'tipi', title: 'Tipi di locale', blurb: 'Aeroporti, stazioni, drive: ogni locale ha il suo timbro.' },
+  { id: 'visite', title: 'Visite', blurb: "Quanti McDonald's diversi hai segnato, senza fretta." },
+  { id: 'verificate', title: 'Verificate', blurb: 'Segnate mentre eri davvero lì: il sigillo blu.' },
   { id: 'ritorni', title: 'Ritorni', blurb: "Quando un McDonald's diventa il tuo posto: tornarci conta." },
   { id: 'ritmo', title: 'Ritmo', blurb: 'Non quante volte: quanto spesso. La costanza fa il ritmo.' },
   { id: 'rari', title: 'Rarità', blurb: 'Quelli che non capitano a tutti.' },
@@ -50,22 +52,31 @@ const def = (
 // The first three ids and REGIONAL_MASTER are older ids kept as they were, so what you already unlocked stays unlocked.
 export const ACHIEVEMENT_LIST: readonly AchievementDef[] = [
   def('FIRST_STAMP', 'regioni', 'circle', 'pin', 'Primo timbro', "Segna il tuo primo McDonald's"),
-  def('EXPLORER', 'regioni', 'circle', 'compass', 'Esploratore', "Visita McDonald's in 5 regioni"),
-  def('HALF_ITALY', 'regioni', 'circle', 'map', 'Mezza Italia', "Visita McDonald's in 10 regioni"),
-  def('NATION_CONQUEROR', 'regioni', 'circle', 'flag', "Giro d'Italia a morsi", "Visita almeno un McDonald's in ogni regione"),
-  def('LOCAL_HERO', 'regioni', 'circle', 'pincheck', 'Eroe del quartiere', "Visita 5 McDonald's nella stessa regione"),
-  def('REGIONAL_MASTER', 'regioni', 'circle', 'crown', 'Regione spolpata', "Completa tutti i McDonald's di una regione"),
-  def('HALF_ALBUM', 'regioni', 'circle', 'star', 'Album a metà', 'Completa 10 regioni'),
-  def('NORTH_SOUTH', 'geo', 'hex', 'ns', 'Da Nord a Sud', "Visita il McDonald's più a nord e quello più a sud"),
-  def('ISLANDER', 'geo', 'hex', 'island', 'Isolano', "Un McDonald's in Sicilia e uno in Sardegna"),
-  def('METROPOLITAN', 'geo', 'hex', 'skyline', 'Metropolitano', 'Roma, Milano, Napoli e Torino'),
-  def('PROVINCES_30', 'geo', 'hex', 'mapdots', 'Una per provincia', "Visita McDonald's in 30 province diverse"),
+  def('EXPLORER', 'regioni', 'circle', 'compass', 'Esploratore', "Visita McDonald's in 5 regioni (visite verificate)"),
+  def('HALF_ITALY', 'regioni', 'circle', 'map', 'Mezza Italia', "Visita McDonald's in 10 regioni (visite verificate)"),
+  def('NATION_CONQUEROR', 'regioni', 'circle', 'flag', "Giro d'Italia a morsi", "Visita almeno un McDonald's in ogni regione (visite verificate)"),
+  def('LOCAL_HERO', 'regioni', 'circle', 'pincheck', 'Eroe del quartiere', "Visita 5 McDonald's nella stessa regione (visite verificate)"),
+  def('REGIONAL_MASTER', 'regioni', 'circle', 'crown', 'Regione spolpata', "Completa tutti i McDonald's di una regione (visite verificate)"),
+  def('HALF_ALBUM', 'regioni', 'circle', 'star', 'Album a metà', 'Completa 10 regioni (visite verificate)'),
+  def('NORTH_SOUTH', 'geo', 'hex', 'ns', 'Da Nord a Sud', "Visita il McDonald's più a nord e quello più a sud (visite verificate)"),
+  def('ISLANDER', 'geo', 'hex', 'island', 'Isolano', "Un McDonald's in Sicilia e uno in Sardegna (visite verificate)"),
+  def('METROPOLITAN', 'geo', 'hex', 'skyline', 'Metropolitano', 'Roma, Milano, Napoli e Torino (visite verificate)'),
+  def('PROVINCES_30', 'geo', 'hex', 'mapdots', 'Una per provincia', "Visita McDonald's in 30 province diverse (visite verificate)"),
   def('AIRPORT', 'tipi', 'rect', 'plane', 'Check-in gate', "Un McDonald's in aeroporto"),
   def('STATION', 'tipi', 'rect', 'train', 'Sul binario 1', "Un McDonald's in stazione"),
   def('DRIVE', 'tipi', 'rect', 'car', 'Dal finestrino', "Un McDonald's con il Drive"),
   def('MALL', 'tipi', 'rect', 'bag', 'Shopping e panini', "Un McDonald's in un centro commerciale"),
   def('HIGHWAY', 'tipi', 'rect', 'road', 'Pausa in autostrada', "Un McDonald's in area di servizio"),
   def('ALL_KINDS', 'tipi', 'rect', 'star', 'Collezione completa', 'Un McDonald\'s per ogni tipo di locale'),
+  def('VISITS_10', 'visite', 'circle', 'pin', 'Menu per dieci', "Segna 10 McDonald's diversi"),
+  def('VISITS_25', 'visite', 'circle', 'map', 'Venticinque e non sentirli', "Segna 25 McDonald's diversi"),
+  def('VISITS_50', 'visite', 'circle', 'star', 'Mezzo centinaio', "Segna 50 McDonald's diversi"),
+  def('VISITS_100', 'visite', 'circle', 'crown', 'Cento Mc', "Segna 100 McDonald's diversi"),
+  def('VISITS_250', 'visite', 'circle', 'flag', 'Leggenda del banco', "Segna 250 McDonald's diversi"),
+  def('VERIFIED_5', 'verificate', 'circle', 'pincheck', 'Primo sigillo', '5 visite verificate: segnate mentre eri davvero lì'),
+  def('GPS_VERIFIED', 'verificate', 'circle', 'pincheck', 'Sul posto', '25 visite verificate: segnate mentre eri davvero lì'),
+  def('VERIFIED_50', 'verificate', 'circle', 'pincheck', 'Sigillo di ferro', '50 visite verificate'),
+  def('VERIFIED_100', 'verificate', 'circle', 'crown', 'Cento sigilli', '100 visite verificate'),
   def('RETURN_2', 'ritorni', 'circle', 'return', 'Habitué', "Torna 2 volte nello stesso McDonald's"),
   def('RETURN_5', 'ritorni', 'circle', 'home', 'Di casa', "Torna 5 volte nello stesso McDonald's"),
   def('RETURN_10', 'ritorni', 'circle', 'pins', 'Cliente affezionato', "Torna almeno 2 volte in 10 McDonald's diversi"),
@@ -76,7 +87,6 @@ export const ACHIEVEMENT_LIST: readonly AchievementDef[] = [
   def('BEFORE_CLOSING', 'rari', 'shield', 'hourglass', 'Ci sono stato prima che chiudesse', "Hai visitato un McDonald's che poi ha chiuso"),
   def('PIONEER', 'rari', 'shield', 'rocket', 'Pioniere', "Una visita verificata in un McDonald's appena aperto"),
   def('CRITIC', 'rari', 'shield', 'star', 'Critico gastronomico', "Vota almeno 10 McDonald's che hai visitato"),
-  def('GPS_VERIFIED', 'rari', 'shield', 'pincheck', 'Sul posto', "25 visite verificate: segnate mentre eri davvero lì"),
   def('NIGHT_OWL', 'segreti', 'circle', 'moon', 'Nottambulo', 'Una visita verificata tra mezzanotte e le cinque', true),
   def('FERRAGOSTO', 'segreti', 'circle', 'sun', 'Ferragosto a tavola', "Una visita verificata il 15 agosto", true),
   def('DOUBLE', 'segreti', 'circle', 'two', 'Doppietta', "Due visite verificate nello stesso giorno", true),
@@ -101,14 +111,19 @@ export function getAchievementProgress(mcdonalds: McDonald[], visits: Visit[]): 
   const visitedIds = visitedIdSet(visits);
   const byId = new Map(mcdonalds.map(mc => [mc.id, mc]));
   const visitedMcs = [...visitedIds].map(id => byId.get(id)).filter((mc): mc is McDonald => !!mc);
-  const counted = countedMcdonalds(mcdonalds, visits);
+
+  // Regions and geography only count visits the GPS confirmed; "Primo timbro", the kinds of place and the totals count every visit
+  const verifiedVisits = visits.filter(v => v.verified);
+  const verifiedIds = visitedIdSet(verifiedVisits);
+  const verifiedMcs = [...verifiedIds].map(id => byId.get(id)).filter((mc): mc is McDonald => !!mc);
+  const counted = countedMcdonalds(mcdonalds, verifiedVisits);
 
   // Per region: open restaurants plus closed ones you visited; a closure never undoes a regional completion
   const totalByRegion: Record<string, number> = {};
   const visitedByRegion: Record<string, number> = {};
   for (const mc of counted) {
     totalByRegion[mc.region] = (totalByRegion[mc.region] || 0) + 1;
-    if (visitedIds.has(mc.id)) visitedByRegion[mc.region] = (visitedByRegion[mc.region] || 0) + 1;
+    if (verifiedIds.has(mc.id)) visitedByRegion[mc.region] = (visitedByRegion[mc.region] || 0) + 1;
   }
   let topRegion = { region: '', count: 0 };
   let bestPartial = { region: '', current: 0, target: 1 };
@@ -122,16 +137,16 @@ export function getAchievementProgress(mcdonalds: McDonald[], visits: Visit[]): 
   const regionsVisited = Object.keys(visitedByRegion).length;
   const totalRegions = new Set(counted.map(m => m.region)).size;
 
-  const provinces = new Set(visitedMcs.map(mc => mc.city));
+  const provinces = new Set(verifiedMcs.map(mc => mc.city));
   const kinds = new Set(visitedMcs.map(mc => restaurantKind(mc)?.label).filter((k): k is string => !!k));
 
   // Northernmost and southernmost restaurant of the whole list
   const located = mcdonalds;
   const north = located.reduce<McDonald | null>((best, mc) => (!best || mc.lat > best.lat ? mc : best), null);
   const south = located.reduce<McDonald | null>((best, mc) => (!best || mc.lat < best.lat ? mc : best), null);
-  const northSouth = (north && visitedIds.has(north.id) ? 1 : 0) + (south && visitedIds.has(south.id) ? 1 : 0);
+  const northSouth = (north && verifiedIds.has(north.id) ? 1 : 0) + (south && verifiedIds.has(south.id) ? 1 : 0);
 
-  const visitedRegions = new Set(visitedMcs.map(mc => mc.region));
+  const visitedRegions = new Set(verifiedMcs.map(mc => mc.region));
   const islands = (visitedRegions.has('Sicilia') ? 1 : 0) + (visitedRegions.has('Sardegna') ? 1 : 0);
 
   // Stamps that depend on exactly when you were there only count visits the GPS itself confirmed, not ones you just
@@ -203,7 +218,7 @@ export function getAchievementProgress(mcdonalds: McDonald[], visits: Visit[]): 
     REGIONAL_MASTER: anyRegionComplete
       ? { current: bestPartial.target, target: bestPartial.target, label: bestPartial.region }
       : { current: bestPartial.current, target: bestPartial.target, label: bestPartial.region || undefined },
-    HALF_ALBUM: count(completedRegions(mcdonalds, visits).length, 10),
+    HALF_ALBUM: count(completedRegions(mcdonalds, verifiedVisits).length, 10),
     NORTH_SOUTH: count(northSouth, 2),
     ISLANDER: count(islands, 2),
     METROPOLITAN: count(METROPOLIS.filter(city => provinces.has(city)).length, METROPOLIS.length),
@@ -214,6 +229,14 @@ export function getAchievementProgress(mcdonalds: McDonald[], visits: Visit[]): 
     MALL: kind('Centro commerciale'),
     HIGHWAY: kind('Area di servizio'),
     ALL_KINDS: count(ALL_KINDS.filter(k => kinds.has(k)).length, ALL_KINDS.length),
+    VISITS_10: count(visitedIds.size, 10),
+    VISITS_25: count(visitedIds.size, 25),
+    VISITS_50: count(visitedIds.size, 50),
+    VISITS_100: count(visitedIds.size, 100),
+    VISITS_250: count(visitedIds.size, 250),
+    VERIFIED_5: count(verifiedVisits.length, 5),
+    VERIFIED_50: count(verifiedVisits.length, 50),
+    VERIFIED_100: count(verifiedVisits.length, 100),
     RETURN_2: count(bestReturns, 2),
     RETURN_5: count(bestReturns, 5),
     RETURN_10: count(loyalPlaces, 10),
@@ -224,7 +247,7 @@ export function getAchievementProgress(mcdonalds: McDonald[], visits: Visit[]): 
     BEFORE_CLOSING: yes(beforeClosing),
     PIONEER: yes(pioneer),
     CRITIC: count(visits.filter(v => v.rating).length, 10),
-    GPS_VERIFIED: count(visits.filter(v => v.verified).length, 25),
+    GPS_VERIFIED: count(verifiedVisits.length, 25),
     NIGHT_OWL: yes(nightOwl),
     FERRAGOSTO: yes(ferragosto),
     DOUBLE: yes(doubleDay),
