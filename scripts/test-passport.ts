@@ -90,14 +90,15 @@ test('tipi di locale: aeroporto, stazione, drive, centro commerciale, area di se
   const road = mc({ name: "McDonald's Area di servizio Nord" });
   const plain = mc();
   const list = [airport, station, drive, mall, road, plain];
-  assert.ok(done(list, [visit(airport)], 'AIRPORT') && !done(list, [visit(airport)], 'STATION'));
-  assert.ok(done(list, [visit(station)], 'STATION'));
-  assert.ok(done(list, [visit(drive)], 'DRIVE'));
-  assert.ok(done(list, [visit(mall)], 'MALL'));
-  assert.ok(done(list, [visit(road)], 'HIGHWAY'));
-  assert.ok(!done(list, [visit(plain)], 'AIRPORT'));
-  assert.ok(!done(list, [airport, station, drive, mall].map(m => visit(m)), 'ALL_KINDS'));
-  assert.ok(done(list, [airport, station, drive, mall, road].map(m => visit(m)), 'ALL_KINDS'));
+  assert.ok(!done(list, [visit(airport)], 'AIRPORT'));
+  assert.ok(done(list, [verified(airport)], 'AIRPORT') && !done(list, [verified(airport)], 'STATION'));
+  assert.ok(done(list, [verified(station)], 'STATION'));
+  assert.ok(done(list, [verified(drive)], 'DRIVE'));
+  assert.ok(done(list, [verified(mall)], 'MALL'));
+  assert.ok(done(list, [verified(road)], 'HIGHWAY'));
+  assert.ok(!done(list, [verified(plain)], 'AIRPORT'));
+  assert.ok(!done(list, [airport, station, drive, mall].map(m => verified(m)), 'ALL_KINDS'));
+  assert.ok(done(list, [airport, station, drive, mall, road].map(m => verified(m)), 'ALL_KINDS'));
 });
 
 test('geografia: nord e sud, isole, metropoli, 30 province', () => {
@@ -124,7 +125,8 @@ test('rarità: un chiuso visitato conta, uno mai visitato no; pioniere solo entr
   const closed = mc({ opened: false, closedAt: '2026-08-01' });
   const open = mc();
   assert.ok(done([closed, open], [verified(closed)], 'BEFORE_CLOSING'));
-  assert.ok(!done([closed, open], [visit(open)], 'BEFORE_CLOSING'));
+  assert.ok(!done([closed, open], [visit(closed)], 'BEFORE_CLOSING'));
+  assert.ok(!done([closed, open], [verified(open)], 'BEFORE_CLOSING'));
 
   const fresh = mc({ addedAt: '2026-06-01' });
   assert.ok(done([fresh], [verified(fresh, new Date(2026, 5, 10, 12).getTime())], 'PIONEER'));
@@ -164,11 +166,11 @@ test('solo le visite verificate col GPS valgono per i timbri a orario', () => {
 });
 
 test('critico gastronomico: conta i ristoranti votati, non i timbri già ottenuti', () => {
-  const list = Array.from({ length: 12 }, () => mc());
+  const list = Array.from({ length: 27 }, () => mc());
   const visits = list.map(m => visit(m));
   const rated = (v: Visit): Visit => ({ ...v, rating: { cleanliness: 5, staff: 4, outdoorSpace: 3, speed: 5 } });
-  assert.ok(!done(list, visits.map((v, i) => (i < 9 ? rated(v) : v)), 'CRITIC'));
-  assert.ok(done(list, visits.map((v, i) => (i < 10 ? rated(v) : v)), 'CRITIC'));
+  assert.ok(!done(list, visits.map((v, i) => (i < 24 ? rated(v) : v)), 'CRITIC'));
+  assert.ok(done(list, visits.map((v, i) => (i < 25 ? rated(v) : v)), 'CRITIC'));
 });
 
 test('sul posto: conta le visite verificate col GPS, non tocca livelli né regioni', () => {
@@ -194,14 +196,14 @@ test('regioni: completa quando ogni ristorante che conta è visitato; il chiuso 
   assert.ok(done(list, [verified(a), verified(b)], 'REGIONAL_MASTER'));
 });
 
-test('regioni e geografia contano solo le visite verificate; i tipi di locale e il primo timbro tutte', () => {
+test('regioni, geografia e tipi di locale contano solo le visite verificate; il primo timbro tutte', () => {
   const regions = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
   const list = regions.map(r => mc({ region: r, city: r }));
   const plain = list.map(m => visit(m));
   for (const id of ['EXPLORER', 'HALF_ITALY', 'PROVINCES_30', 'NORTH_SOUTH', 'ISLANDER', 'METROPOLITAN']) assert.ok(!done(list, plain, id), id);
   assert.ok(done(list, plain, 'FIRST_STAMP'));
   const airport = mc({ name: "McDonald's Ciampino Aeroporto" });
-  assert.ok(done([airport], [visit(airport)], 'AIRPORT'));
+  assert.ok(!done([airport], [visit(airport)], 'AIRPORT'));
   // metà e metà: 4 verificate + 6 solo segnate non bastano per 5 regioni
   assert.ok(!done(list, [...list.slice(0, 4).map(m => verified(m)), ...list.slice(4).map(m => visit(m))], 'EXPLORER'));
 });

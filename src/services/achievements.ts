@@ -62,12 +62,12 @@ export const ACHIEVEMENT_LIST: readonly AchievementDef[] = [
   def('ISLANDER', 'geo', 'hex', 'island', 'Isolano', "Un McDonald's in Sicilia e uno in Sardegna (visite verificate)"),
   def('METROPOLITAN', 'geo', 'hex', 'skyline', 'Metropolitano', 'Roma, Milano, Napoli e Torino (visite verificate)'),
   def('PROVINCES_30', 'geo', 'hex', 'mapdots', 'Una per provincia', "Visita McDonald's in 30 province diverse (visite verificate)"),
-  def('AIRPORT', 'tipi', 'rect', 'plane', 'Check-in gate', "Un McDonald's in aeroporto"),
-  def('STATION', 'tipi', 'rect', 'train', 'Sul binario 1', "Un McDonald's in stazione"),
-  def('DRIVE', 'tipi', 'rect', 'car', 'Dal finestrino', "Un McDonald's con il Drive"),
-  def('MALL', 'tipi', 'rect', 'bag', 'Shopping e panini', "Un McDonald's in un centro commerciale"),
-  def('HIGHWAY', 'tipi', 'rect', 'road', 'Pausa in autostrada', "Un McDonald's in area di servizio"),
-  def('ALL_KINDS', 'tipi', 'rect', 'star', 'Collezione completa', 'Un McDonald\'s per ogni tipo di locale'),
+  def('AIRPORT', 'tipi', 'rect', 'plane', 'Check-in gate', "Un McDonald's in aeroporto (visita verificata)"),
+  def('STATION', 'tipi', 'rect', 'train', 'Sul binario 1', "Un McDonald's in stazione (visita verificata)"),
+  def('DRIVE', 'tipi', 'rect', 'car', 'Dal finestrino', "Un McDonald's con il Drive (visita verificata)"),
+  def('MALL', 'tipi', 'rect', 'bag', 'Shopping e panini', "Un McDonald's in un centro commerciale (visita verificata)"),
+  def('HIGHWAY', 'tipi', 'rect', 'road', 'Pausa in autostrada', "Un McDonald's in area di servizio (visita verificata)"),
+  def('ALL_KINDS', 'tipi', 'rect', 'star', 'Collezione completa', 'Un McDonald\'s per ogni tipo di locale (visite verificate)'),
   def('VISITS_10', 'visite', 'circle', 'pin', 'Menu per dieci', "Segna 10 McDonald's diversi"),
   def('VISITS_25', 'visite', 'circle', 'map', 'Venticinque e non sentirli', "Segna 25 McDonald's diversi"),
   def('VISITS_50', 'visite', 'circle', 'star', 'Mezzo centinaio', "Segna 50 McDonald's diversi"),
@@ -84,9 +84,9 @@ export const ACHIEVEMENT_LIST: readonly AchievementDef[] = [
   def('COMMUTER', 'ritorni', 'circle', 'route', 'Pendolare', "Torna in 3 McDonald's diversi della stessa provincia"),
   def('WEEKS_4', 'ritmo', 'circle', 'calendar', 'Settimana dopo settimana', 'Almeno una visita a settimana per 4 settimane di fila'),
   def('LUNCH_DINNER', 'ritmo', 'circle', 'cutlery', 'Pranzo e cena', "Pranzo e cena nello stesso McDonald's, lo stesso giorno"),
-  def('BEFORE_CLOSING', 'rari', 'shield', 'hourglass', 'Ci sono stato prima che chiudesse', "Hai visitato un McDonald's che poi ha chiuso"),
+  def('BEFORE_CLOSING', 'rari', 'shield', 'hourglass', 'Ci sono stato prima che chiudesse', "Hai verificato la visita in un McDonald's che poi ha chiuso"),
   def('PIONEER', 'rari', 'shield', 'rocket', 'Pioniere', "Una visita verificata in un McDonald's appena aperto"),
-  def('CRITIC', 'rari', 'shield', 'star', 'Critico gastronomico', "Vota almeno 10 McDonald's che hai visitato"),
+  def('CRITIC', 'rari', 'shield', 'star', 'Critico gastronomico', "Vota almeno 25 McDonald's che hai visitato"),
   def('NIGHT_OWL', 'segreti', 'circle', 'moon', 'Nottambulo', 'Una visita verificata tra mezzanotte e le cinque', true),
   def('FERRAGOSTO', 'segreti', 'circle', 'sun', 'Ferragosto a tavola', "Una visita verificata il 15 agosto", true),
   def('DOUBLE', 'segreti', 'circle', 'two', 'Doppietta', "Due visite verificate nello stesso giorno", true),
@@ -110,9 +110,8 @@ const count = (current: number, target: number, label?: string): AchievementProg
 export function getAchievementProgress(mcdonalds: McDonald[], visits: Visit[]): Record<string, AchievementProgress> {
   const visitedIds = visitedIdSet(visits);
   const byId = new Map(mcdonalds.map(mc => [mc.id, mc]));
-  const visitedMcs = [...visitedIds].map(id => byId.get(id)).filter((mc): mc is McDonald => !!mc);
 
-  // Regions and geography only count visits the GPS confirmed; "Primo timbro", the kinds of place and the totals count every visit
+  // Regions, geography, the kinds of place and the closed restaurant only count visits the GPS confirmed; "Primo timbro" and the totals count every visit
   const verifiedVisits = visits.filter(v => v.verified);
   const verifiedIds = visitedIdSet(verifiedVisits);
   const verifiedMcs = [...verifiedIds].map(id => byId.get(id)).filter((mc): mc is McDonald => !!mc);
@@ -138,7 +137,7 @@ export function getAchievementProgress(mcdonalds: McDonald[], visits: Visit[]): 
   const totalRegions = new Set(counted.map(m => m.region)).size;
 
   const provinces = new Set(verifiedMcs.map(mc => mc.city));
-  const kinds = new Set(visitedMcs.map(mc => restaurantKind(mc)?.label).filter((k): k is string => !!k));
+  const kinds = new Set(verifiedMcs.map(mc => restaurantKind(mc)?.label).filter((k): k is string => !!k));
 
   // Northernmost and southernmost restaurant of the whole list
   const located = mcdonalds;
@@ -158,7 +157,7 @@ export function getAchievementProgress(mcdonalds: McDonald[], visits: Visit[]): 
     const added = mc?.addedAt ? Date.parse(mc.addedAt) : NaN;
     return Number.isFinite(added) && v.at - added >= 0 && v.at - added < NEW_FOR_DAYS * DAY;
   });
-  const beforeClosing = visitedMcs.some(mc => !mc.opened);
+  const beforeClosing = verifiedMcs.some(mc => !mc.opened);
 
   const nightOwl = live.some(v => new Date(v.at).getHours() < 5);
   const ferragosto = live.some(v => {
@@ -246,7 +245,7 @@ export function getAchievementProgress(mcdonalds: McDonald[], visits: Visit[]): 
     LUNCH_DINNER: yes(lunchDinner),
     BEFORE_CLOSING: yes(beforeClosing),
     PIONEER: yes(pioneer),
-    CRITIC: count(visits.filter(v => v.rating).length, 10),
+    CRITIC: count(visits.filter(v => v.rating).length, 25),
     GPS_VERIFIED: count(verifiedVisits.length, 25),
     NIGHT_OWL: yes(nightOwl),
     FERRAGOSTO: yes(ferragosto),

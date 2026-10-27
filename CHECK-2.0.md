@@ -642,3 +642,20 @@ Contano solo i ritorni e le visite confermate dal GPS, come gli altri timbri sul
 1. Stats, Passaporto: ci sono due pagine nuove, "Visite" e "Verificate".
 2. Nel demo alcune visite sono verificate e altre no: i timbri Regioni e Geografia devono riflettere solo quelle verificate.
 3. "Sul posto" ora sta nella pagina Verificate.
+
+## Timbri: tipi di locale e chiuso solo verificati, Critico a 25 voti
+
+**Causa.** Aeroporto, stazione, drive, centro commerciale, autostrada e "Ci sono stato prima che chiudesse" si prendevano anche con una visita segnata a mano.
+
+**Cosa ho cambiato.**
+- I cinque tipi di locale, "Collezione completa" e "Ci sono stato prima che chiudesse" contano solo le visite verificate dal GPS (le descrizioni lo dicono).
+- "Critico gastronomico" sale da 10 a 25 ristoranti votati.
+- Segreti, Ritorni e Ritmo: nessun cambio. Chi ha già preso un timbro lo tiene.
+- Ora solo "Primo timbro", le due pagine Visite e Fortunello contano anche le visite non verificate.
+
+**Come l'ho provato.** Typecheck, build, test:data (test del passaporto aggiornati: aeroporto con visita solo segnata non vale, chiuso solo verificato, Critico 24 no / 25 sì).
+
+**Da controllare tu dal telefono.**
+1. Passaporto, pagina Tipi di locale: le descrizioni dicono "(visita verificata)".
+2. Nel demo, i tipi di locale si accendono solo se la visita è verificata.
+3. Rarità: "Critico gastronomico" chiede 25.
