@@ -659,3 +659,13 @@ Contano solo i ritorni e le visite confermate dal GPS, come gli altri timbri sul
 1. Passaporto, pagina Tipi di locale: le descrizioni dicono "(visita verificata)".
 2. Nel demo, i tipi di locale si accendono solo se la visita è verificata.
 3. Rarità: "Critico gastronomico" chiede 25.
+
+## Mappa: la barra in alto non esce più dallo schermo stretto
+
+**Causa.** Su telefoni stretti (360 px) la casella "Cerca un McDonald's" non si restringeva e spingeva fuori l'interruttore Mappa/Lista: il pulsante Lista restava tagliato a metà.
+
+**Cosa ho cambiato.** La casella di ricerca ora può restringersi (`min-w-0`); il testo suggerito si accorcia al posto del pulsante.
+
+**Come l'ho provato.** Solo `?demo`, schermo da 360 px in tema chiaro e scuro: l'interruttore si vede intero. Typecheck ok.
+
+**Da controllare tu dal telefono.** Mappa: in alto ci sono la ricerca e i due pulsanti (mappa gialla e lista) tutti visibili, anche su un telefono piccolo.
