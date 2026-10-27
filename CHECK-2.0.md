@@ -679,3 +679,18 @@ Contano solo i ritorni e le visite confermate dal GPS, come gli altri timbri sul
 **Come l'ho provato.** Solo `?demo` (dove la posizione non c'è, quindi il pulsante è spento), tema chiaro e scuro. Typecheck ok.
 
 **Da controllare tu dal telefono.** Mappa, in basso a destra sopra lo zoom: il pulsante si vede sempre; con la posizione attiva è bianco/scuro come le card, e toccandolo centra la mappa su di te.
+
+## Passaporto: testi più grandi
+
+**Causa.** Nelle pagine del Passaporto molti testi erano da 9,5–11 px: al limite della leggibilità su telefono.
+
+**Cosa ho cambiato.**
+- Frase sotto il titolo di pagina, conteggio "0 su 7", descrizione del timbro toccato, "X timbri" sulla copertina: 12 px (prima 11).
+- Date sotto i timbri: 10,5 px (prima 9,5). Contatori tipo "1/5" e numero di pagina: 11 px (prima 10).
+- Il riquadro con la descrizione del timbro toccato ora ha lo sfondo pieno (chiaro o scuro): prima era trasparente e a volte si sovrapponeva alle scritte dei timbri sotto.
+
+**Come l'ho provato.** Solo `?demo`, schermo da 360 px, tema chiaro e scuro: pagina Regioni e riquadro del timbro "Regione spolpata" (il testo più lungo) tutto leggibile. Typecheck ok.
+
+**Da controllare tu dal telefono.**
+1. Stats, Passaporto: apri una pagina e leggi frase, contatori e date senza strizzare gli occhi.
+2. Tocca un timbro con la descrizione lunga (es. "Regione spolpata"): il riquadro in basso copre la riga sotto invece di mescolarsi con le sue scritte.
