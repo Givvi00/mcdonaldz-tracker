@@ -694,3 +694,13 @@ Contano solo i ritorni e le visite confermate dal GPS, come gli altri timbri sul
 **Da controllare tu dal telefono.**
 1. Stats, Passaporto: apri una pagina e leggi frase, contatori e date senza strizzare gli occhi.
 2. Tocca un timbro con la descrizione lunga (es. "Regione spolpata"): il riquadro in basso copre la riga sotto invece di mescolarsi con le sue scritte.
+
+## Lista: l'interruttore Mappa/Lista non esce più dallo schermo
+
+**Causa.** Stesso difetto della Mappa, ma nella Lista (che l'altra correzione non toccava): la casella di ricerca non si restringeva e spingeva l'interruttore fuori dallo schermo (a 360 px di 30 px, a 390 px senza margine a destra).
+
+**Cosa ho cambiato.** La casella di ricerca della Lista ora può restringersi, come quella della Mappa.
+
+**Come l'ho provato.** Solo `?demo`, misurato a 360 e 390 px: l'interruttore finisce a 20 px dal bordo destro, uguale nella Mappa e nella Lista. Typecheck ok.
+
+**Da controllare tu dal telefono.** Mappa → icona lista: in alto, ricerca e interruttore hanno lo stesso margine a destra sia nella Mappa sia nella Lista.

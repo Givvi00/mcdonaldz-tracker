@@ -69,7 +69,7 @@ export function Lista() {
     <div className="flex h-full flex-col bg-mz-bg">
       <div className="flex flex-none flex-col gap-2.5 px-5 pb-3" style={{ paddingTop: 'max(var(--safe-top), 16px)' }}>
         <div className="flex items-center gap-2.5">
-          <label className="flex min-h-14 flex-1 items-center gap-2.5 rounded-[18px] border border-mz-line bg-mz-surface px-3.5 text-mz-muted">
+          <label className="flex min-h-14 min-w-0 flex-1 items-center gap-2.5 rounded-[18px] border border-mz-line bg-mz-surface px-3.5 text-mz-muted">
             <Icon name="search" size={20} />
             <input
               type="search"
