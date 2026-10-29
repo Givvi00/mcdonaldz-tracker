@@ -28,7 +28,7 @@ export const averageRating = (r: VisitRating): number => {
 
 function StarRow({ value, onChange, label }: { value: number; onChange: (v: number) => void; label: string }) {
   return (
-    <div className="flex gap-0.5" role="radiogroup" aria-label={label}>
+    <div className="flex" role="radiogroup" aria-label={label}>
       {[1, 2, 3, 4, 5].map(n => (
         <button
           key={n}
@@ -37,9 +37,9 @@ function StarRow({ value, onChange, label }: { value: number; onChange: (v: numb
           aria-checked={n === value}
           aria-label={`${n} stelle`}
           onClick={() => onChange(n)}
-          className="p-0.5 active:scale-90 transition-transform"
+          className="px-1 py-2 active:scale-90 transition-transform"
         >
-          <Icon name="star" size={22} stroke={0} className={n <= value ? 'fill-mz-yellow text-mz-yellow' : 'fill-mz-surface-2 text-mz-surface-2'} />
+          <Icon name="star" size={26} stroke={0} className={n <= value ? 'fill-mz-yellow text-mz-yellow' : 'fill-mz-muted/40 text-mz-muted/40'} />
         </button>
       ))}
     </div>
@@ -82,8 +82,8 @@ export function VisitRatingForm({ initial, onChange }: { initial?: VisitRating; 
         }}
         stretch
         options={[
-          { value: false, label: 'Dentro' },
-          { value: true, label: 'McDrive' },
+          { value: false, label: 'Dentro il locale' },
+          { value: true, label: 'Al McDrive' },
         ]}
       />
       <div className="flex flex-col gap-3.5">
@@ -96,7 +96,7 @@ export function VisitRatingForm({ initial, onChange }: { initial?: VisitRating; 
           </div>
         ))}
       </div>
-      {!valid && <p className="text-xs text-mz-muted">Vota tutte le categorie per salvare.</p>}
+      {!valid && <p className="text-xs text-mz-muted">Tocca le stelle di ogni riga per dare il voto.</p>}
     </div>
   );
 }

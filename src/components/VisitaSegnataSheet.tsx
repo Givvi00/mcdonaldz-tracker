@@ -4,7 +4,7 @@ import { useMcdonaldStore } from '@/store/mcdonaldStore';
 import { VisitRatingForm } from '@/components/VisitRatingForm';
 import { VisitDateSheet } from '@/components/VisitDateSheet';
 import { Icon } from '@/components/ui/Icon';
-import { Eyebrow, PrimaryButton, ProgressBar } from '@/components/ui/primitives';
+import { PrimaryButton, ProgressBar, SecondaryButton } from '@/components/ui/primitives';
 import { levelInfo } from '@/utils/foodTheme';
 import { shortMcName } from '@/utils/format';
 
@@ -18,6 +18,7 @@ export function VisitaSegnataSheet() {
   const { pendingRatingFor, clearPendingRating, visits, mcdonalds, rateVisit, changeVisitDate, getVisitedCount } = useMcdonaldStore();
   const [rating, setRating] = useState<VisitRating | null>(null);
   const [editingDate, setEditingDate] = useState(false);
+  const [voting, setVoting] = useState(false);
 
   const mc = pendingRatingFor ? mcdonalds.find(m => m.id === pendingRatingFor) : undefined;
   const visit = pendingRatingFor ? visits.find(v => v.mcdonaldId === pendingRatingFor) : undefined;
@@ -67,11 +68,20 @@ export function VisitaSegnataSheet() {
         </div>
 
         <div className="flex flex-col gap-3">
-          <div className="flex items-baseline justify-between">
-            <Eyebrow className="text-mz-muted">Com'è andata?</Eyebrow>
-            <span className="text-[13px] text-mz-muted">Facoltativo</span>
-          </div>
-          <VisitRatingForm onChange={setRating} />
+          {voting ? (
+            <>
+              <div className="flex items-baseline justify-between">
+                <span className="font-display text-base font-semibold text-mz-text">Com'è andata?</span>
+                <span className="text-[13px] text-mz-muted">Facoltativo</span>
+              </div>
+              <VisitRatingForm onChange={setRating} />
+            </>
+          ) : (
+            <SecondaryButton size="md" onClick={() => setVoting(true)} className="w-full">
+              <Icon name="star" size={18} />
+              Com'è andata? Dai un voto
+            </SecondaryButton>
+          )}
           {!visit.verified && (
             <button onClick={() => setEditingDate(true)} className="flex w-fit items-center gap-2 py-1 text-[15px] font-bold text-mz-red-light">
               <Icon name="calendar" size={18} /> Cambia data

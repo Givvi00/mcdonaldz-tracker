@@ -737,3 +737,21 @@ Contano solo i ritorni e le visite confermate dal GPS, come gli altri timbri sul
 1. Stats: sotto i tre numeri c'è la riga che spiega Verificati e Regioni.
 2. Passaporto: la copertina dice che alcuni timbri vogliono le visite col sigillo blu; aperto, "Regioni" dice "Solo visite verificate."
 3. Home: a destra della barra c'è "10 / 20 visite" (con i tuoi numeri).
+
+## Foglio "Visita segnata" e voto: più semplici e leggibili
+
+**Causa.** Subito dopo "Segna visita" compariva un foglio pieno di domande: due pulsanti ("Dentro" / "McDrive") senza spiegazione, quattro righe di stelle quasi invisibili e troppo piccole (26×29 px) e la frase "Vota tutte le categorie per salvare", che parlava di salvare e dava l'idea di un obbligo.
+
+**Cosa ho cambiato.**
+- Il foglio ora mostra solo "Visita segnata!", il progresso verso il livello, il pulsante "Com'è andata? Dai un voto", "Cambia data" e "Fatto": si chiude con un tocco.
+- Il voto si apre solo se lo vuoi (tocchi "Dai un voto"); dentro, "Dentro il locale / Al McDrive".
+- Le stelle sono più grandi (26 px, area di tocco 34×43 px) e anche quelle vuote si vedono (grigio chiaro).
+- La frase sotto è "Tocca le stelle di ogni riga per dare il voto." (niente "salvare").
+- Vale per tutti i punti dove c'è il voto (Vota / Cambia voto dalla card, Dettaglio), perché usano lo stesso modulo.
+
+**Come l'ho provato.** Solo `?demo`, 360 e 390 px, tema chiaro e scuro: foglio chiuso, voto aperto, voto completo con 4 stelle e "Fatto". Typecheck e test:data ok.
+
+**Da controllare tu dal telefono.**
+1. Segna una visita: il foglio è corto, c'è "Fatto" subito visibile in basso.
+2. Tocca "Com'è andata? Dai un voto": le stelle si vedono bene anche vuote e si toccano facile.
+3. "Vota" dalla card di un ristorante visitato: stesso modulo, stesse stelle.
