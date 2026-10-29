@@ -720,3 +720,20 @@ Contano solo i ritorni e le visite confermate dal GPS, come gli altri timbri sul
 1. Home: sotto il riquadro rosso c'è il pulsante giallo "Segna una visita" e apre la lista.
 2. Se la posizione è spenta, in "Vicino a te" c'è la spiegazione e "Cerca sulla mappa" apre la mappa.
 3. Non c'è più "Tutti i ristoranti" in fondo.
+
+## Numeri e parole coerenti: visite verificate e "Regioni"
+
+**Causa.** Gli stessi numeri e le stesse parole volevano dire cose diverse. "Regioni 0/20" in Stats sono quelle finite, ma dopo 40 visite sembrava un errore; i timbri delle regioni contano le regioni visitate e solo con visite verificate, e questo non era scritto da nessuna parte nelle schermate di Stats e del Passaporto. In Home e nel foglio "Visita segnata", "10 / 20" sembrava "10 visite su 20 in tutto".
+
+**Cosa ho cambiato.**
+- Stats: sotto i tre numeri c'è una riga che spiega "Verificati" ("segnati mentre eri sul posto") e "Regioni" ("quelle in cui hai visitato tutti i McDonald's").
+- Passaporto, copertina: una frase dice che regioni, geografia e tipi di locale contano solo le visite col sigillo blu.
+- Passaporto, pagine Regioni, Geografia e Tipi di locale: la frase sotto il titolo finisce con "Solo visite verificate." (una riga sola, per non spingere in basso i timbri).
+- Home e foglio "Visita segnata": "10 / 20" ora è "10 / 20 visite".
+
+**Come l'ho provato.** Solo `?demo`, 360 e 390 px, tema chiaro e scuro: riga in Stats, copertina e pagina Regioni leggibili, nessuna sovrapposizione. Typecheck e test:data ok.
+
+**Da controllare tu dal telefono.**
+1. Stats: sotto i tre numeri c'è la riga che spiega Verificati e Regioni.
+2. Passaporto: la copertina dice che alcuni timbri vogliono le visite col sigillo blu; aperto, "Regioni" dice "Solo visite verificate."
+3. Home: a destra della barra c'è "10 / 20 visite" (con i tuoi numeri).

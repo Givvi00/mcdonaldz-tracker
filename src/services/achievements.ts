@@ -28,9 +28,9 @@ export interface AchievementDef {
 }
 
 export const FAMILIES: ReadonlyArray<{ id: StampFamily; title: string; blurb: string }> = [
-  { id: 'regioni', title: 'Regioni', blurb: "Il tuo giro d'Italia, un timbro alla volta." },
-  { id: 'geo', title: 'Geografia', blurb: 'Dove sei arrivato.' },
-  { id: 'tipi', title: 'Tipi di locale', blurb: 'Aeroporti, stazioni, drive: ogni locale ha il suo timbro.' },
+  { id: 'regioni', title: 'Regioni', blurb: "Il tuo giro d'Italia. Solo visite verificate." },
+  { id: 'geo', title: 'Geografia', blurb: 'Dove sei arrivato. Solo visite verificate.' },
+  { id: 'tipi', title: 'Tipi di locale', blurb: 'Ogni locale ha il suo timbro. Solo visite verificate.' },
   { id: 'visite', title: 'Visite', blurb: "Quanti McDonald's diversi hai segnato, senza fretta." },
   { id: 'verificate', title: 'Verificate', blurb: 'Segnate mentre eri davvero lì: il sigillo blu.' },
   { id: 'ritorni', title: 'Ritorni', blurb: "Quando un McDonald's diventa il tuo posto: tornarci conta." },

@@ -97,6 +97,9 @@ function Cover({ got, total, sheen }: { got: number; total: number; sheen: boole
           <p className="mt-1.5 text-[12px] font-semibold text-[#FFE9A0]/90">
             {got} / {total} timbri
           </p>
+          <p className="mx-auto mt-2 max-w-[15rem] text-[12px] leading-snug text-[#FFE9A0]/80">
+            Regioni, geografia e tipi di locale: contano solo le visite col sigillo blu.
+          </p>
         </div>
       </div>
       {sheen && <div className="passport-sheen pointer-events-none absolute inset-0" />}

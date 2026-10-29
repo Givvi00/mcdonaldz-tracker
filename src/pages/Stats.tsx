@@ -158,6 +158,9 @@ export function Stats() {
         {allVisits > visitedCount && (
           <p className="text-center text-xs font-semibold text-mz-muted">{allVisits} visite totali, in {visitedCount} McDonald's diversi</p>
         )}
+        <p className="text-center text-xs text-mz-muted">
+          Verificati: segnati mentre eri sul posto. Regioni: quelle in cui hai visitato tutti i McDonald's.
+        </p>
       </section>
 
       {topVisited.length > 0 && (

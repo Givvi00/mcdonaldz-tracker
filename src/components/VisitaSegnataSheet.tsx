@@ -56,7 +56,7 @@ export function VisitaSegnataSheet() {
               <div className="flex items-center justify-between text-sm font-bold text-mz-text">
                 <span>Verso il Livello {level.number + 1}</span>
                 <span>
-                  {getVisitedCount() - level.level.min} / {level.next.min - level.level.min}
+                  {getVisitedCount() - level.level.min} / {level.next.min - level.level.min} visite
                 </span>
               </div>
               <ProgressBar value={getVisitedCount() - level.level.min} max={level.next.min - level.level.min} label={`Verso il Livello ${level.number + 1}`} />

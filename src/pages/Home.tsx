@@ -63,7 +63,7 @@ export function Home() {
               <div className="flex items-center justify-between text-sm font-bold">
                 <span>Verso il Livello {level.number + 1}</span>
                 <span>
-                  {visitedCount - level.level.min} / {level.next.min - level.level.min}
+                  {visitedCount - level.level.min} / {level.next.min - level.level.min} visite
                 </span>
               </div>
               <ProgressBar
