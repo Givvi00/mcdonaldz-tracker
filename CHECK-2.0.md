@@ -704,3 +704,19 @@ Contano solo i ritorni e le visite confermate dal GPS, come gli altri timbri sul
 **Come l'ho provato.** Solo `?demo`, misurato a 360 e 390 px: l'interruttore finisce a 20 px dal bordo destro, uguale nella Mappa e nella Lista. Typecheck ok.
 
 **Da controllare tu dal telefono.** Mappa → icona lista: in alto, ricerca e interruttore hanno lo stesso margine a destra sia nella Mappa sia nella Lista.
+
+## Home: un pulsante principale e la posizione spiegata
+
+**Causa.** Aprendo l'app non era chiaro cosa fare: nella Home non c'era nessun pulsante per segnare una visita (si arrivava alla lista solo toccando "Tutti i ristoranti", che sembrava secondario). E "Vicino a te", con la posizione spenta, era solo un testo senza nessuna azione.
+
+**Cosa ho cambiato.**
+- Subito sotto il riquadro del progresso c'è il pulsante giallo "Segna una visita": apre la lista dei ristoranti, dove ognuno ha il suo "Segna visita". È l'unico pulsante giallo della Home.
+- "Tutti i ristoranti" è sparito: portava alla stessa lista.
+- Con la posizione spenta, "Vicino a te" dice che cosa fare ("Attivala dalle impostazioni del browser per questo sito: poi torna qui…") e offre il pulsante "Cerca sulla mappa".
+
+**Come l'ho provato.** Solo `?demo` (dove la posizione è spenta), schermi da 390 e 360 px, tema chiaro e scuro; il pulsante apre la lista. Typecheck ok.
+
+**Da controllare tu dal telefono.**
+1. Home: sotto il riquadro rosso c'è il pulsante giallo "Segna una visita" e apre la lista.
+2. Se la posizione è spenta, in "Vicino a te" c'è la spiegazione e "Cerca sulla mappa" apre la mappa.
+3. Non c'è più "Tutti i ristoranti" in fondo.

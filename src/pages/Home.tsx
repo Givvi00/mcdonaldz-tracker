@@ -7,14 +7,15 @@ import { isNewlyAdded } from '@/utils/catalog';
 import { FoodPattern } from '@/components/FoodPattern';
 import { FoodIcon } from '@/components/FoodIcon';
 import { Icon } from '@/components/ui/Icon';
-import { ProgressBar, SecondaryButton, Eyebrow } from '@/components/ui/primitives';
+import { PrimaryButton, ProgressBar, SecondaryButton, Eyebrow } from '@/components/ui/primitives';
 import { shortMcName } from '@/utils/format';
 import { levelInfo } from '@/utils/foodTheme';
 
 /**
  * DESIGN.md "Home": hero toward the next level (never the % of all 834) → Ultima visita → Vicino a te (carousel) →
- * N nuovi McDonald's → "Tutti i ristoranti" (opens the Lista). Browsing/filtering all restaurants lives there: this
- * screen only orients, it does not list.
+ * N nuovi McDonald's. The one yellow button, right under the hero, is the thing you come here to do: "Segna una visita"
+ * (opens the Lista, where every restaurant has its own "Segna visita"). Browsing/filtering lives there: this screen only
+ * orients, it does not list.
  */
 export function Home() {
   const { visits, mcdonalds, userPosition, getVisitedCount, getNearestMcdonalds, locationStatus, setSelectedTab, focusOnMap } =
@@ -81,6 +82,11 @@ export function Home() {
         </div>
       </section>
 
+      <PrimaryButton onClick={() => setSelectedTab('list')} className="w-full">
+        <Icon name="check" size={22} stroke={2.6} />
+        Segna una visita
+      </PrimaryButton>
+
       <InstallPrompt />
 
       {/* Ultima visita */}
@@ -128,7 +134,16 @@ export function Home() {
         )}
         {(locationStatus === 'loading' || locationStatus === 'idle') && <p className="text-sm text-mz-muted">Rilevamento posizione in corso…</p>}
         {(locationStatus === 'denied' || locationStatus === 'unsupported') && (
-          <p className="text-sm text-mz-muted">Attiva la geolocalizzazione dal browser per vedere i McDonald's più vicini a te.</p>
+          <>
+            <p className="text-sm text-mz-muted">
+              La posizione è spenta. Attivala dalle impostazioni del browser per questo sito: poi torna qui e vedrai i McDonald's più
+              vicini a te.
+            </p>
+            <SecondaryButton size="md" onClick={() => setSelectedTab('map')} className="w-fit">
+              <Icon name="map" size={18} />
+              Cerca sulla mappa
+            </SecondaryButton>
+          </>
         )}
       </section>
 
@@ -150,10 +165,6 @@ export function Home() {
         </button>
       )}
 
-      <SecondaryButton size="lg" onClick={() => setSelectedTab('list')} className="w-full">
-        <Icon name="list" size={20} />
-        Tutti i ristoranti
-      </SecondaryButton>
     </div>
   );
 }
