@@ -88,6 +88,17 @@ test('un punto già controllato sul sito McDonald\'s non viene più segnalato', 
   assert.equal(run2.report.possiblyNew.length, 0);
 });
 
+test('un ristorante verificato aperto sul sito McDonald\'s non viene più segnalato come chiuso', () => {
+  const run1 = compareWithOsm(list, [place(1, 41.9), place(2, 42.0)], empty, 'd1');
+  const run2 = compareWithOsm(list, [place(1, 41.9)], run1.state, 'd2', new Set(), new Set([B.id]));
+  const run3 = compareWithOsm(list, [place(1, 41.9)], run2.state, 'd3', new Set(), new Set([B.id]));
+  assert.equal(run3.report.possiblyClosed.length, 0);
+  assert.equal(run3.state.seen[B.id].misses, 2, 'the count goes on, only the report is silenced');
+  // without the list it would be reported
+  const without = compareWithOsm(list, [place(1, 41.9)], run2.state, 'd3');
+  assert.deepEqual(without.report.possiblyClosed.map(c => c.mc.id), [B.id]);
+});
+
 test('doppioni dello stesso ristorante (edificio + punto, area giochi, centro commerciale): mai nuovi', () => {
   const twice = [place(1, 41.9), place(8, 41.9 + 0.001), place(9, 41.9 + 0.0025), place(2, 42.0)]; // ~111 m and ~280 m from A
   const run1 = compareWithOsm(list, twice, empty, 'd1');

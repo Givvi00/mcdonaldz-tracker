@@ -12,6 +12,8 @@ const CATALOG = path.join(ROOT, 'shared/data/mcdonalds.json');
 const STATE = path.join(ROOT, 'shared/data/osm-state.json');
 /** OSM points looked up on the McDonald's site and not there, with a note: they are not reported again */
 const CHECKED = path.join(ROOT, 'shared/data/osm-checked.json');
+/** Restaurants of ours confirmed open on the McDonald's site although OSM lost them (id -> note with the date): not reported as closed */
+const KNOWN_OPEN = path.join(ROOT, 'shared/data/osm-open.json');
 const REPORT = path.join(ROOT, 'osm-report.md');
 
 // McDonald's by its brand code, or by its exact name: a "contains" search over all of Italy is too slow for the servers
@@ -73,7 +75,8 @@ async function main() {
   const today = new Date().toISOString().slice(0, 10);
 
   const checked = new Set(existsSync(CHECKED) ? Object.keys(JSON.parse(readFileSync(CHECKED, 'utf8'))) : []);
-  const { state, report } = compareWithOsm(catalog, places, previous, today, checked);
+  const knownOpen = new Set(existsSync(KNOWN_OPEN) ? Object.keys(JSON.parse(readFileSync(KNOWN_OPEN, 'utf8'))) : []);
+  const { state, report } = compareWithOsm(catalog, places, previous, today, checked, knownOpen);
   writeFileSync(STATE, JSON.stringify(state, null, 1) + '\n');
   const text = reportMarkdown(report, today);
   writeFileSync(REPORT, text + '\n');

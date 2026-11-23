@@ -66,6 +66,8 @@ procedura qui sopra con una raccolta completa (per i nuovi OpenStreetMap spesso 
 segnalazione: la prossima volta ne verrà aperta una nuova. I punti OpenStreetMap controllati e **non** presenti sul sito
 McDonald's si aggiungono a `shared/data/osm-checked.json` (ID OSM → nota con la data), così non vengono più segnalati. Dati © OpenStreetMap contributors, licenza ODbL.
 
+Se OpenStreetMap segnala come "possibile chiuso" un ristorante che invece è **ancora aperto** sul sito McDonald's (la mappa è sbagliata o non aggiornata), aggiungi il suo ID a `shared/data/osm-open.json` (ID del ristorante → nota con la data): non verrà più segnalato come chiuso. Se un giorno chiude davvero (sparisce dal sito), togli la riga: la procedura sopra lo chiude comunque con la raccolta completa.
+
 ## Da non fare
 
 - Non ricreare l'elenco con altri strumenti né modificare a mano gli ID: le visite finirebbero attaccate ai ristoranti sbagliati.

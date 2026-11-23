@@ -109,6 +109,8 @@ export function compareWithOsm(
   today: string,
   /** OSM points already looked up on the McDonald's site and not there (shared/data/osm-checked.json): never reported */
   checked: ReadonlySet<string> = new Set(),
+  /** Our restaurants confirmed open on the McDonald's site although OSM does not show them (shared/data/osm-open.json): never reported as closed */
+  knownOpen: ReadonlySet<string> = new Set(),
 ): { state: OsmState; report: OsmReport } {
   const firstRun = !previous.lastRun;
   const open = catalog.filter(mc => mc.opened);
@@ -133,7 +135,7 @@ export function compareWithOsm(
     } else if (before) {
       const misses = before.misses + 1;
       state.seen[mc.id] = { ...before, misses };
-      if (misses >= MISSES_TO_REPORT) report.possiblyClosed.push({ mc, lastSeen: before.lastSeen, misses });
+      if (misses >= MISSES_TO_REPORT && !knownOpen.has(mc.id)) report.possiblyClosed.push({ mc, lastSeen: before.lastSeen, misses });
     }
     // never seen on OSM: nothing to say, OSM simply does not have it
   }
