@@ -677,7 +677,8 @@
     "region": "Campania",
     "city": "Napoli",
     "address": "Viale Fulco Ruffo di Calabria, Napoli",
-    "opened": true
+    "opened": false,
+    "closedAt": "2026-11-23"
   },
   {
     "id": "mc0069",
@@ -8326,8 +8327,8 @@
   {
     "id": "mc0833",
     "name": "McDonald's Surano",
-    "lat": 40.02342,
-    "lon": 18.192295,
+    "lat": 40.006577,
+    "lon": 18.322679,
     "region": "Puglia",
     "city": "Lecce",
     "address": "SS 275, Lecce",
@@ -8337,12 +8338,122 @@
   {
     "id": "mc0834",
     "name": "McDonald's Verucchio Casetti",
-    "lat": 43.994344,
-    "lon": 12.418758,
+    "lat": 43.994078,
+    "lon": 12.419275,
     "region": "Emilia-Romagna",
     "city": "Rimini",
     "address": "Via Casetti - fraz. Villa Verucchio, Rimini",
     "opened": true,
     "addedAt": "2026-09-28"
+  },
+  {
+    "id": "mc0835",
+    "name": "McDonald's Codroipo",
+    "lat": 45.96581,
+    "lon": 12.967451,
+    "region": "Friuli-Venezia Giulia",
+    "city": "Udine",
+    "address": "viale venezia, Udine",
+    "opened": true,
+    "addedAt": "2026-11-23"
+  },
+  {
+    "id": "mc0836",
+    "name": "McDonald's Fino Mornasco",
+    "lat": 45.731635,
+    "lon": 9.061408,
+    "region": "Lombardia",
+    "city": "Como",
+    "address": "Sp 35. ex Strada Statale dei Giovi. snc, Como",
+    "opened": true,
+    "addedAt": "2026-11-23"
+  },
+  {
+    "id": "mc0837",
+    "name": "McDonald's Nizza Monferrato Mall",
+    "lat": 44.764158,
+    "lon": 8.35115,
+    "region": "Piemonte",
+    "city": "Asti",
+    "address": "Strada Canelli. 10, Asti",
+    "opened": true,
+    "addedAt": "2026-11-23"
+  },
+  {
+    "id": "mc0838",
+    "name": "McDonald's Nonantola Fondo Consolata",
+    "lat": 44.673857,
+    "lon": 11.009415,
+    "region": "Emilia-Romagna",
+    "city": "Modena",
+    "address": "Via Fondo Consolata 2, Modena",
+    "opened": true,
+    "addedAt": "2026-11-23"
+  },
+  {
+    "id": "mc0839",
+    "name": "McDonald's Rescaldina Mall",
+    "lat": 45.609457,
+    "lon": 8.962188,
+    "region": "Lombardia",
+    "city": "Milano",
+    "address": "Via P. Togliatti 1, Milano",
+    "opened": true,
+    "addedAt": "2026-11-23"
+  },
+  {
+    "id": "mc0840",
+    "name": "McDonald's Rizziconi - Porto degli Ulivi",
+    "lat": 38.395598,
+    "lon": 15.939634,
+    "region": "Calabria",
+    "city": "Reggio Calabria",
+    "address": "S.P. 1 di Gioia Tauro e Locri 111, Reggio Calabria",
+    "opened": true,
+    "addedAt": "2026-11-23"
+  },
+  {
+    "id": "mc0841",
+    "name": "McDonald's Roma Outlet Village",
+    "lat": 42.273531,
+    "lon": 12.531902,
+    "region": "Lazio",
+    "city": "Roma",
+    "address": "Piazza Felice Abballe n. 1, Roma",
+    "opened": true,
+    "addedAt": "2026-11-23"
+  },
+  {
+    "id": "mc0842",
+    "name": "McDonald's Roma Via Della Pisana",
+    "lat": 41.858449,
+    "lon": 12.400202,
+    "region": "Lazio",
+    "city": "Roma",
+    "address": "Via della Pisana, Roma",
+    "opened": true,
+    "addedAt": "2026-11-23"
+  },
+  {
+    "id": "mc0843",
+    "name": "McDonald's Soliera Appalto",
+    "lat": 44.719302,
+    "lon": 10.904774,
+    "region": "Emilia-Romagna",
+    "city": "Modena",
+    "address": "Via Appalto, Modena",
+    "opened": true,
+    "addedAt": "2026-11-23"
+  },
+  {
+    "id": "mc0844",
+    "name": "McDonald's Telese Terme",
+    "lat": 41.218705,
+    "lon": 14.518943,
+    "region": "Campania",
+    "city": "Benevento",
+    "address": "Via Lagni, Benevento",
+    "opened": true,
+    "addedAt": "2026-11-23"
   }
 ]
