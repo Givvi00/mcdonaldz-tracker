@@ -4,7 +4,7 @@ L'app si apre poche volte: deve aiutare l'utente a trovare/ricordare i Mc, non f
 ## Stato al 24/09/2026 (leggere prima di tutto)
 
 ### Fatto di recente
-- **Account e salvataggio online (tappa 1) completi e provati**: accesso obbligatorio con codice via email; guida → accesso → username; chi non ha un account chiede di entrare, al proprietario arriva l'email con Accetta/Rifiuta, accettando parte il codice (provato il 24/09 con givvi00@gmail.com: account creato). Username unico. Profilo → "Il tuo account": email, username, Esci, Elimina account. Visite, voti, verifiche, timbri e username si salvano da soli (anche dopo essere stati offline). Tolti backup, ripristino, promemoria e "Cancella tutto": nell'app non si parla mai di salvataggi
+- **Account e salvataggio online (tappa 1) completi e provati**: accesso obbligatorio con codice via email; guida → accesso → username; chi non ha un account chiede di entrare, al proprietario arriva l'email con Accetta/Rifiuta, accettando parte il codice (provato il 24/09 con un secondo indirizzo di prova: account creato). Username unico. Profilo → "Il tuo account": email, username, Esci, Elimina account. Visite, voti, verifiche, timbri e username si salvano da soli (anche dopo essere stati offline). Tolti backup, ripristino, promemoria e "Cancella tutto": nell'app non si parla mai di salvataggi
 - Guida alla prima apertura (5 schermate) + passaggio di accesso e username
 - Visite verificate (sigillo blu, verifica ora, regioni di diamante, timbro "Sul posto"), recensioni con 4 voti e timbro "Critico gastronomico", data della visita modificabile (non per le verificate), date sui timbri e sulle figurine
 - Aggiornamenti silenziosi dell'app; controllo settimanale dell'elenco con OpenStreetMap (issue su GitHub il lunedì)
@@ -24,6 +24,7 @@ L'app si apre poche volte: deve aiutare l'utente a trovare/ricordare i Mc, non f
 6. **Rifiniture**: durata della coda di feste, icona del livello 12, disegni delle figurine per regione
 7. **Più avanti, se serve**: dominio proprio per le email (niente più spam). Invito dall'app: fatto il 04/10 (1.4)
 8. **In pausa**: app native e notifiche di prossimità
+9. **Da risolvere (sicurezza, deciso il 20/12/2026 di lasciarlo per ora): punteggi e verifiche falsificabili.** Le tabelle `visits` e `public_stats` accettano qualsiasi valore da chi ha un account: con la chiave pubblica dell'app si può scrivere `verified = true` su una visita mai fatta, o gonfiare visite, livello e timbri, e comparire in testa alla classifica degli amici (`friends_board`). Rischio: solo che qualcuno bari tra amici. Soluzione quando serve: calcolare `public_stats` sul server (trigger o funzione) dalle righe di `visits`, e far impostare `verified` solo da una funzione che controlla la posizione. Da fare dopo l'uscita del redesign 2.0 (tocca `supabase/`, `sync.ts`, la logica di verifica e le gare della tappa 3).
 
 ## Distribuzione (decisa il 19/09/2026)
 - Canale principale: **web app installata** (Android e iPhone), https://givvi00.github.io/mcdonaldz-tracker/ . Un solo codice, aggiornamenti senza store.

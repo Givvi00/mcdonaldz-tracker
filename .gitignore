@@ -6,6 +6,9 @@ dist
 .env.local
 .vite
 
+# Supabase CLI: local link to the project, not for the repository
+supabase/.temp/
+
 # Claude Code: personal, machine-specific files
 .claude/settings.local.json
 .claude/worktrees/
