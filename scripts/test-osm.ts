@@ -120,6 +120,9 @@ test('un punto dove c’era un nostro ristorante chiuso: possibile riapertura', 
   const text = reportMarkdown(run2.report, 'd2');
   assert.match(text, /Possibili riaperture \(1\)/);
   assert.match(text, /l'elenco non è stato modificato/);
+  // the same point looked up on the McDonald's site and not there: not reported again
+  const quiet = compareWithOsm([...list, shut], [place(1, 41.9), place(5, 43)], run1.state, 'd2', new Set(['node/5']));
+  assert.equal(quiet.report.possiblyReopened.length, 0);
 });
 
 console.log(`\n${passed} OSM checks passed`);

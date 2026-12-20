@@ -107,7 +107,7 @@ export function compareWithOsm(
   places: OsmPlace[],
   previous: OsmState,
   today: string,
-  /** OSM points already looked up on the McDonald's site and not there (shared/data/osm-checked.json): never reported */
+  /** OSM points already looked up on the McDonald's site and not there (shared/data/osm-checked.json): never reported, neither as new nor as a reopening */
   checked: ReadonlySet<string> = new Set(),
   /** Our restaurants confirmed open on the McDonald's site although OSM does not show them (shared/data/osm-open.json): never reported as closed */
   knownOpen: ReadonlySet<string> = new Set(),
@@ -144,7 +144,7 @@ export function compareWithOsm(
     const place = matchedClosed.get(mc.id);
     if (place) {
       state.seen[mc.id] = { osmId: place.osmId, lastSeen: today, misses: 0 };
-      if (!firstRun) report.possiblyReopened.push({ mc, place });
+      if (!firstRun && !checked.has(place.osmId)) report.possiblyReopened.push({ mc, place });
     } else if (previous.seen[mc.id]) {
       state.seen[mc.id] = previous.seen[mc.id];
     }
