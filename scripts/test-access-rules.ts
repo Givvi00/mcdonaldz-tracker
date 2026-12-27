@@ -9,6 +9,7 @@ import {
   dayCutoff,
   decideRequest,
   expiryCutoff,
+  inviteAllowed,
   isExpired,
   makeLimiter,
   type RequestRow,
@@ -68,5 +69,12 @@ assert.equal(allow('ip2', 3000), true);
 assert.equal(allow('ip1', 61_000), true);
 for (let i = 0; i < 6000; i++) allow(`bulk${i}`, 100_000);
 assert.equal(allow('ip1', 400_000), true);
+
+// Invites: 10 open at once and 10 created a day
+assert.equal(inviteAllowed(0, 0), true);
+assert.equal(inviteAllowed(9, 9), true);
+assert.equal(inviteAllowed(10, 0), false);
+assert.equal(inviteAllowed(0, 10), false);
+assert.equal(inviteAllowed(3, 12), false);
 
 console.log('access rules: ok');
