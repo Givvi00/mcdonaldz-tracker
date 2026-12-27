@@ -31,6 +31,16 @@ export function decideRequest(email: string, rows: RequestRow[], now: number): D
   return 'ok';
 }
 
+/** Invite links not used yet (and not expired) that one person can have at once */
+export const MAX_OPEN_INVITES = 10;
+/** Invite links one person can create in a day: each used link creates an account and sends a code */
+export const MAX_INVITES_PER_DAY = 10;
+
+/** Whether a person may create another invite link, given their open links and those created in the last day */
+export function inviteAllowed(openCount: number, createdToday: number): boolean {
+  return openCount < MAX_OPEN_INVITES && createdToday < MAX_INVITES_PER_DAY;
+}
+
 /** True when an open request is too old for its link to still work */
 export function isExpired(createdAt: string, now: number): boolean {
   return now - Date.parse(createdAt) > EXPIRE_DAYS * DAY;

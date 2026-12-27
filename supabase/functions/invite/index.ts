@@ -1,15 +1,14 @@
 // Invites: someone in the app makes a link for a friend (create); the friend opens it in the app, sees who invited
 // them (view) and writes their email (accept): the account is created and the sign-in code leaves at once, no owner
 // needed. The secret in the link is the only key: checked against its hash, one person per link, valid 7 days.
+// Limits per person (rules in _shared/access-rules.ts): 10 open links at once and 10 new links a day.
 //
 // POST { action: 'create' }                       (signed in: Authorization: Bearer <session token>) → { link }
 // POST { action: 'view', id, token }              → { inviter, status: 'open' | 'used' | 'expired' }
 // POST { action: 'accept', id, token, email }     → { status: 'sent' | 'exists', codeSent? }
 // Secrets: APP_URL
 import { CORS, EMAIL_RE, adminClient, env, json, publicClient, randomToken, sha256 } from '../_shared/common.ts';
-
-/** Links not used yet (and not expired) that one person can have at once */
-const MAX_OPEN = 10;
+import { dayCutoff, inviteAllowed } from '../_shared/access-rules.ts';
 
 type Admin = ReturnType<typeof adminClient>;
 
@@ -41,11 +40,18 @@ Deno.serve(async req => {
       .eq('inviter', auth.user.id)
       .is('used_at', null)
       .gt('expires_at', new Date().toISOString());
-    if (countError) {
-      console.error('invites count', countError.message);
+    // ...and how many links this person created in the last day, used or not (each used link creates an account)
+    const { count: today, error: todayError } = await admin
+      .from('invites')
+      .select('id', { count: 'exact', head: true })
+      .eq('inviter', auth.user.id)
+      .gte('created_at', dayCutoff(Date.now()));
+    if (countError || todayError) {
+      console.error('invites count', (countError ?? todayError)!.message);
       return json({ error: 'server' }, 500);
     }
-    if ((count ?? 0) >= MAX_OPEN) return json({ error: 'too-many' }, 429);
+    // Over either limit: the same answer the app already shows for too many open links
+    if (!inviteAllowed(count ?? 0, today ?? 0)) return json({ error: 'too-many' }, 429);
 
     const token = randomToken();
     const { data: created, error } = await admin
