@@ -1,17 +1,22 @@
 // Someone not invited asks to join: the request is kept and the owner gets an email with a link to accept or refuse
 // it (the link opens the app, see AccessReview.tsx, which calls review-access).
-// Public (no sign-in: whoever asks has no account yet). Against abuse: one open request per email, few open at once.
+// Public (no sign-in: whoever asks has no account yet). Against abuse (rules in _shared/access-rules.ts): one request
+// per email per day, few open at once, a daily cap overall, a limit per caller, open requests expire after two weeks.
 //
 // POST { email, name } → { status: 'sent' | 'pending' | 'exists' | 'busy' }
 // Secrets: RESEND_API_KEY, OWNER_EMAIL, APP_URL
 import { CORS, EMAIL_RE, adminClient, env, escapeHtml, json, randomToken, sha256 } from '../_shared/common.ts';
+import { cleanName, dayCutoff, decideRequest, expiryCutoff, makeLimiter } from '../_shared/access-rules.ts';
 
-/** More open requests than this and nobody else can ask until the owner looks at them */
-const MAX_PENDING = 20;
+/** Best effort, per caller: a script cannot hammer the function (the real caps are in decideRequest) */
+const allowCaller = makeLimiter(5, 10 * 60_000);
 
 Deno.serve(async req => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return json({ error: 'method' }, 405);
+
+  const caller = req.headers.get('cf-connecting-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'unknown';
+  if (!allowCaller(caller, Date.now())) return json({ status: 'busy' });
 
   let body: { email?: unknown; name?: unknown };
   try {
@@ -20,11 +25,20 @@ Deno.serve(async req => {
     return json({ error: 'body' }, 400);
   }
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
-  const name = typeof body.name === 'string' ? body.name.trim().slice(0, 40) : '';
+  const name = typeof body.name === 'string' ? cleanName(body.name) : '';
   if (!EMAIL_RE.test(email) || email.length > 254) return json({ error: 'email' }, 400);
   if (!name) return json({ error: 'name' }, 400);
 
   const admin = adminClient();
+  const now = Date.now();
+
+  // An open request older than two weeks is closed: its link stops working (see review-access) and it no longer
+  // takes up room among the open ones
+  await admin
+    .from('access_requests')
+    .update({ status: 'rejected', decided_at: new Date(now).toISOString() })
+    .eq('status', 'pending')
+    .lt('created_at', expiryCutoff(now));
 
   const { data: exists, error: existsError } = await admin.rpc('account_exists', { candidate: email });
   if (existsError) {
@@ -33,13 +47,18 @@ Deno.serve(async req => {
   }
   if (exists) return json({ status: 'exists' });
 
-  const { data: open, error: openError } = await admin.from('access_requests').select('email').eq('status', 'pending');
+  // The open requests plus those of the last day (answered or not): enough to apply the caps
+  const { data: recent, error: openError } = await admin
+    .from('access_requests')
+    .select('email, status, created_at')
+    .or(`status.eq.pending,created_at.gte.${dayCutoff(now)}`);
   if (openError) {
     console.error('access_requests', openError.message);
     return json({ error: 'server' }, 500);
   }
-  if (open.some(r => r.email.toLowerCase() === email)) return json({ status: 'pending' });
-  if (open.length >= MAX_PENDING) return json({ status: 'busy' });
+  const decision = decideRequest(email, recent, now);
+  if (decision === 'pending') return json({ status: 'pending' });
+  if (decision === 'busy') return json({ status: 'busy' });
 
   const token = randomToken();
   const { data: created, error: insertError } = await admin

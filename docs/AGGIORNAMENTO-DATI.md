@@ -52,6 +52,8 @@ OpenStreetMap e, **solo se trova qualcosa**, apre una segnalazione (issue con l'
 commento a quella già aperta. **Non modifica mai l'elenco.** Si può lanciare anche a mano da GitHub → Actions →
 "Controllo elenco con OpenStreetMap" → Run workflow, oppure in locale con `npm run osm-check`.
 
+Se i server di OpenStreetMap non rispondono il controllo fallisce senza toccare niente e **riprova da solo**: lunedì alle 14, martedì e mercoledì alle 6 (ora UTC). I tentativi in più partono solo se negli ultimi 4 giorni nessun controllo è riuscito (lo si capisce da un commit su `shared/data/osm-state.json`), così in una settimana si conta un solo controllo: le regole sotto contano i controlli, non i giorni. Se falliscono tutti, si aspetta il lunedì dopo, oppure si lancia a mano.
+
 OpenStreetMap non è completo (circa 1 ristorante su 10 dei nostri lì non c'è), quindi le regole sono prudenti:
 - **possibile chiuso**: solo un ristorante che OpenStreetMap aveva e che manca da **2 controlli di fila**; chi su
   OpenStreetMap non c'è mai stato non viene mai segnalato;
@@ -64,7 +66,9 @@ Quello che ha imparato sta in `shared/data/osm-state.json` (lo aggiorna il contr
 ripubblica il sito). **Quando arriva una segnalazione:** controlla i casi sul sito McDonald's e, se sono veri, fai la
 procedura qui sopra con una raccolta completa (per i nuovi OpenStreetMap spesso non ha città e via). Poi chiudi la
 segnalazione: la prossima volta ne verrà aperta una nuova. I punti OpenStreetMap controllati e **non** presenti sul sito
-McDonald's si aggiungono a `shared/data/osm-checked.json` (ID OSM → nota con la data), così non vengono più segnalati. Dati © OpenStreetMap contributors, licenza ODbL.
+McDonald's (nuovi o "riaperture" che sul sito non risultano) si aggiungono a `shared/data/osm-checked.json` (ID OSM → nota con la data), così non vengono più segnalati. Dati © OpenStreetMap contributors, licenza ODbL.
+
+Se OpenStreetMap segnala come "possibile chiuso" un ristorante che invece è **ancora aperto** sul sito McDonald's (la mappa è sbagliata o non aggiornata), aggiungi il suo ID a `shared/data/osm-open.json` (ID del ristorante → nota con la data): non verrà più segnalato come chiuso. Se un giorno chiude davvero (sparisce dal sito), togli la riga: la procedura sopra lo chiude comunque con la raccolta completa.
 
 ## Da non fare
 

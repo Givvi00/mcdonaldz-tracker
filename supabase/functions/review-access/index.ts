@@ -4,9 +4,10 @@
 // POST { id, token, action: 'view' | 'approve' | 'reject' }
 //   view    → { email, name, status, createdAt }
 //   approve → creates the account and emails the person that they are in → { status: 'approved', notified }
-// Secrets: RESEND_API_KEY, APP_URL
 //   reject  → { status: 'rejected' }
+// Secrets: RESEND_API_KEY, APP_URL
 import { CORS, adminClient, env, escapeHtml, json, sha256 } from '../_shared/common.ts';
+import { isExpired } from '../_shared/access-rules.ts';
 
 Deno.serve(async req => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
@@ -31,6 +32,12 @@ Deno.serve(async req => {
     .maybeSingle();
   // The same answer for a wrong id and a wrong secret: nothing to learn by trying
   if (!request || request.token_hash !== (await sha256(token))) return json({ error: 'not-found' }, 404);
+
+  // An open request left for more than two weeks is closed: its link no longer works (same answer as a wrong link)
+  if (request.status === 'pending' && isExpired(request.created_at, Date.now())) {
+    await admin.from('access_requests').update({ status: 'rejected', decided_at: new Date().toISOString() }).eq('id', id);
+    return json({ error: 'not-found' }, 404);
+  }
 
   const summary = { email: request.email, name: request.name, status: request.status, createdAt: request.created_at };
   if (action === 'view' || request.status !== 'pending') return json(summary);

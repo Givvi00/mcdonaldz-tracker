@@ -677,7 +677,8 @@
     "region": "Campania",
     "city": "Napoli",
     "address": "Viale Fulco Ruffo di Calabria, Napoli",
-    "opened": true
+    "opened": false,
+    "closedAt": "2026-11-23"
   },
   {
     "id": "mc0069",
@@ -8326,8 +8327,8 @@
   {
     "id": "mc0833",
     "name": "McDonald's Surano",
-    "lat": 40.02342,
-    "lon": 18.192295,
+    "lat": 40.006577,
+    "lon": 18.322679,
     "region": "Puglia",
     "city": "Lecce",
     "address": "SS 275, Lecce",
@@ -8337,12 +8338,243 @@
   {
     "id": "mc0834",
     "name": "McDonald's Verucchio Casetti",
-    "lat": 43.994344,
-    "lon": 12.418758,
+    "lat": 43.994078,
+    "lon": 12.419275,
     "region": "Emilia-Romagna",
     "city": "Rimini",
     "address": "Via Casetti - fraz. Villa Verucchio, Rimini",
     "opened": true,
     "addedAt": "2026-09-28"
+  },
+  {
+    "id": "mc0835",
+    "name": "McDonald's Codroipo",
+    "lat": 45.96581,
+    "lon": 12.967451,
+    "region": "Friuli-Venezia Giulia",
+    "city": "Udine",
+    "address": "viale venezia, Udine",
+    "opened": true,
+    "addedAt": "2026-11-23"
+  },
+  {
+    "id": "mc0836",
+    "name": "McDonald's Fino Mornasco",
+    "lat": 45.731635,
+    "lon": 9.061408,
+    "region": "Lombardia",
+    "city": "Como",
+    "address": "Sp 35. ex Strada Statale dei Giovi. snc, Como",
+    "opened": true,
+    "addedAt": "2026-11-23"
+  },
+  {
+    "id": "mc0837",
+    "name": "McDonald's Nizza Monferrato Mall",
+    "lat": 44.764158,
+    "lon": 8.35115,
+    "region": "Piemonte",
+    "city": "Asti",
+    "address": "Strada Canelli. 10, Asti",
+    "opened": true,
+    "addedAt": "2026-11-23"
+  },
+  {
+    "id": "mc0838",
+    "name": "McDonald's Nonantola Fondo Consolata",
+    "lat": 44.673857,
+    "lon": 11.009415,
+    "region": "Emilia-Romagna",
+    "city": "Modena",
+    "address": "Via Fondo Consolata 2, Modena",
+    "opened": true,
+    "addedAt": "2026-11-23"
+  },
+  {
+    "id": "mc0839",
+    "name": "McDonald's Rescaldina Mall",
+    "lat": 45.609457,
+    "lon": 8.962188,
+    "region": "Lombardia",
+    "city": "Milano",
+    "address": "Via P. Togliatti 1, Milano",
+    "opened": true,
+    "addedAt": "2026-11-23"
+  },
+  {
+    "id": "mc0840",
+    "name": "McDonald's Rizziconi - Porto degli Ulivi",
+    "lat": 38.395598,
+    "lon": 15.939634,
+    "region": "Calabria",
+    "city": "Reggio Calabria",
+    "address": "S.P. 1 di Gioia Tauro e Locri 111, Reggio Calabria",
+    "opened": true,
+    "addedAt": "2026-11-23"
+  },
+  {
+    "id": "mc0841",
+    "name": "McDonald's Roma Outlet Village",
+    "lat": 42.273531,
+    "lon": 12.531902,
+    "region": "Lazio",
+    "city": "Roma",
+    "address": "Piazza Felice Abballe n. 1, Roma",
+    "opened": true,
+    "addedAt": "2026-11-23"
+  },
+  {
+    "id": "mc0842",
+    "name": "McDonald's Roma Via Della Pisana",
+    "lat": 41.858449,
+    "lon": 12.400202,
+    "region": "Lazio",
+    "city": "Roma",
+    "address": "Via della Pisana, Roma",
+    "opened": true,
+    "addedAt": "2026-11-23"
+  },
+  {
+    "id": "mc0843",
+    "name": "McDonald's Soliera Appalto",
+    "lat": 44.719302,
+    "lon": 10.904774,
+    "region": "Emilia-Romagna",
+    "city": "Modena",
+    "address": "Via Appalto, Modena",
+    "opened": true,
+    "addedAt": "2026-11-23"
+  },
+  {
+    "id": "mc0844",
+    "name": "McDonald's Telese Terme",
+    "lat": 41.218705,
+    "lon": 14.518943,
+    "region": "Campania",
+    "city": "Benevento",
+    "address": "Via Lagni, Benevento",
+    "opened": true,
+    "addedAt": "2026-11-23"
+  },
+  {
+    "id": "mc0845",
+    "name": "McDonald's Castelfranco Veneto Circonvallazione Ovest",
+    "lat": 45.683816,
+    "lon": 11.926321,
+    "region": "Veneto",
+    "city": "Treviso",
+    "address": "Via Circonvallazione Ovest 2A, Treviso",
+    "opened": true,
+    "addedAt": "2026-12-20"
+  },
+  {
+    "id": "mc0846",
+    "name": "McDonald's Clusone Viale Europa",
+    "lat": 45.878078,
+    "lon": 9.923765,
+    "region": "Lombardia",
+    "city": "Bergamo",
+    "address": "Via Fiorine 93, Bergamo",
+    "opened": true,
+    "addedAt": "2026-12-20"
+  },
+  {
+    "id": "mc0847",
+    "name": "McDonald's Cornedo Vicentino Monte Verlaldo",
+    "lat": 45.596549,
+    "lon": 11.369674,
+    "region": "Veneto",
+    "city": "Vicenza",
+    "address": "Via Monte Verlaldo n. 48, Vicenza",
+    "opened": true,
+    "addedAt": "2026-12-20"
+  },
+  {
+    "id": "mc0848",
+    "name": "McDonald's Grosseto Aurelia Antica",
+    "lat": 42.744585,
+    "lon": 11.1084,
+    "region": "Toscana",
+    "city": "Grosseto",
+    "address": "via Aurelia Antica 46, Grosseto",
+    "opened": true,
+    "addedAt": "2026-12-20"
+  },
+  {
+    "id": "mc0849",
+    "name": "McDonald's Grugliasco Drive",
+    "lat": 45.057188,
+    "lon": 7.615337,
+    "region": "Piemonte",
+    "city": "Torino",
+    "address": "Via Crea. 5, Torino",
+    "opened": true,
+    "addedAt": "2026-12-20"
+  },
+  {
+    "id": "mc0850",
+    "name": "McDonald's Nepi Drive",
+    "lat": 42.233082,
+    "lon": 12.319645,
+    "region": "Lazio",
+    "city": "Viterbo",
+    "address": "Via Macerata 32, Viterbo",
+    "opened": true,
+    "addedAt": "2026-12-20"
+  },
+  {
+    "id": "mc0851",
+    "name": "McDonald's Reggio Calabria Garibaldi 2",
+    "lat": 38.107823,
+    "lon": 15.643424,
+    "region": "Calabria",
+    "city": "Reggio Calabria",
+    "address": "Corso Giuseppe Garibaldi 383, Reggio Calabria",
+    "opened": true,
+    "addedAt": "2026-12-20"
+  },
+  {
+    "id": "mc0852",
+    "name": "McDonald's Roma Borgata Finocchio",
+    "lat": 41.862817,
+    "lon": 12.686889,
+    "region": "Lazio",
+    "city": "Roma",
+    "address": "Via Casilina, Roma",
+    "opened": true,
+    "addedAt": "2026-12-20"
+  },
+  {
+    "id": "mc0853",
+    "name": "McDonald's Seregno",
+    "lat": 45.64189,
+    "lon": 9.202962,
+    "region": "Lombardia",
+    "city": "Monza e Brianza",
+    "address": "Via Tommaso Edison 73/A, Monza e Brianza",
+    "opened": true,
+    "addedAt": "2026-12-20"
+  },
+  {
+    "id": "mc0854",
+    "name": "McDonald's Taurianova",
+    "lat": 38.356512,
+    "lon": 16.00013,
+    "region": "Calabria",
+    "city": "Reggio Calabria",
+    "address": "Via On. Valensise n.26, Reggio Calabria",
+    "opened": true,
+    "addedAt": "2026-12-20"
+  },
+  {
+    "id": "mc0855",
+    "name": "McDonald's Urbino Porta Santa Lucia",
+    "lat": 43.7294,
+    "lon": 12.6351,
+    "region": "Marche",
+    "city": "Pesaro",
+    "address": "Via Antonio Gramsci. 2, Pesaro",
+    "opened": true,
+    "addedAt": "2026-12-20"
   }
 ]
