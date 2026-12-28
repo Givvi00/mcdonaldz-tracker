@@ -435,13 +435,27 @@ export function FoodRain() {
 const VEIL_IN_MS = 600;
 const VEIL_OUT_MS = 900;
 
-/** Dims and softly blurs the app for the whole celebration and swallows taps, so nothing else can be pressed meanwhile */
+/**
+ * Dims and softly blurs the app for the whole celebration, so nothing behind it can be pressed meanwhile. A tap ends
+ * this celebration and moves on to the next one waiting: level, region and stamps together can last more than 20 s.
+ */
 function Veil({ ms }: { ms: number }) {
+  const clearCelebration = useMcdonaldStore(state => state.clearCelebration);
   return (
     <div
+      role="button"
+      aria-label="Salta la festa"
+      onClick={clearCelebration}
       className="pointer-events-auto absolute inset-0 bg-black/45"
       style={{ animation: `veil-in ${VEIL_IN_MS}ms ease-out both, veil-out ${VEIL_OUT_MS}ms ease-in ${ms - VEIL_OUT_MS}ms forwards` }}
-    />
+    >
+      <span
+        className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/50 px-3.5 py-1.5 text-xs font-semibold text-white/90"
+        style={{ top: 'calc(var(--safe-top) + 20px)' }}
+      >
+        Tocca per saltare
+      </span>
+    </div>
   );
 }
 

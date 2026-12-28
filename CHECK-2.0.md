@@ -783,3 +783,15 @@ Aperto, non ancora sistemato: nella Lista a 360 px la fila "Distanza / A–Z / R
 **Da controllare tu dal telefono.**
 1. Con la posizione spenta: nella lista è acceso "A–Z" e i nomi sono in ordine alfabetico.
 2. Con la posizione accesa: è acceso "Distanza" e in cima c'è il McDonald's più vicino.
+
+## Feste: un tocco salta quella in corso
+
+**Causa.** Quando una visita porta insieme un nuovo livello, una regione completata e dei timbri, le feste vanno una dopo l'altra: livello fino a ~8 s, regione ~8,4 s, timbri 3,4–5,2 s, più le pause. Nel caso peggiore ~23 secondi in cui non si poteva toccare niente.
+
+**Cosa ho cambiato.** Durante una festa grande (livello, regione, timbri) un tocco in qualsiasi punto la chiude e passa alla prossima in coda; in alto compare la scritta "Tocca per saltare". La pioggia leggera di una visita normale non cambia (non blocca niente). Le feste restano uguali per chi le guarda fino in fondo.
+
+**Come l'ho provato.** Solo `?demo`, con il pannello di prova delle feste: livello 12 + regione + 3 timbri in coda; tre tocchi e sono finite in 4,5 s, ognuno passa alla festa successiva. Scritta leggibile a 360 e 390 px, tema chiaro e scuro (non coperta dalla scatola di patatine). Typecheck ok.
+
+**Da controllare tu dal telefono.**
+1. Home, pulsante 🎆 in basso a sinistra (solo nel server di prova) → "12", poi "Regione", poi "3 timbri", e chiudi il pannello con la X.
+2. In alto c'è "Tocca per saltare": tocca lo schermo, passa alla festa successiva; dopo tre tocchi è tutto finito.
