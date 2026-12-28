@@ -755,3 +755,9 @@ Contano solo i ritorni e le visite confermate dal GPS, come gli altri timbri sul
 1. Segna una visita: il foglio è corto, c'è "Fatto" subito visibile in basso.
 2. Tocca "Com'è andata? Dai un voto": le stelle si vedono bene anche vuote e si toccano facile.
 3. "Vota" dalla card di un ristorante visitato: stesso modulo, stesse stelle.
+
+## Provato sul telefono (28/12/2026)
+
+Dal telefono con `?demo`: Home (pulsante "Segna una visita", posizione spenta), foglio "Visita segnata" e voto con le stelle, Stats e Passaporto (riga su Verificati/Regioni, copertina, pagine Visite e Verificate, riquadro del timbro), Mappa e Lista (barra in alto e pulsante di posizione): tutto ok.
+
+Aperto, non ancora sistemato: nella Lista a 360 px la fila "Distanza / A–Z / Recenti" è tagliata a destra (si vede "A-" e non "Recenti").
