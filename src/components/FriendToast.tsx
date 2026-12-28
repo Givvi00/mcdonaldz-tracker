@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useMcdonaldStore } from '@/store/mcdonaldStore';
-import { FoodIcon } from '@/components/FoodIcon';
+import { LevelIcon } from '@/components/LevelIcon';
 import { levelInfo } from '@/utils/foodTheme';
 
 const SHOW_MS = 6000;
@@ -34,7 +34,7 @@ export function FriendToast() {
       style={{ top: 'calc(0.75rem + var(--safe-top))' }}
     >
       <span className="flex h-11 w-11 flex-none items-center justify-center rounded-2xl bg-mz-surface-2">
-        <FoodIcon name={level.level.icon} size={24} />
+        <LevelIcon level={level.level} size={24} />
       </span>
       <span className="min-w-0">
         <span className="block font-display text-base font-bold leading-tight">Hai superato {toast.name}!</span>

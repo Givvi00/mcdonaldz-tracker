@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { FoodIcon } from '@/components/FoodIcon';
+import { LevelIcon } from '@/components/LevelIcon';
 import { useMcdonaldStore } from '@/store/mcdonaldStore';
 import { FOOD_ICONS, LEVELS } from '@/utils/foodTheme';
 import { ACHIEVEMENTS } from '@/services/achievements';
@@ -349,7 +350,7 @@ export function FoodRain() {
           </div>
           <div className="px-5 pb-4 pt-3">
             <div className="relative mx-auto -mt-0.5 flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full border-[3px] border-[#3B2A22] bg-white shadow-md ring-4 ring-white/70">
-              <FoodIcon name={level.icon} size={48} />
+              <LevelIcon level={level} size={48} />
               <span className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#3B2A22] bg-mc-red font-display text-sm font-bold text-white">
                 {celebration.level}
               </span>

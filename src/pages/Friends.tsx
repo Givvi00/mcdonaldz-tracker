@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useMcdonaldStore } from '@/store/mcdonaldStore';
 import { doneRegions, friendRegions, type Friend, type FriendNews } from '@/services/friends';
-import { FoodIcon } from '@/components/FoodIcon';
+import { LevelIcon } from '@/components/LevelIcon';
 import { RegionAlbum } from '@/components/RegionAlbum';
 import { ItalyMap } from '@/components/ItalyMap';
 import { Passport } from '@/components/Passport';
@@ -134,7 +134,7 @@ export function Friends() {
                   {i + 1}
                 </span>
                 <span className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-mz-surface-2">
-                  <FoodIcon name={level.icon} size={30} />
+                  <LevelIcon level={level} size={30} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-1.5">
@@ -263,7 +263,7 @@ function FriendSheet({
           </button>
           <div className="flex items-center gap-3.5">
             <span className="flex h-14 w-14 flex-none items-center justify-center rounded-full bg-mz-yellow text-mz-on-yellow">
-              <FoodIcon name={level.icon} size={36} />
+              <LevelIcon level={level} size={36} />
             </span>
             <div className="min-w-0">
               <p className="truncate font-display text-2xl font-bold leading-tight">

@@ -8,7 +8,7 @@ import { ShareSection } from '@/components/ShareSection';
 import { AccountSection } from '@/components/AccountSection';
 import { useTheme, type ThemeMode } from '@/hooks/useTheme';
 import { FoodPattern } from '@/components/FoodPattern';
-import { FoodIcon } from '@/components/FoodIcon';
+import { LevelIcon } from '@/components/LevelIcon';
 import { levelInfo } from '@/utils/foodTheme';
 import { Percorso } from '@/pages/Percorso';
 import { choosesMapApp, getSavedMapApp, saveMapApp } from '@/utils/navigation';
@@ -53,7 +53,7 @@ export function Profile() {
       <section className="relative flex flex-col items-center gap-1 overflow-hidden rounded-hero bg-mz-red p-6 text-center text-white">
         <FoodPattern />
         <div className="relative mb-1 flex h-16 w-16 items-center justify-center rounded-full bg-mz-yellow">
-          <FoodIcon name={level.level.icon} size={38} />
+          <LevelIcon level={level.level} size={38} />
         </div>
         <p className="relative font-display text-lg font-bold">{user?.name ? `Ciao, ${user.name}` : 'Ciao!'}</p>
         <p className="relative font-display text-sm font-semibold text-[#FFE9E4]">
@@ -66,7 +66,7 @@ export function Profile() {
         className="flex items-center gap-3.5 rounded-card border border-mz-line bg-mz-surface p-3.5 text-left"
       >
         <span className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-[#4A1D18]" style={{ border: '3px solid #FFC72C', boxShadow: '0 0 0 4px rgba(255,199,44,.18)' }}>
-          <FoodIcon name={level.level.icon} size={24} />
+          <LevelIcon level={level.level} size={24} />
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="font-display text-lg font-semibold text-mz-text">Strada dei livelli</span>

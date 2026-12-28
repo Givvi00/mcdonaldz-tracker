@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FoodIcon } from '@/components/FoodIcon';
+import { LevelIcon } from '@/components/LevelIcon';
 import { Icon } from '@/components/ui/Icon';
 import { LEVELS, levelInfo } from '@/utils/foodTheme';
 
@@ -113,7 +113,7 @@ export function Percorso({ visited, onBack }: { visited: number; onBack: () => v
                 >
                   {/* FoodIcon è un disegno a colori propri, non ricolorabile: gli stati bloccato/prossimo si distinguono
                       con l'opacità invece che con lo stroke (come nel riferimento, che usa icone a linea) */}
-                  <FoodIcon name={level.icon} size={Math.round(size * 0.5)} className={state === 'locked' ? 'opacity-35' : state === 'next' ? 'opacity-60' : ''} />
+                  <LevelIcon level={level} size={Math.round(size * 0.5)} className={state === 'locked' ? 'opacity-35' : state === 'next' ? 'opacity-60' : ''} />
                   {(state === 'next' || state === 'locked') && (
                     <span
                       className="absolute flex items-center justify-center rounded-full"

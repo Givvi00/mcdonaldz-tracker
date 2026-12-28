@@ -7,7 +7,7 @@ import { RegionSticker } from '@/components/RegionSticker';
 import { ACHIEVEMENTS } from '@/services/achievements';
 import { SignInForm } from '@/components/SignInForm';
 import { GOOGLE_RETURN } from '@/services/account';
-import { FoodIcon } from '@/components/FoodIcon';
+import { LevelIcon } from '@/components/LevelIcon';
 import { levelInfo } from '@/utils/foodTheme';
 import { Chip, Eyebrow } from '@/components/ui/primitives';
 import { Icon } from '@/components/ui/Icon';
@@ -223,7 +223,7 @@ export function Onboarding() {
                 <Eyebrow className="text-white/70">Così ti vedono</Eyebrow>
                 <div className="flex items-center gap-2.5 rounded-full bg-black/25 py-1.5 pl-1.5 pr-4">
                   <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-mz-yellow text-mz-on-yellow">
-                    <FoodIcon name={levelInfo(getVisitedCount()).level.icon} size={18} />
+                    <LevelIcon level={levelInfo(getVisitedCount()).level} size={18} />
                   </span>
                   <span className="flex flex-col text-left leading-tight">
                     <span className="truncate text-sm font-bold text-white">{shownName.trim()}</span>

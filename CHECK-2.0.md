@@ -795,3 +795,18 @@ Aperto, non ancora sistemato: nella Lista a 360 px la fila "Distanza / A–Z / R
 **Da controllare tu dal telefono.**
 1. Home, pulsante 🎆 in basso a sinistra (solo nel server di prova) → "12", poi "Regione", poi "3 timbri", e chiudi il pannello con la X.
 2. In alto c'è "Tocca per saltare": tocca lo schermo, passa alla festa successiva; dopo tre tocchi è tutto finito.
+
+## Livello 12: Big Mac dorato con la corona
+
+**Causa.** L'ultimo livello ("Leggenda del Drive", 800 McDonald's) aveva come icona il McToast, il disegno più semplice, mentre il Big Mac stava al livello 8: non si capiva che il 12 è il traguardo finale.
+
+**Cosa ho cambiato.**
+- Il livello 12 prende il Big Mac, con un alone dorato e la corona del passaporto nell'angolo (nessun disegno nuovo); il livello 8 prende il McToast.
+- Un solo componente (`LevelIcon`) disegna l'icona del livello ovunque: testata, Home, Profilo, Strada dei livelli, Amici, avvisi e festa del nuovo livello. Così corona e alone compaiono dappertutto allo stesso modo.
+- Nella Strada dei livelli, finché il 12 è bloccato, icona e corona sono sbiadite insieme.
+
+**Come l'ho provato.** Solo `?demo`: festa "Livello 12 raggiunto!" (Big Mac con corona) e fondo della Strada dei livelli (livello 8 McToast, livello 12 Big Mac dorato sbiadito). Typecheck e test:data ok.
+
+**Da controllare tu dal telefono.**
+1. Profilo → Strada dei livelli, in fondo: il livello 12 ha il Big Mac con la corona; il livello 8 il McToast.
+2. Pulsante 🎆 → "12": nella festa l'icona è il Big Mac con la corona.

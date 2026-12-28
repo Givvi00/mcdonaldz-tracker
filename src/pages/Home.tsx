@@ -5,7 +5,7 @@ import { InstallPrompt } from '@/components/InstallPrompt';
 import { distanceKm } from '@/utils/geo';
 import { isNewlyAdded } from '@/utils/catalog';
 import { FoodPattern } from '@/components/FoodPattern';
-import { FoodIcon } from '@/components/FoodIcon';
+import { LevelIcon } from '@/components/LevelIcon';
 import { Icon } from '@/components/ui/Icon';
 import { PrimaryButton, ProgressBar, SecondaryButton, Eyebrow } from '@/components/ui/primitives';
 import { shortMcName } from '@/utils/format';
@@ -96,7 +96,7 @@ export function Home() {
           className="flex items-center gap-3.5 rounded-card border border-mz-line bg-mz-surface p-3.5 text-left transition-transform active:scale-[0.98]"
         >
           <span className="flex h-[52px] w-[52px] flex-none items-center justify-center rounded-2xl bg-mz-surface-2">
-            <FoodIcon name={level.level.icon} size={28} />
+            <LevelIcon level={level.level} size={28} />
           </span>
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
             <Eyebrow className="text-mz-muted">Ultima visita</Eyebrow>
