@@ -761,3 +761,13 @@ Contano solo i ritorni e le visite confermate dal GPS, come gli altri timbri sul
 Dal telefono con `?demo`: Home (pulsante "Segna una visita", posizione spenta), foglio "Visita segnata" e voto con le stelle, Stats e Passaporto (riga su Verificati/Regioni, copertina, pagine Visite e Verificate, riquadro del timbro), Mappa e Lista (barra in alto e pulsante di posizione): tutto ok.
 
 Aperto, non ancora sistemato: nella Lista a 360 px la fila "Distanza / A–Z / Recenti" è tagliata a destra (si vede "A-" e non "Recenti").
+
+## Lista: "Distanza / A–Z / Recenti" tutti visibili
+
+**Causa.** Il filtro delle regioni e i tre ordinamenti stavano sulla stessa riga: su un telefono stretto non c'era posto e "Recenti" restava fuori dallo schermo (si vedeva "A-"), senza nessun segno che si potesse scorrere.
+
+**Cosa ho cambiato.** "Tutte le regioni" ha una riga sua, a tutta larghezza; sotto, i tre ordinamenti si dividono la riga in parti uguali.
+
+**Come l'ho provato.** Solo `?demo`, 360 e 390 px, tema chiaro e scuro: le tre voci stanno dentro lo schermo (a 360 px finiscono a 335 px). Typecheck ok.
+
+**Da controllare tu dal telefono.** Mappa → icona lista: sotto "Tutte le regioni" ci sono "Distanza", "A–Z" e "Recenti", tutti e tre visibili.

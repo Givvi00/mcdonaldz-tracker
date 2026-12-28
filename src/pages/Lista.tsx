@@ -85,10 +85,10 @@ export function Lista() {
       </div>
 
       <main className="flex-1 overflow-y-auto px-5 pb-8">
-        <div className="mb-3 flex items-center gap-2">
+        <div className="mb-3 flex flex-col gap-2">
           <button
             onClick={() => setSheetOpen(true)}
-            className={`flex min-h-11 flex-1 items-center justify-between gap-2 rounded-btn border px-3.5 text-sm font-bold ${
+            className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-btn border px-3.5 text-sm font-bold ${
               filterRegion ? 'border-mz-red bg-mz-chosen-bg text-mz-red' : 'border-mz-line bg-mz-surface text-mz-text'
             }`}
           >
@@ -98,7 +98,7 @@ export function Lista() {
             </span>
             <Icon name="chevronRight" size={16} className="flex-none text-mz-muted" />
           </button>
-          <Segmented options={sortOptions} value={sortBy} onChange={setSortBy} label="Ordinamento" />
+          <Segmented options={sortOptions} value={sortBy} onChange={setSortBy} label="Ordinamento" stretch />
         </div>
 
         <RegionSheet open={sheetOpen} regions={regionStats} selected={filterRegion} onSelect={setFilterRegion} onClose={() => setSheetOpen(false)} />
