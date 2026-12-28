@@ -40,9 +40,10 @@ export function Lista() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sortBy, setSortBy] = useState<SortBy>('distance');
   const canSortByDistance = userPosition !== null;
-  const sortByDistance = sortBy === 'distance' && canSortByDistance;
-  // Without a position (denied, unsupported, still loading) "Distanza" stays visible but greyed out and inert,
-  // exactly like the old Home: the choice is not lost, it simply has nothing to sort by yet
+  // Without a position (denied, unsupported, still loading) "Distanza" stays visible but greyed out and inert, and
+  // the list is sorted A–Z meanwhile (shown as chosen): the choice is not lost, it comes back with the position
+  const activeSort: SortBy = sortBy === 'distance' && !canSortByDistance ? 'name' : sortBy;
+  const sortByDistance = activeSort === 'distance';
   const sortOptions = SORT_OPTIONS.map(o => (o.value === 'distance' ? { ...o, disabled: !canSortByDistance } : o));
 
   const matching = getFilteredMcdonalds();
@@ -51,9 +52,9 @@ export function Lista() {
     : matching.map(mc => ({ ...mc, distanceKm: undefined as number | undefined }));
   if (sortByDistance) {
     filtered.sort((a, b) => (a.distanceKm ?? 0) - (b.distanceKm ?? 0));
-  } else if (sortBy === 'name') {
+  } else if (activeSort === 'name') {
     filtered.sort((a, b) => a.name.localeCompare(b.name, 'it'));
-  } else if (sortBy === 'recent') {
+  } else if (activeSort === 'recent') {
     const when = new Map(visits.map(v => [v.mcdonaldId, v.visitedAt]));
     filtered.sort((a, b) => (when.get(b.id) ?? 0) - (when.get(a.id) ?? 0) || a.name.localeCompare(b.name, 'it'));
   }
@@ -98,7 +99,7 @@ export function Lista() {
             </span>
             <Icon name="chevronRight" size={16} className="flex-none text-mz-muted" />
           </button>
-          <Segmented options={sortOptions} value={sortBy} onChange={setSortBy} label="Ordinamento" stretch />
+          <Segmented options={sortOptions} value={activeSort} onChange={setSortBy} label="Ordinamento" stretch />
         </div>
 
         <RegionSheet open={sheetOpen} regions={regionStats} selected={filterRegion} onSelect={setFilterRegion} onClose={() => setSheetOpen(false)} />

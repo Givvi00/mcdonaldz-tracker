@@ -771,3 +771,15 @@ Aperto, non ancora sistemato: nella Lista a 360 px la fila "Distanza / A–Z / R
 **Come l'ho provato.** Solo `?demo`, 360 e 390 px, tema chiaro e scuro: le tre voci stanno dentro lo schermo (a 360 px finiscono a 335 px). Typecheck ok.
 
 **Da controllare tu dal telefono.** Mappa → icona lista: sotto "Tutte le regioni" ci sono "Distanza", "A–Z" e "Recenti", tutti e tre visibili.
+
+## Lista senza posizione: ordine A–Z, e si vede
+
+**Causa.** Senza la posizione del telefono "Distanza" restava la scelta, ma spenta: nessuno dei tre ordinamenti risultava acceso e la lista restava nell'ordine del file (per regione), senza un motivo visibile.
+
+**Cosa ho cambiato.** Finché la posizione non c'è, la lista è in ordine alfabetico e "A–Z" risulta scelto. Quando arriva la posizione torna da sola a "Distanza" (se era quella la scelta).
+
+**Come l'ho provato.** Solo `?demo` (dove la posizione non c'è), 360 px: "A–Z" acceso, lista che parte da Abbiategrasso, Acireale, Acqui Terme. Typecheck ok.
+
+**Da controllare tu dal telefono.**
+1. Con la posizione spenta: nella lista è acceso "A–Z" e i nomi sono in ordine alfabetico.
+2. Con la posizione accesa: è acceso "Distanza" e in cima c'è il McDonald's più vicino.
