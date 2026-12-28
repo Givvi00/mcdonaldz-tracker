@@ -2,9 +2,16 @@ name: Controllo elenco con OpenStreetMap
 
 # Every Monday: compares the restaurant list with OpenStreetMap and, if something may have opened or closed, opens
 # (or comments on) an issue. Report only: the list is never changed here, see docs/AGGIORNAMENTO-DATI.md.
+# OpenStreetMap's servers are sometimes down for hours: if Monday's check fails, it tries again by itself on Monday
+# afternoon, Tuesday and Wednesday. The retries stop as soon as a check has worked in the last 4 days (the 'guard'
+# job), so a week never counts twice: the closed/new rules count checks, and there must be one check a week.
 on:
   schedule:
     - cron: '0 6 * * 1'
+    # retries: they only run if no check has worked in the last 4 days
+    - cron: '0 14 * * 1'
+    - cron: '0 6 * * 2'
+    - cron: '0 6 * * 3'
   workflow_dispatch:
 
 permissions:
@@ -16,7 +23,34 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # A check that worked leaves its mark: a commit on osm-state.json (every check changes its lastRun date)
+  guard:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.guard.outputs.run }}
+    steps:
+      - id: guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          run=true
+          # Monday 06:00 and a manual start always run; the retries only if no check worked in the last 4 days
+          if [ "$EVENT" = schedule ] && [ "$SCHEDULE" != '0 6 * * 1' ]; then
+            since=$(date -u -d '4 days ago' +%Y-%m-%dT%H:%M:%SZ)
+            worked=$(gh api "repos/$REPO/commits?path=shared/data/osm-state.json&since=$since" --jq length)
+            if [ "${worked:-0}" -gt 0 ]; then
+              run=false
+              echo "Un controllo è già riuscito negli ultimi 4 giorni: niente nuovo tentativo."
+            fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
   check:
+    needs: guard
+    if: needs.guard.outputs.run == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
