@@ -64,8 +64,22 @@ export async function currentAccount(): Promise<Account | null> {
 
 /** The email has no account: the person can ask to join (see requestAccess) */
 export class NotInvitedError extends Error {
-  constructor() {
+  /** The email Google gave us, when we know it: no need to ask for it again */
+  readonly email?: string;
+  constructor(email?: string) {
     super('Questa email non è ancora dentro McDonaldz.');
+    this.email = email;
+  }
+}
+
+/** The email inside Google's proof (only to prefill the request: the server never trusts it) */
+function googleEmail(credential: string): string | undefined {
+  try {
+    const payload = credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const email = (JSON.parse(atob(payload)) as { email?: unknown }).email;
+    return typeof email === 'string' ? email : undefined;
+  } catch {
+    return undefined;
   }
 }
 
@@ -224,7 +238,7 @@ export async function showGoogleButton(
         .then(({ data, error }) => {
           if (error || !data.user) {
             // The Google account has no account here (sign-ups are closed: invite only)
-            if (error && /signup|not allowed/i.test(`${error.code ?? ''} ${error.message}`)) throw new NotInvitedError();
+            if (error && /signup|not allowed/i.test(`${error.code ?? ''} ${error.message}`)) throw new NotInvitedError(googleEmail(credential));
             throw new Error('Accesso con Google non riuscito, riprova.');
           }
           onSignedIn(toAccount(data.user));
@@ -326,8 +340,8 @@ export interface AccessRequest {
   name: string | null;
   status: 'pending' | 'approved' | 'rejected';
   createdAt: string;
-  /** After approving: whether the code left for the person */
-  codeSent?: boolean;
+  /** After approving: whether the "you are in" email left for the person */
+  notified?: boolean;
 }
 
 /** The owner's side, from the link in the email: see the request, accept or refuse it */

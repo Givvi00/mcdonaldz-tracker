@@ -4,6 +4,7 @@ import { GPS_VERIFY_RADIUS_KM, type VerifyOutcome } from '@/services/gpsCheck';
 import { formatDistance } from '@/utils/geo';
 import { shortMcName } from '@/utils/format';
 import { VerifiedBadge } from '@/components/VerifiedBadge';
+import { Icon } from '@/components/ui/Icon';
 
 const SHOW_MS = 4500;
 
@@ -58,7 +59,13 @@ export function VerifyToast() {
       // At the top, like the stamp toasts: at the bottom it would cover the rating sheet that opens at the same moment
       style={{ top: 'calc(0.75rem + var(--safe-top))' }}
     >
-      {ok ? <VerifiedBadge size={34} /> : <span className="text-xl">📍</span>}
+      {ok ? (
+        <VerifiedBadge size={34} />
+      ) : (
+        <span className="flex h-[34px] w-[34px] flex-none items-center justify-center rounded-full bg-white/15">
+          <Icon name="pin" size={18} className="text-white" />
+        </span>
+      )}
       <div className="min-w-0">
         <p className="font-display text-sm font-bold leading-tight">{title}</p>
         {hint && <p className="mt-0.5 truncate text-xs opacity-85">{hint}</p>}

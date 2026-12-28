@@ -12,8 +12,8 @@ export function reviewLink(): { id: string; token: string } | null {
 
 /**
  * Opened from the email "X vuole entrare in McDonaldz": shows who asks, and accepts or refuses. Works on any phone,
- * signed in or not: the secret in the link is the permission. Accepting creates the account and sends the person the
- * code to sign in.
+ * signed in or not: the secret in the link is the permission. Accepting creates the account and emails the person
+ * that they are in.
  */
 export function AccessReview({ id, token, onClose }: { id: string; token: string; onClose: () => void }) {
   const [request, setRequest] = useState<AccessRequest | null>(null);
@@ -42,10 +42,10 @@ export function AccessReview({ id, token, onClose }: { id: string; token: string
       role="dialog"
         aria-modal="true"
       aria-label="Richiesta di entrare"
-      className="fixed inset-0 z-[3100] flex flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-mc-red to-red-800 px-8 text-center text-white"
-      style={{ paddingTop: 'var(--safe-top)', paddingBottom: 'var(--safe-bottom)' }}
+      className="fixed inset-0 z-[3100] flex flex-col items-center justify-center overflow-hidden px-8 text-center text-white"
+      style={{ background: 'linear-gradient(to bottom right, #D42A1C, #A81C14)', paddingTop: 'var(--safe-top)', paddingBottom: 'var(--safe-bottom)' }}
     >
-      <FoodPattern opacity={0.16} />
+      <FoodPattern opacity={0.15} />
       <div className="relative w-full max-w-sm">
         <img
           src={`${import.meta.env.BASE_URL}icons/icon-192.png`}
@@ -62,7 +62,7 @@ export function AccessReview({ id, token, onClose }: { id: string; token: string
           <>
             <h2 className="mt-6 font-display text-2xl font-bold">
               {request.status === 'pending' && `${who} vuole entrare`}
-              {request.status === 'approved' && `${who} è dentro ✓`}
+              {request.status === 'approved' && `${who} è dentro`}
               {request.status === 'rejected' && `Richiesta di ${who} rifiutata`}
             </h2>
             {request.name && <p className="mt-2 text-white/80">{request.email}</p>}
@@ -71,9 +71,9 @@ export function AccessReview({ id, token, onClose }: { id: string; token: string
             </p>
             {request.status === 'approved' && (
               <p className="mt-5 rounded-2xl bg-black/20 px-4 py-3 text-sm">
-                {request.codeSent === false
-                  ? 'Account creato. Il codice non è partito: digli di aprire l’app e chiederne uno.'
-                  : 'Gli è arrivato il codice per entrare via email.'}
+                {request.notified === false
+                  ? 'Account creato, ma l’email non è partita: avvisalo tu che può entrare.'
+                  : 'Gli è arrivata un’email: può entrare.'}
               </p>
             )}
             {request.status === 'pending' && (
@@ -81,14 +81,15 @@ export function AccessReview({ id, token, onClose }: { id: string; token: string
                 <button
                   onClick={() => void answer('reject')}
                   disabled={busy}
-                  className="flex-1 rounded-2xl bg-white/15 py-3.5 font-bold active:scale-[0.98] disabled:opacity-50"
+                  className="flex-1 rounded-2xl border-2 border-white/60 bg-black/20 py-3.5 font-bold text-white active:scale-[0.98] disabled:opacity-50"
                 >
                   Rifiuta
                 </button>
                 <button
                   onClick={() => void answer('approve')}
                   disabled={busy}
-                  className="flex-[2] rounded-2xl bg-mc-yellow py-3.5 font-bold text-gray-800 shadow-lg active:scale-[0.98] disabled:opacity-50"
+                  className="flex-[2] rounded-2xl bg-mz-yellow py-3.5 font-bold text-mz-on-yellow active:scale-[0.98] disabled:opacity-50"
+                  style={{ boxShadow: '0 6px 0 #B8860B' }}
                 >
                   {busy ? '…' : 'Accetta'}
                 </button>

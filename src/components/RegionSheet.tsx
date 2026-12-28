@@ -1,3 +1,5 @@
+import { Icon } from '@/components/ui/Icon';
+
 interface RegionStat {
   region: string;
   total: number;
@@ -26,17 +28,17 @@ export function RegionSheet({ open, regions, selected, onSelect, onClose }: Prop
         role="dialog"
         aria-modal="true"
         aria-label="Scegli una regione"
-        className="w-full max-w-lg max-h-[75vh] flex flex-col bg-white dark:bg-gray-900 rounded-t-3xl shadow-2xl border-t border-gray-200 dark:border-gray-800 animate-[toast-in_0.25s_ease-out]"
+        className="w-full max-w-lg max-h-[75vh] flex flex-col bg-mz-surface rounded-t-3xl shadow-2xl border-t border-mz-line animate-[toast-in_0.25s_ease-out]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-5 pt-4 pb-3">
-          <h3 className="font-display font-bold text-gray-800 dark:text-gray-100">Scegli una regione</h3>
+          <h3 className="font-display font-bold text-mz-text">Scegli una regione</h3>
           <button
             onClick={onClose}
             aria-label="Chiudi"
-            className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-300"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-mz-surface-2 text-mz-muted"
           >
-            ✕
+            <Icon name="close" size={16} />
           </button>
         </div>
 
@@ -44,9 +46,7 @@ export function RegionSheet({ open, regions, selected, onSelect, onClose }: Prop
           <button
             onClick={() => pick(null)}
             className={`w-full mb-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
-              selected === null
-                ? 'bg-mc-red text-white'
-                : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300'
+              selected === null ? 'bg-mz-red text-white' : 'bg-mz-surface-2 text-mz-text'
             }`}
           >
             Tutte le regioni
@@ -60,12 +60,10 @@ export function RegionSheet({ open, regions, selected, onSelect, onClose }: Prop
                   key={region}
                   onClick={() => pick(active ? null : region)}
                   className={`text-left px-3 py-3 rounded-2xl border transition-colors ${
-                    active
-                      ? 'bg-mc-red/10 dark:bg-mc-red/20 border-mc-red'
-                      : 'bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-800'
+                    active ? 'border-mz-red bg-mz-chosen-bg' : 'border-mz-line bg-mz-surface'
                   }`}
                 >
-                  <p className="font-semibold text-sm text-gray-800 dark:text-gray-100 truncate">{region}</p>
+                  <p className="font-semibold text-sm text-mz-text truncate">{region}</p>
                 </button>
               );
             })}

@@ -2,7 +2,7 @@
 // Run with: npm run test:data
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { markerSymbol, popupHtml } from '../src/utils/mapMarkers';
+import { pinMarkup } from '../src/utils/mapMarkers';
 import { FOOD_SPRITE } from '../src/components/foodSprite';
 import { FOOD_ICONS, LEVELS, foodIconSvg, levelInfo, markerIcon, restaurantKind } from '../src/utils/foodTheme';
 
@@ -51,18 +51,18 @@ test('livello: valori strani (negativi, decimali) non rompono nulla', () => {
 });
 
 test('tipo di locale: riconosciuto dal nome e dall\'indirizzo', () => {
-  const kind = (name: string, address = '') => restaurantKind({ name, address })?.emoji ?? null;
-  assert.equal(kind("McDonald's Napoli Aeroporto"), '✈️');
-  assert.equal(kind("McDonald's Salerno Stazione"), '🚉');
-  assert.equal(kind("McDonald's Crotone Drive"), '🚗');
-  assert.equal(kind("McDonald's Marcianise Uscita A1"), '⛽');
-  assert.equal(kind("McDonald's Roncadelle Mall"), '🛍️');
+  const kind = (name: string, address = '') => restaurantKind({ name, address })?.icon ?? null;
+  assert.equal(kind("McDonald's Napoli Aeroporto"), 'plane');
+  assert.equal(kind("McDonald's Salerno Stazione"), 'train');
+  assert.equal(kind("McDonald's Crotone Drive"), 'car');
+  assert.equal(kind("McDonald's Marcianise Uscita A1"), 'fuel');
+  assert.equal(kind("McDonald's Roncadelle Mall"), 'shoppingBag');
   assert.equal(kind("McDonald's Chieti", 'Viale Abruzzo, Chieti'), null);
 });
 
 test('tipo di locale: una città con nome di aeroporto non è un aeroporto (Ciampino)', () => {
   assert.equal(restaurantKind({ name: "McDonald's Ciampino", address: 'Viale Kennedy, 90, Roma' }), null);
-  assert.equal(restaurantKind({ name: "McDonald's Ciampino Aeroporto", address: '' })?.emoji, '✈️');
+  assert.equal(restaurantKind({ name: "McDonald's Ciampino Aeroporto", address: '' })?.icon, 'plane');
 });
 
 test('tipo di locale sui dati veri: solo una minoranza ha un\'icona, nessuna eccezione', () => {
@@ -100,17 +100,17 @@ test("markup di un'icona: misura e riferimento allo sprite", () => {
   assert.ok(svg.includes('width="20"') && svg.includes('href="#food-burger"'));
 });
 
-test('marker: la spunta se visitato, altrimenti nessun simbolo', () => {
-  const mc = { id: 'mc0007', name: "McDonald's Test", lat: 0, lon: 0, region: 'X', city: 'Y', address: 'Z', opened: true };
-  assert.equal(markerSymbol(mc, true), '✓');
-  assert.equal(markerSymbol(mc, false), '');
+test('pin: spunta se visitato, anello vuoto se da visitare (DESIGN.md: distinguibili anche per forma)', () => {
+  const visited = pinMarkup('#1FA463', true, false);
+  const toVisit = pinMarkup('#CC2318', false, false);
+  assert.match(visited, /m-6 -26 4 4 8 -9/); // il segno di spunta
+  assert.doesNotMatch(toVisit, /m-6 -26 4 4 8 -9/);
+  assert.match(toVisit, /<circle cx="0" cy="-26" r="5" fill="#fff" \/>/);
 });
 
-test('popup: un locale speciale mostra la sua icona, uno normale no', () => {
-  const base = { id: 'mc0008', lat: 0, lon: 0, region: 'X', city: 'Y', opened: true };
-  assert.ok(popupHtml({ ...base, name: "McDonald's Crotone Drive", address: 'Via A' }, false).includes('🚗 McDonald'));
-  assert.ok(!popupHtml({ ...base, name: "McDonald's Chieti", address: 'Viale Abruzzo' }, false).includes('🚗'));
-  assert.ok(popupHtml({ ...base, name: "McDonald's Chieti", address: 'Viale Abruzzo' }, false).includes('#food-fries'));
+test('pin selezionato: anello giallo in più, nessuno per quello non selezionato', () => {
+  assert.match(pinMarkup('#CC2318', false, true), /stroke="#FFC72C"/);
+  assert.doesNotMatch(pinMarkup('#CC2318', false, false), /#FFC72C/);
 });
 
 console.log(`\n${passed} controlli superati.`);

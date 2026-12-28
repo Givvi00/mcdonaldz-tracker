@@ -23,7 +23,8 @@ export function UnmarkConfirm() {
           {visit.verified && ' Per verificarla di nuovo dovrai tornare lì.'}
         </>
       }
-      confirmLabel="Togli"
+      confirmLabel="Tieni premuto"
+      holdToConfirm
       onCancel={cancelUnmark}
       onConfirm={() => {
         cancelUnmark();

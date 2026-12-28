@@ -7,22 +7,30 @@ import { RegionSticker } from '@/components/RegionSticker';
 import { ACHIEVEMENTS } from '@/services/achievements';
 import { SignInForm } from '@/components/SignInForm';
 import { GOOGLE_RETURN } from '@/services/account';
+import { LevelIcon } from '@/components/LevelIcon';
+import { levelInfo } from '@/utils/foodTheme';
+import { Chip, Eyebrow } from '@/components/ui/primitives';
+import { Icon } from '@/components/ui/Icon';
 
 /** A restaurant card as it looks once visited, drawn for the guide (not a real, tappable one) */
 function SampleCard() {
   return (
-    <div className="w-64 rounded-2xl border border-green-300 bg-green-50 p-4 text-left shadow-lg">
+    <div className="w-64 rounded-2xl border border-mz-line bg-mz-surface p-4 text-left shadow-lg">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-sm font-bold text-gray-800">McDonald's Chieti</p>
-          <p className="text-xs text-gray-500">Chieti, Abruzzo</p>
+          <p className="truncate text-sm font-bold text-mz-text">McDonald's Chieti</p>
+          <p className="text-xs text-mz-muted">Chieti, Abruzzo</p>
           <div className="mt-2 flex gap-1.5">
-            <span className="rounded-full bg-green-100 px-2 py-0.5 text-[0.65rem] font-semibold text-green-800">📅 Visitato oggi</span>
-            <span className="rounded-full bg-mc-yellow/30 px-2 py-0.5 text-[0.65rem] font-semibold text-yellow-800">★ 4.5</span>
+            <Chip className="text-[11px]">
+              <Icon name="calendar" size={12} stroke={2.4} /> Visitato oggi
+            </Chip>
+            <Chip className="text-[11px] text-mz-yellow">
+              <Icon name="star" size={12} stroke={2.4} /> 4.5
+            </Chip>
           </div>
         </div>
-        <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-green-400 to-green-600 font-bold text-white ring-2 ring-white">
-          ✓
+        <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-mz-green text-white ring-2 ring-white">
+          <Icon name="check" size={18} />
         </span>
       </div>
     </div>
@@ -42,7 +50,7 @@ interface Slide {
  * from before accounts, or a session gone) it opens straight on that step.
  */
 export function Onboarding() {
-  const { onboarding, finishOnboarding, mcdonalds, user, renameUser, account } = useMcdonaldStore();
+  const { onboarding, finishOnboarding, mcdonalds, user, renameUser, account, getVisitedCount } = useMcdonaldStore();
   const [index, setIndex] = useState(0);
   const [name, setName] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
@@ -141,8 +149,8 @@ export function Onboarding() {
       role="dialog"
         aria-modal="true"
       aria-label="Guida a McDonaldz"
-      className="fixed inset-0 z-[2900] flex flex-col overflow-hidden bg-gradient-to-br from-mc-red to-red-800 text-white"
-      style={{ paddingTop: 'var(--safe-top)', paddingBottom: 'var(--safe-bottom)' }}
+      className="fixed inset-0 z-[2900] flex flex-col overflow-hidden text-white"
+      style={{ background: 'linear-gradient(to bottom right, #D42A1C, #A81C14)', paddingTop: 'var(--safe-top)', paddingBottom: 'var(--safe-bottom)' }}
       onTouchStart={e => (touchX.current = e.touches[0].clientX)}
       onTouchEnd={e => {
         if (touchX.current === null) return;
@@ -151,11 +159,11 @@ export function Onboarding() {
         if (Math.abs(dx) > 50 && !(dx < 0 && blocked)) go(current + (dx < 0 ? 1 : -1));
       }}
     >
-      <FoodPattern opacity={0.16} />
+      <FoodPattern opacity={0.15} />
 
       <div className="relative flex h-14 items-center justify-end px-4">
         {current < accountStep && (
-          <button onClick={() => go(accountStep)} className="rounded-full px-3 py-1.5 text-sm font-semibold text-white/80 active:scale-95">
+          <button onClick={() => go(accountStep)} className="rounded-full bg-black/25 px-3.5 py-1.5 text-sm font-bold text-white active:scale-95">
             Salta
           </button>
         )}
@@ -179,8 +187,8 @@ export function Onboarding() {
             />
             <h2 className="mt-6 font-display text-2xl font-bold">{onboarding === 'signin' ? 'Entra in McDonaldz' : 'Il tuo account'}</h2>
             {signedIn ? (
-              <p className="mt-3 rounded-2xl bg-black/20 px-4 py-3 text-base text-white/90">
-                ✓ Sei dentro come <span className="font-semibold">{signedIn.email}</span>
+              <p className="mt-3 flex items-center gap-2 rounded-2xl bg-black/20 px-4 py-3 text-base text-white/90">
+                <Icon name="check" size={18} className="flex-none" /> Sei dentro come <span className="font-semibold">{signedIn.email}</span>
               </p>
             ) : (
               <div className="mt-3 w-full">
@@ -190,9 +198,16 @@ export function Onboarding() {
           </>
         ) : (
           <>
-            <h2 className="font-display text-2xl font-bold">{onboarding === 'again' ? 'Il tuo username' : 'Ultima cosa'}</h2>
-            <p className="mt-3 text-base text-white/90">Scegli il tuo username: è solo tuo, è così che ti vedranno gli amici.</p>
+            {signedIn && signedIn.hasPassword === false && (
+              <Eyebrow className="mb-2 text-white/80">Passo 1 di 2</Eyebrow>
+            )}
+            <h2 className="font-display text-2xl font-bold">{onboarding === 'again' ? 'Il tuo username' : 'Come ti chiamiamo?'}</h2>
+            <p className="mt-3 text-base text-white/90">Gli amici ti vedranno in classifica con questo nome. Potrai cambiarlo quando vuoi dal profilo.</p>
+            <label htmlFor="onboarding-name" className="sr-only">
+              Nome utente
+            </label>
             <input
+              id="onboarding-name"
               value={shownName}
               onChange={e => {
                 setName(e.target.value);
@@ -203,10 +218,24 @@ export function Onboarding() {
               className="mt-5 w-full rounded-2xl border-2 border-white/40 bg-white px-4 py-3 text-center text-lg font-semibold text-gray-800 outline-none focus:border-mc-yellow"
             />
             {nameError && <p className="mt-3 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-red-700">{nameError}</p>}
+            {shownName.trim() && (
+              <div className="mt-5 flex w-full flex-col items-center gap-2">
+                <Eyebrow className="text-white/70">Così ti vedono</Eyebrow>
+                <div className="flex items-center gap-2.5 rounded-full bg-black/25 py-1.5 pl-1.5 pr-4">
+                  <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-mz-yellow text-mz-on-yellow">
+                    <LevelIcon level={levelInfo(getVisitedCount()).level} size={18} />
+                  </span>
+                  <span className="flex flex-col text-left leading-tight">
+                    <span className="truncate text-sm font-bold text-white">{shownName.trim()}</span>
+                    <span className="text-xs text-white/70">Livello {levelInfo(getVisitedCount()).number}</span>
+                  </span>
+                </div>
+              </div>
+            )}
             {onboarding === 'first' && (
-              <p className="mt-6 rounded-2xl bg-black/20 px-4 py-3 text-sm leading-relaxed text-white/90">
-                📍 Subito dopo il telefono ti chiederà la posizione: serve per mostrarti i Mc vicini e per verificare le visite.
-                Resta sul tuo telefono.
+              <p className="mt-6 flex gap-2 rounded-2xl bg-black/20 px-4 py-3 text-sm leading-relaxed text-white/90">
+                <Icon name="pin" size={18} className="mt-0.5 flex-none" />
+                <span>Subito dopo il telefono ti chiederà la posizione: serve per mostrarti i Mc vicini e per verificare le visite. Resta sul tuo telefono.</span>
               </p>
             )}
           </>
@@ -221,17 +250,20 @@ export function Onboarding() {
         </div>
         <div className="flex gap-3">
           {current > first && (
-            <button onClick={() => go(current - 1)} className="flex-1 rounded-2xl bg-white/15 py-3.5 font-bold active:scale-[0.98]">
+            <button onClick={() => go(current - 1)} className="flex-1 rounded-2xl border-2 border-white/60 bg-black/20 py-3.5 font-bold text-white active:scale-[0.98]">
               Indietro
             </button>
           )}
-          <button
-            onClick={() => (current < last ? go(current + 1) : void finish())}
-            disabled={blocked}
-            className="flex-[2] rounded-2xl bg-mc-yellow py-3.5 font-bold text-gray-800 shadow-lg active:scale-[0.98] disabled:opacity-40"
-          >
-            {current < last ? 'Avanti' : onboarding === 'again' ? 'Fatto' : 'Inizia'}
-          </button>
+          {!(current === accountStep && !signedIn) && (
+            <button
+              onClick={() => (current < last ? go(current + 1) : void finish())}
+              disabled={blocked}
+              className="flex-[2] rounded-2xl bg-mz-yellow py-3.5 font-bold text-mz-on-yellow active:scale-[0.98] disabled:opacity-40"
+              style={{ boxShadow: '0 6px 0 #B8860B' }}
+            >
+              {current < last ? 'Avanti' : onboarding === 'again' ? 'Fatto' : 'Inizia'}
+            </button>
+          )}
         </div>
       </div>
     </div>

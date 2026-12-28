@@ -3,9 +3,10 @@
 //
 // POST { id, token, action: 'view' | 'approve' | 'reject' }
 //   view    → { email, name, status, createdAt }
-//   approve → creates the account and sends the person the code to sign in → { status: 'approved' }
+//   approve → creates the account and emails the person that they are in → { status: 'approved', notified }
 //   reject  → { status: 'rejected' }
-import { CORS, adminClient, json, publicClient, sha256 } from '../_shared/common.ts';
+// Secrets: RESEND_API_KEY, APP_URL
+import { CORS, adminClient, env, escapeHtml, json, sha256 } from '../_shared/common.ts';
 import { isExpired } from '../_shared/access-rules.ts';
 
 Deno.serve(async req => {
@@ -46,14 +47,34 @@ Deno.serve(async req => {
     return json({ ...summary, status: 'rejected' });
   }
 
-  // Approve: the account (confirmed, it signs in with codes only), then the code, sent the same way the app sends it
+  // Approve: the account (confirmed), then an email saying they are in: no code, they sign in as usual (Google, or the
+  // code from "Prima volta" which they ask for themselves)
   const { error: createError } = await admin.auth.admin.createUser({ email: request.email, email_confirm: true });
   if (createError && !/already|registered|exists/i.test(createError.message)) {
     console.error('createUser', createError.message);
     return json({ error: 'server' }, 500);
   }
   await admin.from('access_requests').update({ status: 'approved', decided_at: new Date().toISOString() }).eq('id', id);
-  const { error: codeError } = await publicClient().auth.signInWithOtp({ email: request.email, options: { shouldCreateUser: false } });
-  // The account is there anyway: if the code did not leave, the person asks for one from the app
-  return json({ ...summary, status: 'approved', codeSent: !codeError });
+  const notified = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: 'McDonaldz <onboarding@resend.dev>',
+      to: [request.email],
+      subject: 'Sei dentro McDonaldz!',
+      html: `
+        <div style="font-family:system-ui,sans-serif;max-width:420px">
+          <h2 style="margin:0 0 8px">🍔 Sei dentro!</h2>
+          <p style="margin:0 0 20px">${request.name ? `Ciao ${escapeHtml(request.name)}, la` : 'La'} tua richiesta è stata accettata. Apri McDonaldz ed entra con Google, oppure con questa email (prima volta: "Ricevi un codice").</p>
+          <a href="${env('APP_URL')}" style="display:inline-block;background:#DA291C;color:#fff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:12px">Apri McDonaldz</a>
+        </div>`,
+    }),
+  })
+    .then(async r => {
+      if (!r.ok) console.error('resend', r.status, await r.text());
+      return r.ok;
+    })
+    .catch(() => false);
+  // The account is there anyway: if the email did not leave, the owner lets the person know
+  return json({ ...summary, status: 'approved', notified });
 });

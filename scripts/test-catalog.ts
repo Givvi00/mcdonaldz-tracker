@@ -1,9 +1,9 @@
-// Checks how open/closed restaurants count in the totals, and what the map popup shows for each.
+// Checks how open/closed restaurants count in the totals, and the colour of their map pin.
 // Run with: npm run test:data
 import assert from 'node:assert/strict';
 import type { McDonald } from '../shared/types';
 import { countedMcdonalds, isCounted, isNewlyAdded, visitedIdSet } from '../src/utils/catalog';
-import { markerBackground, popupHtml } from '../src/utils/mapMarkers';
+import { pinColor } from '../src/utils/mapMarkers';
 
 let passed = 0;
 function test(name: string, fn: () => void) {
@@ -59,31 +59,10 @@ test('se "segni come non visitato" un chiuso, esce dal conteggio', () => {
   assert.equal(countedMcdonalds([closedVisited], []).length, 0);
 });
 
-test('popup di un chiuso: etichetta con data, tasto visita, NIENTE "Portami lì"', () => {
-  const html = popupHtml(closedVisited, true);
-  assert.match(html, /Chiuso dal 2030-01-15/);
-  assert.match(html, /id="toggle-closedVisited"/);
-  assert.doesNotMatch(html, /directions-/);
-  assert.doesNotMatch(html, /Portami/);
-});
-
-test('popup di un aperto: "Portami lì" presente, nessuna etichetta "Chiuso"', () => {
-  const html = popupHtml(open, false);
-  assert.match(html, /id="directions-open"/);
-  assert.match(html, /Segna visita/);
-  assert.doesNotMatch(html, /Chiuso/);
-});
-
-test('popup di un aperto visitato mostra "Visitato"', () => {
-  assert.match(popupHtml(openVisited, true), /✓ Visitato/);
-});
-
-test('il testo dei dati viene protetto (nessun HTML iniettato dal nome)', () => {
-  const html = popupHtml(mc('x', { name: `McDonald's <img src=x onerror=alert(1)> & Co` }), false);
-  assert.doesNotMatch(html, /<img/);
-  assert.match(html, /&lt;img/);
-  assert.match(html, /&amp; Co/);
-});
+// La scheda del ristorante selezionato (sostituisce il popup Leaflet, src/components/MapView.tsx) è JSX React: il
+// nome del ristorante arriva come testo interpolato ({mc.name}), mai come stringa HTML costruita a mano, quindi
+// React lo protegge sempre da solo. mapMarkers.ts non prende più in input testo libero: pinMarkup() riceve solo
+// colore/booleani, quindi qui non c'è più nulla da proteggere da un nome malevolo.
 
 test('"Nuovo" per 30 giorni dall\'aggiunta, poi sparisce; mai per chiusi o senza data', () => {
   const now = Date.parse('2030-02-01');
@@ -94,10 +73,10 @@ test('"Nuovo" per 30 giorni dall\'aggiunta, poi sparisce; mai per chiusi o senza
   assert.equal(isNewlyAdded(mc('e', { addedAt: 'non-una-data' }), now), false);
 });
 
-test('colore del marker: grigio (chiuso), verde (visitato), rosso (da visitare)', () => {
-  assert.match(markerBackground(closedVisited, true), /#a8a29e/);
-  assert.match(markerBackground(openVisited, true), /#16a34a/);
-  assert.match(markerBackground(open, false), /#DA291C/);
+test('colore del pin: grigio (chiuso), verde (visitato), rosso (da visitare)', () => {
+  assert.equal(pinColor(closedVisited.opened, true), '#8A7A72');
+  assert.equal(pinColor(openVisited.opened, true), '#1FA463');
+  assert.equal(pinColor(open.opened, false), '#CC2318');
 });
 
 console.log(`\n${passed} controlli superati.`);

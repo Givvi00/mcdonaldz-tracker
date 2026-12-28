@@ -91,13 +91,21 @@ let accountStarted = false;
 /** Pause between two celebrations that follow each other */
 const GAP_MS = 700;
 
+/**
+ * Dev-only preview with fake data (?demo on the dev server address): never touches IndexedDB or Supabase.
+ * `import.meta.env.DEV` is replaced with the literal `false` in the published build, so this whole constant folds
+ * to `false` and every `if (demoMode)` branch below — together with the dynamic import() of the fake data inside
+ * it — is dropped by the bundler (verified by grepping dist/ after a build).
+ */
+const demoMode = import.meta.env.DEV && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('demo');
+
 interface AppStore {
   mcdonalds: McDonald[];
   /** Which restaurant list is in use: the one bundled in the app or a newer one downloaded from the site */
   catalogInfo: CatalogInfo;
   visits: Visit[];
   user: User | null;
-  selectedTab: 'home' | 'map' | 'stats' | 'friends' | 'profile';
+  selectedTab: 'home' | 'map' | 'list' | 'stats' | 'friends' | 'profile';
   searchQuery: string;
   filterRegion: string | null;
   filterVisited: StatusValue;
@@ -121,6 +129,8 @@ interface AppStore {
   markFriendsSeen: () => void;
   clearFriendToast: () => void;
   mapFocusId: string | null;
+  /** The restaurant shown full-screen in the Dettaglio (tap on a card's body), over whatever tab is open */
+  detailId: string | null;
   /** What to jump to when the profile opens ("name": the name field) */
   profileFocus: 'name' | null;
   updateAvailable: boolean;
@@ -200,7 +210,7 @@ interface AppStore {
   /** Deletes the account and everything with it, online and on this phone; the app starts again from the guide */
   deleteAccount: () => Promise<void>;
   finishOnboarding: () => void;
-  setSelectedTab: (tab: 'home' | 'map' | 'stats' | 'friends' | 'profile') => void;
+  setSelectedTab: (tab: 'home' | 'map' | 'list' | 'stats' | 'friends' | 'profile') => void;
   setSearchQuery: (query: string) => void;
   setFilterRegion: (region: string | null) => void;
   setFilterVisited: (visited: StatusValue) => void;
@@ -208,6 +218,8 @@ interface AppStore {
   setLocationStatus: (status: GeoStatus) => void;
   focusOnMap: (mcdonaldId: string) => void;
   clearMapFocus: () => void;
+  openDetail: (mcdonaldId: string) => void;
+  closeDetail: () => void;
   setUpdateAvailable: (available: boolean) => void;
   setCatalog: (restaurants: McDonald[], info: CatalogInfo) => void;
   getFilteredMcdonalds: () => McDonald[];
@@ -282,6 +294,7 @@ export const useMcdonaldStore = create<AppStore>((set, get) => ({
   friendNews: [],
   friendToast: null,
   mapFocusId: null,
+  detailId: null,
   profileFocus: null,
   updateAvailable: false,
   celebration: null,
@@ -294,6 +307,12 @@ export const useMcdonaldStore = create<AppStore>((set, get) => ({
   account: null,
 
   initApp: async () => {
+    if (demoMode) {
+      const { bootDemo } = await import('@/demo/demoData');
+      const demo = bootDemo();
+      set({ user: demo.user, mcdonalds: demo.mcdonalds, visits: demo.visits, onboarding: 'done' });
+      return;
+    }
     const user = await getOrCreateUser();
     const visits = await getVisits();
     // The guide is for a first launch only: an install that already has visits has been in use for a while
@@ -308,6 +327,10 @@ export const useMcdonaldStore = create<AppStore>((set, get) => ({
   },
 
   renameUser: async (name: string) => {
+    if (demoMode) {
+      set(state => (state.user ? { user: { ...state.user, name } } : {}));
+      return;
+    }
     const { user, account } = get();
     if (!user) return;
     // With an account, a name belongs to one person only. Offline it cannot be checked now: the sync checks it later.
@@ -322,6 +345,19 @@ export const useMcdonaldStore = create<AppStore>((set, get) => ({
   },
 
   toggleVisit: async (mcdonaldId: string) => {
+    if (demoMode) {
+      const { visits } = get();
+      const existing = visits.find(v => v.mcdonaldId === mcdonaldId);
+      if (existing) {
+        set({ visits: visits.filter(v => v.mcdonaldId !== mcdonaldId) });
+      } else {
+        const visit: Visit = { id: `demo-visit-${mcdonaldId}-${Date.now()}`, mcdonaldId, visitedAt: Date.now() };
+        set({ visits: [...visits, visit], pendingRatingFor: mcdonaldId });
+        // Stamps and regions need the real achievements/regions services (IndexedDB): skipped in the demo preview
+        get().enqueueCelebrations([{ id: Date.now(), kind: 'visit' }]);
+      }
+      return;
+    }
     const { user, visits, locationStatus } = get();
     if (!user) return;
 
@@ -361,11 +397,20 @@ export const useMcdonaldStore = create<AppStore>((set, get) => ({
   changeVisitDate: async (mcdonaldId: string, visitedAt: number) => {
     // A verified visit is proof of exactly when you were there: changing the date would defeat the point
     if (get().visits.find(v => v.mcdonaldId === mcdonaldId)?.verified) return;
+    if (demoMode) {
+      set(state => ({ visits: state.visits.map(v => (v.mcdonaldId === mcdonaldId ? { ...v, visitedAt, dateEdited: true } : v)) }));
+      return;
+    }
     await setVisitDate(mcdonaldId, visitedAt);
     set({ visits: await getVisits() });
   },
 
   rateVisit: async (mcdonaldId: string, rating: VisitRating) => {
+    if (demoMode) {
+      set(state => ({ visits: state.visits.map(v => (v.mcdonaldId === mcdonaldId ? { ...v, rating } : v)) }));
+      if (get().pendingRatingFor === mcdonaldId) set({ pendingRatingFor: null });
+      return;
+    }
     const { user, mcdonalds } = get();
     if (!user) return;
     await setVisitRating(mcdonaldId, rating);
@@ -434,6 +479,11 @@ export const useMcdonaldStore = create<AppStore>((set, get) => ({
   openOnboarding: () => set({ onboarding: 'again' }),
 
   initAccount: async () => {
+    if (demoMode) {
+      const { DEMO_ACCOUNT } = await import('@/demo/demoData');
+      set({ account: { status: 'synced', account: DEMO_ACCOUNT, lastSyncAt: Date.now() } });
+      return;
+    }
     if (accountStarted) return;
     accountStarted = true;
     // Nobody ever signed in here: nothing to load (the library is downloaded only when it is needed)
@@ -457,6 +507,7 @@ export const useMcdonaldStore = create<AppStore>((set, get) => ({
   },
 
   syncNow: async () => {
+    if (demoMode) return;
     if (syncRunning) {
       syncAgain = true;
       return syncRunning;
@@ -519,6 +570,11 @@ export const useMcdonaldStore = create<AppStore>((set, get) => ({
   },
 
   signOut: async () => {
+    // Nothing real was ever signed into: just reload back to a fresh demo (no Supabase call, no IndexedDB wipe)
+    if (demoMode) {
+      window.location.reload();
+      return;
+    }
     await get().syncNow();
     // Only right after a sync that went through: offline you could not sign back in until the connection returns
     if (get().account?.status !== 'synced' || Object.keys(readOutbox()).length > 0) {
@@ -531,6 +587,10 @@ export const useMcdonaldStore = create<AppStore>((set, get) => ({
   },
 
   deleteAccount: async () => {
+    if (demoMode) {
+      window.location.reload();
+      return;
+    }
     await deleteOnlineAccount();
     await wipeAllData();
     window.location.reload();
@@ -549,6 +609,14 @@ export const useMcdonaldStore = create<AppStore>((set, get) => ({
   cancelUnmark: () => set({ unmarkRequest: null }),
 
   verifyVisit: async (mcdonaldId, options = {}) => {
+    if (demoMode) {
+      // No real GPS reading: marks it verified straight away, for the preview only
+      const { visits } = get();
+      const visit = visits.find(v => v.mcdonaldId === mcdonaldId);
+      if (!visit) return { result: 'unavailable' };
+      if (!visit.verified) set({ visits: visits.map(v => (v.mcdonaldId === mcdonaldId ? { ...v, verified: true, verifiedAt: Date.now() } : v)) });
+      return { result: 'ok' };
+    }
     const { user, mcdonalds, visits, verifying } = get();
     const mc = mcdonalds.find(m => m.id === mcdonaldId);
     const visit = visits.find(v => v.mcdonaldId === mcdonaldId);
@@ -588,6 +656,8 @@ export const useMcdonaldStore = create<AppStore>((set, get) => ({
   clearCheckinNotice: () => set({ checkinNotice: null }),
 
   autoCheckin: async () => {
+    // Background check-ins write to the real IndexedDB (services/db addCheckin): disabled in the demo preview
+    if (demoMode) return;
     const { user, mcdonalds, visits, userPosition, onboarding, verifying } = get();
     if (checkinRunning || !user || !userPosition || onboarding !== 'done') return;
     const now = Date.now();
@@ -629,6 +699,11 @@ export const useMcdonaldStore = create<AppStore>((set, get) => ({
   },
 
   checkFriends: async () => {
+    if (demoMode) {
+      const { DEMO_FRIENDS } = await import('@/demo/demoData');
+      set({ friendsBoard: DEMO_FRIENDS, friendNews: [] });
+      return [];
+    }
     const state = get().account;
     if (!state || state.status === 'signed-out') return [];
     const me = state.account.id;
@@ -704,6 +779,8 @@ export const useMcdonaldStore = create<AppStore>((set, get) => ({
   setLocationStatus: (status) => set({ locationStatus: status }),
   focusOnMap: (mcdonaldId) => set({ mapFocusId: mcdonaldId, selectedTab: 'map' }),
   clearMapFocus: () => set({ mapFocusId: null }),
+  openDetail: (mcdonaldId) => set({ detailId: mcdonaldId }),
+  closeDetail: () => set({ detailId: null }),
   setUpdateAvailable: (available) => set({ updateAvailable: available }),
   setCatalog: (restaurants, info) => set({ mcdonalds: restaurants, catalogInfo: info }),
 
@@ -724,7 +801,7 @@ export const useMcdonaldStore = create<AppStore>((set, get) => ({
 
     if (filterVisited !== null) {
       const byId = new Map(visits.map(v => [v.mcdonaldId, v]));
-      filtered = filtered.filter(mc => matchesStatus(filterVisited, byId.get(mc.id)));
+      filtered = filtered.filter(mc => matchesStatus(filterVisited, byId.get(mc.id), mc));
     }
 
     return filtered;

@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useMcdonaldStore } from '@/store/mcdonaldStore';
 import { doneRegions, friendRegions, type Friend, type FriendNews } from '@/services/friends';
-import { FoodIcon } from '@/components/FoodIcon';
+import { LevelIcon } from '@/components/LevelIcon';
 import { RegionAlbum } from '@/components/RegionAlbum';
 import { ItalyMap } from '@/components/ItalyMap';
 import { Passport } from '@/components/Passport';
-import { SectionTitle } from '@/components/SectionTitle';
 import { LEVELS } from '@/utils/foodTheme';
 import { createInvite } from '@/services/account';
+import { Icon } from '@/components/ui/Icon';
+import { Chip, PrimaryButton, Segmented } from '@/components/ui/primitives';
 
 type Order = 'visited' | 'verified' | 'regions';
 
@@ -43,7 +44,8 @@ function compare(a: Friend, b: Friend, order: Order): number {
   return a.name.localeCompare(b.name);
 }
 
-const MEDALS = ['🥇', '🥈', '🥉'];
+// Medaglie disegnate, non emoji (DESIGN.md): una pillola numerata col colore del podio
+const MEDAL_COLORS = ['bg-mz-yellow text-mz-on-yellow', 'bg-[#D5CBC6] text-[#2A1D1B]', 'bg-[#CD9966] text-[#2A1D1B]'];
 
 const unit = (order: Order, n: number) =>
   order === 'visited' ? 'Mc' : order === 'verified' ? (n === 1 ? 'verificato' : 'verificati') : n === 1 ? 'regione' : 'regioni';
@@ -86,40 +88,29 @@ export function Friends() {
   const ranked = useMemo(() => (friends ?? []).slice().sort((a, b) => compare(a, b, order)), [friends, order]);
 
   return (
-    <div className="flex flex-col gap-4 px-4 pt-4 pb-8">
-      <SectionTitle emoji="🏆" className="">
-        Classifica
-      </SectionTitle>
+    <div className="flex flex-col gap-4 px-5 pb-8 pt-5">
+      <h1 className="font-display text-[21px] font-semibold text-mz-text">Classifica</h1>
 
-      <div className="flex gap-0.5 rounded-2xl bg-gray-100 p-1 dark:bg-gray-800" role="radiogroup" aria-label="Ordina per">
-        {ORDERS.map(o => (
-          <button
-            key={o.value}
-            role="radio"
-            aria-checked={order === o.value}
-            onClick={() => setOrder(o.value)}
-            className={`flex-1 rounded-xl py-1.5 text-sm font-semibold transition-all ${
-              order === o.value ? 'bg-mc-red text-white shadow-sm' : 'text-gray-500 dark:text-gray-400'
-            }`}
-          >
-            {o.label}
-          </button>
-        ))}
-      </div>
+      <Segmented
+        label="Ordina per"
+        value={order}
+        onChange={setOrder}
+        options={ORDERS.map(o => ({ value: o.value, label: o.label }))}
+      />
 
       {error && (
-        <div className="rounded-2xl border border-gray-200 bg-white p-4 text-center text-sm text-gray-600 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300">
+        <div className="rounded-card border border-mz-line bg-mz-surface p-4 text-center text-sm text-mz-muted">
           <p>{error}</p>
-          <button onClick={() => void load()} className="mt-3 rounded-xl bg-mc-yellow px-4 py-2 font-bold text-gray-800 active:scale-95">
+          <PrimaryButton size="md" onClick={() => void load()} className="mt-3">
             Riprova
-          </button>
+          </PrimaryButton>
         </div>
       )}
 
-      {!error && friends === null && <p className="py-8 text-center text-sm text-gray-500 dark:text-gray-400">Un attimo…</p>}
+      {!error && friends === null && <p className="py-8 text-center text-sm text-mz-muted">Un attimo…</p>}
 
       {!error && friends !== null && ranked.length <= 1 && (
-        <p className="rounded-2xl bg-mc-yellow/20 p-4 text-center text-sm text-gray-700 dark:text-gray-200">
+        <p className="rounded-card bg-mz-chosen-bg p-4 text-center text-sm text-mz-text">
           Per ora ci sei solo tu. Invita i tuoi amici qui sotto: li trovi in classifica con te.
         </p>
       )}
@@ -135,35 +126,31 @@ export function Friends() {
             <li key={f.userId}>
               <button
                 onClick={() => setOpen(f)}
-                className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left shadow-sm transition-transform active:scale-[0.98] ${what ? 'ring-2 ring-mc-red ring-offset-2 ring-offset-gray-50 dark:ring-offset-gray-950' : ''} ${
-                  me
-                    ? 'border-mc-yellow bg-mc-yellow/15 dark:border-mc-yellow/60 dark:bg-mc-yellow/10'
-                    : 'border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900'
+                className={`flex w-full items-center gap-3 rounded-card border p-3.5 text-left transition-transform active:scale-[0.98] ${what ? 'ring-2 ring-mz-red ring-offset-2 ring-offset-mz-bg' : ''} ${
+                  me ? 'border-mz-yellow bg-mz-chosen-bg' : 'border-mz-line bg-mz-surface'
                 }`}
               >
-                <span className="w-7 flex-none text-center font-display text-lg font-bold text-gray-500 dark:text-gray-400">
-                  {MEDALS[i] ?? i + 1}
+                <span className={`flex h-[30px] w-[30px] flex-none items-center justify-center rounded-full font-display text-[15px] font-bold ${MEDAL_COLORS[i] ?? 'bg-mz-surface-2 text-mz-muted'}`}>
+                  {i + 1}
                 </span>
-                <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-mc-red/10 dark:bg-mc-red/20">
-                  <FoodIcon name={level.icon} size={30} />
+                <span className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-mz-surface-2">
+                  <LevelIcon level={level} size={30} />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-1.5">
-                    <span className="truncate font-display font-bold text-gray-800 dark:text-gray-100">{f.name}</span>
-                    {me && (
-                      <span className="rounded-full bg-mc-yellow px-1.5 py-0.5 text-[0.6rem] font-bold uppercase text-gray-800">Tu</span>
-                    )}
+                  <span className="flex flex-wrap items-center gap-1.5">
+                    <span className="truncate font-display text-[19px] font-semibold text-mz-text">{f.name}</span>
+                    {me && <Chip className="bg-mz-yellow px-2.5 py-0.5 text-[11px] uppercase text-mz-on-yellow">Tu</Chip>}
                     {what && (
-                      <span className="flex-none rounded-full bg-mc-red px-1.5 py-0.5 text-[0.6rem] font-bold uppercase text-white">
+                      <Chip className="bg-mz-red px-2.5 py-0.5 text-[11px] uppercase text-white">
                         {what === 'joined' ? 'Nuovo' : what === 'passedYou' ? 'Ti ha superato' : 'Superato!'}
-                      </span>
+                      </Chip>
                     )}
                   </span>
                 </span>
                 {/* One number only, the one the list is ordered by: the rest is in the sheet */}
-                <span className="flex-none text-right">
-                  <span className="block font-display text-2xl font-bold leading-tight text-gray-800 dark:text-gray-100">{value}</span>
-                  <span className="block text-[0.7rem] text-gray-500 dark:text-gray-400">{unit(order, value)}</span>
+                <span className="flex-none text-right leading-tight">
+                  <span className="block font-display text-[28px] font-bold text-mz-text">{value}</span>
+                  <span className="block text-xs font-bold text-mz-muted">{unit(order, value)}</span>
                 </span>
               </button>
             </li>
@@ -218,24 +205,23 @@ function InviteButton() {
   };
 
   return (
-    <div className="rounded-2xl border border-dashed border-mc-red/40 bg-white p-4 text-center dark:border-mc-red/50 dark:bg-gray-900">
-      <button
-        onClick={() => void invite()}
-        disabled={busy}
-        className="w-full rounded-xl bg-mc-red px-4 py-3 font-display text-base font-bold text-white shadow-sm transition-transform active:scale-95 disabled:opacity-60"
-      >
-        {busy ? '…' : '➕ Invita un amico'}
-      </button>
-      <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-        {note ?? 'Gli mandi un link: lo apre, scrive la sua email ed è dentro, in classifica con te.'}
-      </p>
+    <div className="flex flex-col items-center gap-3 rounded-hero border-[1.5px] border-dashed border-mz-line p-[22px] text-center">
+      <span className="flex h-16 w-16 flex-none rotate-[6deg] items-center justify-center rounded-[19px] bg-mz-surface-2 shadow-[0_4px_0_rgba(0,0,0,.28)]">
+        <Icon name="users" size={32} className="text-mz-red-light" />
+      </span>
+      <h3 className="font-display text-xl font-semibold text-mz-text">Sfida un amico</h3>
+      <p className="max-w-[270px] text-[15px] leading-snug text-mz-muted">La classifica è più bella in compagnia: invita qualcuno e confrontate i McDonald's visitati.</p>
+      <PrimaryButton onClick={() => void invite()} disabled={busy}>
+        <Icon name="share" size={18} /> {busy ? 'Un attimo…' : 'Invita un amico'}
+      </PrimaryButton>
+      <p className="text-xs text-mz-muted">{note ?? 'Gli mandi un link: lo apre, scrive la sua email ed è dentro, in classifica con te.'}</p>
       {manual && (
         <input
           readOnly
           value={manual}
           onFocus={e => e.currentTarget.select()}
           aria-label="Link dell'invito"
-          className="mt-2 w-full rounded-lg border border-gray-300 bg-gray-50 px-2 py-1.5 text-xs text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200"
+          className="w-full rounded-btn border border-mz-line bg-mz-surface-2 px-2.5 py-1.5 text-xs text-mz-text"
         />
       )}
     </div>
@@ -259,70 +245,77 @@ function FriendSheet({
   // Out of the restaurants open today, as on everybody's Home
   const total = useMemo(() => mcdonalds.filter(mc => mc.opened).length, [mcdonalds]);
 
+  const [view, setView] = useState<'passaporto' | 'album'>('passaporto');
+
   return (
-    <div className="fixed inset-0 z-[2100] flex items-end justify-center bg-black/40" onClick={onClose}>
+    <div className="fixed inset-0 z-[2100] flex items-end justify-center bg-black/50" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label={friend.name}
-        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border-t border-gray-200 bg-gray-50 shadow-2xl animate-[toast-in_0.25s_ease-out] dark:border-gray-800 dark:bg-gray-950"
+        className="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border-t border-mz-line bg-mz-bg animate-[toast-in_0.25s_ease-out]"
         style={{ paddingBottom: 'calc(1.5rem + var(--safe-bottom))' }}
         onClick={e => e.stopPropagation()}
       >
-        <div className="relative overflow-hidden rounded-t-3xl bg-gradient-to-br from-mc-red to-red-700 px-5 pb-5 pt-4 text-white">
-          <button
-            onClick={onClose}
-            aria-label="Chiudi"
-            className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/25 text-white"
-          >
-            ✕
+        <div className="relative flex flex-col gap-4 overflow-hidden rounded-t-3xl bg-mz-red px-5 pb-5 pt-4 text-white">
+          <button onClick={onClose} aria-label="Chiudi" className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-black/25 text-white">
+            <Icon name="close" size={16} />
           </button>
-          <div className="flex items-center gap-3">
-            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white shadow-md">
-              <FoodIcon name={level.icon} size={40} />
+          <div className="flex items-center gap-3.5">
+            <span className="flex h-14 w-14 flex-none items-center justify-center rounded-full bg-mz-yellow text-mz-on-yellow">
+              <LevelIcon level={level} size={36} />
             </span>
             <div className="min-w-0">
               <p className="truncate font-display text-2xl font-bold leading-tight">
                 {friend.name}
-                {me && <span className="ml-2 align-middle text-xs font-bold uppercase text-mc-yellow">Tu</span>}
+                {me && <Chip className="ml-2 bg-mz-yellow px-2 py-0.5 align-middle text-[11px] uppercase text-mz-on-yellow">Tu</Chip>}
               </p>
-              <p className="text-sm text-white/85">
+              <p className="text-sm text-[#FFE9E4]">
                 Livello {friend.level} · {level.name}
               </p>
             </div>
           </div>
-          <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-            <div className="rounded-2xl bg-black/20 py-2">
+          <div className="grid grid-cols-3 gap-2 text-center">
+            <div className="rounded-card bg-black/20 py-2">
               <p className="font-display text-2xl font-bold">{friend.visited}</p>
-              <p className="text-[0.7rem] text-white/80">di {total} Mc</p>
+              <p className="text-[0.7rem] text-[#FFE9E4]">di {total} Mc</p>
             </div>
-            <div className="rounded-2xl bg-black/20 py-2">
+            <div className="rounded-card bg-black/20 py-2">
               <p className="font-display text-2xl font-bold">{friend.verified}</p>
-              <p className="text-[0.7rem] text-white/80">{friend.verified === 1 ? 'verificato' : 'verificati'}</p>
+              <p className="text-[0.7rem] text-[#FFE9E4]">{friend.verified === 1 ? 'verificato' : 'verificati'}</p>
             </div>
-            <div className="rounded-2xl bg-black/20 py-2">
+            <div className="rounded-card bg-black/20 py-2">
               <p className="font-display text-2xl font-bold">{friend.stamps.length}</p>
-              <p className="text-[0.7rem] text-white/80">{friend.stamps.length === 1 ? 'timbro' : 'timbri'}</p>
+              <p className="text-[0.7rem] text-[#FFE9E4]">{friend.stamps.length === 1 ? 'timbro' : 'timbri'}</p>
             </div>
           </div>
-          {friend.visits_total > friend.visited && (
-            <p className="mt-3 text-sm text-white/90">🔁 {friend.visits_total} visite in tutto, ritorni compresi</p>
-          )}
+          {friend.visits_total > friend.visited && <p className="text-sm text-[#FFE9E4]">{friend.visits_total} visite in tutto, ritorni compresi</p>}
           {friend.last_visit && (
-            <p className="mt-3 text-sm text-white/90">
-              🍟 Ultimo Mc: <span className="font-semibold">{friend.last_visit.name.replace("McDonald's ", '')}</span> (
-              {friend.last_visit.city}), {ago(friend.last_visit.at)}
+            <p className="text-sm text-[#FFE9E4]">
+              Ultimo Mc: <span className="font-semibold text-white">{friend.last_visit.name.replace("McDonald's ", '')}</span> ({friend.last_visit.city}), {ago(friend.last_visit.at)}
             </p>
           )}
         </div>
 
-        <div className="flex flex-col gap-6 px-4 pt-5">
-          <Passport unlocked={unlocked} unlockedAt={{}} progress={{}} focused={[]} />
-          <section>
-            <SectionTitle icon="mcflurry">Regioni</SectionTitle>
-            <ItalyMap tiers={tiers} className="mx-auto mb-5 w-full max-w-[15rem]" />
-            <RegionAlbum summaries={summaries} wasComplete={wasComplete} completedAt={{}} diamondAt={{}} />
-          </section>
+        <div className="flex flex-col gap-4 px-5 pt-5">
+          <Segmented
+            label="Passaporto o Album"
+            value={view}
+            onChange={setView}
+            stretch
+            options={[
+              { value: 'passaporto', label: 'Passaporto' },
+              { value: 'album', label: 'Album' },
+            ]}
+          />
+          {view === 'passaporto' ? (
+            <Passport unlocked={unlocked} unlockedAt={{}} progress={{}} focused={[]} />
+          ) : (
+            <div className="flex flex-col gap-4">
+              <ItalyMap tiers={tiers} className="mx-auto w-full max-w-[15rem]" />
+              <RegionAlbum summaries={summaries} wasComplete={wasComplete} completedAt={{}} diamondAt={{}} />
+            </div>
+          )}
         </div>
       </div>
     </div>

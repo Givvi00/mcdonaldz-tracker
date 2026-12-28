@@ -5,23 +5,66 @@ import { getAchievementProgress } from '@/services/achievements';
 import { regionRecordType, regionSummaries, regionTier, type RegionTier } from '@/services/regions';
 import { ItalyMap } from '@/components/ItalyMap';
 import { Passport } from '@/components/Passport';
-import { VerifiedBadge } from '@/components/VerifiedBadge';
 import { RegionAlbum } from '@/components/RegionAlbum';
-import type { FoodIconName } from '@/utils/foodTheme';
-import { FoodPattern } from '@/components/FoodPattern';
-import { FoodProgressBar } from '@/components/FoodProgressBar';
-import { Receipt } from '@/components/Receipt';
-import { SectionTitle } from '@/components/SectionTitle';
+import { Icon } from '@/components/ui/Icon';
+import { Segmented } from '@/components/ui/primitives';
+import { VerifiedBadge } from '@/components/VerifiedBadge';
 import type { Achievement } from '@shared/types';
-import { levelInfo } from '@/utils/foodTheme';
-import { shareCard } from '@/services/shareCard';
-import { visitCount } from '@/utils/checkins';
+import { lastCounted, visitCount } from '@/utils/checkins';
+import { TIER_FILL } from '@/utils/regionColors';
 
+type View = 'passaporto' | 'album';
+
+// Gli stessi colori dipinti sulla mappa (TIER_FILL), non una seconda tavolozza a parte: prima la legenda aveva i
+// suoi valori, diversi da quelli veri sulla mappa, e mancavano "Vuota" e "In corso" (due dei cinque colori usati).
+const TIER_LEGEND: Array<{ tier: RegionTier; label: string; color: string }> = [
+  { tier: 'empty', label: 'Vuota', color: TIER_FILL.empty },
+  { tier: 'progress', label: 'In corso', color: TIER_FILL.progress },
+  { tier: 'silver', label: 'Argento', color: TIER_FILL.silver },
+  { tier: 'gold', label: 'Oro', color: TIER_FILL.gold },
+  { tier: 'diamond', label: 'Diamante', color: TIER_FILL.diamond },
+];
+
+function StatCard({ value, suffix, label, color, of, badge }: {
+  value: number;
+  suffix?: string;
+  label: string;
+  color: string;
+  of: number;
+  badge: React.ReactNode;
+}) {
+  const pct = of > 0 ? Math.min(100, (value / of) * 100) : 0;
+  return (
+    <div className="relative flex flex-col gap-1 rounded-[20px] border border-mz-line bg-mz-surface p-3.5">
+      <span className="absolute right-3 top-3 flex" aria-hidden>
+        {badge}
+      </span>
+      <span className="whitespace-nowrap font-display text-[30px] font-bold leading-none" style={{ color }}>
+        {value}
+        {suffix && <span className="text-base text-mz-muted">{suffix}</span>}
+      </span>
+      <span className="text-[13px] font-semibold text-mz-muted">{label}</span>
+      <span
+        className="mt-2 block h-2 w-full flex-none overflow-hidden rounded-full"
+        style={{ background: `color-mix(in srgb, ${color} 25%, transparent)` }}
+        aria-hidden
+      >
+        <span className="block h-full rounded-full" style={{ width: `${pct}%`, minWidth: value > 0 ? 6 : 0, background: color }} />
+      </span>
+    </div>
+  );
+}
+
+/**
+ * DESIGN.md "Stats": tre numeri (Visitati, Verificati, Regioni) → selettore Passaporto | Album. Il progresso verso
+ * il prossimo livello resta solo in Home ("un posto solo per ogni cosa"): qui non si ripete.
+ */
 export function Stats() {
-  const { user, visits, getVisitedCount, getCountedTotal, getRegionStats, mcdonalds, focusedAchievements, clearFocusedAchievement } =
+  const { user, visits, getVisitedCount, getCountedTotal, mcdonalds, focusedAchievements, clearFocusedAchievement, openDetail } =
     useMcdonaldStore();
   const [achievements, setAchievements] = useState<Achievement[]>([]);
-  const [sharing, setSharing] = useState(false);
+  const [view, setView] = useState<View>('passaporto');
+  const [favoritesOpen, setFavoritesOpen] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -29,13 +72,13 @@ export function Stats() {
     }
   }, [user, visits]);
 
-  // Arrived from an achievement toast: scroll to that achievement and highlight it for a few seconds
+  // Arrived from an achievement toast: show the right tab, scroll to that achievement and highlight it
   useEffect(() => {
     if (focusedAchievements.length === 0) return;
+    const first = focusedAchievements[0];
+    const region = /^(REGION|DIAMOND):(.+)$/.exec(first)?.[2];
+    setView(region ? 'album' : 'passaporto');
     const scroll = setTimeout(() => {
-      // A region goes to its sticker; a stamp to the passport, which then leafs through to it
-      const first = focusedAchievements[0];
-      const region = /^(REGION|DIAMOND):(.+)$/.exec(first)?.[2];
       document.getElementById(region ? `region-${region}` : 'passport')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, 400);
     // Long enough for the passport to reach the last page
@@ -47,24 +90,17 @@ export function Stats() {
   }, [focusedAchievements, clearFocusedAchievement]);
 
   const visitedCount = getVisitedCount();
-  const regionStats = getRegionStats();
   const totalMcdonalds = getCountedTotal();
-  const latest = visits.reduce<(typeof visits)[number] | null>((best, v) => (!best || v.visitedAt > best.visitedAt ? v : best), null);
-  const lastMc = latest ? mcdonalds.find(m => m.id === latest.mcdonaldId) : undefined;
-  const lastVisit = latest && lastMc ? { city: lastMc.city, visitedAt: latest.visitedAt } : null;
-  const percentage = totalMcdonalds > 0 ? Math.round((visitedCount / totalMcdonalds) * 100) : 0;
   const verifiedCount = visits.filter(v => v.verified).length;
   // Every time you went, returns included (utils/checkins)
   const allVisits = visits.reduce((sum, v) => sum + visitCount(v), 0);
-  const verifiedShare = visitedCount > 0 ? Math.round((verifiedCount / visitedCount) * 100) : 0;
-  // Verified visits per region, for the receipt
-  const regionOf = new Map(mcdonalds.map(m => [m.id, m.region]));
-  const verifiedByRegion = new Map<string, number>();
-  for (const v of visits) {
-    const region = v.verified ? regionOf.get(v.mcdonaldId) : undefined;
-    if (region) verifiedByRegion.set(region, (verifiedByRegion.get(region) ?? 0) + 1);
-  }
-  const receiptRows = regionStats.map(r => ({ ...r, verified: verifiedByRegion.get(r.region) ?? 0 }));
+  // I tuoi preferiti: solo chi ha almeno un ritorno, altrimenti sarebbero tutti a pari merito con 1
+  const mcById = new Map(mcdonalds.map(m => [m.id, m]));
+  const topVisited = visits
+    .map(v => ({ visit: v, mc: mcById.get(v.mcdonaldId), count: visitCount(v) }))
+    .filter((r): r is { visit: typeof visits[number]; mc: NonNullable<ReturnType<typeof mcById.get>>; count: number } => r.count >= 2 && !!r.mc)
+    .sort((a, b) => b.count - a.count || lastCounted(b.visit) - lastCounted(a.visit))
+    .slice(0, 5);
   const progress = getAchievementProgress(mcdonalds, visits);
   const summaries = regionSummaries(mcdonalds, visits);
   const unlockedIds = new Set(achievements.map(a => a.type));
@@ -79,89 +115,118 @@ export function Stats() {
 
   const tiers: Record<string, RegionTier> = {};
   for (const r of summaries) tiers[r.region] = regionTier(r, wasComplete.has(r.region));
+  const regionsDone = Object.values(tiers).filter(t => t === 'gold' || t === 'diamond').length;
 
-  const share = async () => {
-    const level = levelInfo(visitedCount);
-    setSharing(true);
-    try {
-      await shareCard({
-        username: user?.name,
-        visited: visitedCount,
-        total: totalMcdonalds,
-        verified: verifiedCount,
-        level: level.number,
-        levelName: level.level.name,
-        stamps: achievements.filter(a => !a.type.startsWith('REGION:') && !a.type.startsWith('DIAMOND:')).length,
-        regions: receiptRows.map(r => ({ region: r.region, visited: r.visited, verified: r.verified, total: r.total, tier: tiers[r.region] ?? 'empty' })),
-      });
-    } catch {
-      // nothing to tell: the share sheet could not open, the button can be tapped again
-    } finally {
-      setSharing(false);
-    }
-  };
 
   return (
-    <div className="flex flex-col gap-6 px-4 pt-4 pb-8">
-      {/* Big Counter */}
-      <div className="relative bg-gradient-to-br from-mc-red to-red-700 text-white rounded-3xl p-6 text-center shadow-lg shadow-red-900/20 overflow-hidden">
-        <FoodPattern />
-        <button
-          onClick={() => void share()}
-          disabled={sharing}
-          aria-label="Condividi i tuoi numeri"
-          className="absolute right-2 top-2 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm transition-transform active:scale-95 disabled:opacity-60"
-        >
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={sharing ? 'animate-pulse' : undefined}>
-            <path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13" />
-          </svg>
-        </button>
-        <div className="relative">
-          <p className="text-sm opacity-90 font-display font-semibold">Totale McDonald's Visitati</p>
-          <p className="text-6xl font-display font-bold mt-2">{visitedCount}</p>
-          <p className="text-sm opacity-90 mt-1">di {totalMcdonalds} in Italia</p>
-          {lastVisit && (
-            <p className="mt-1 text-xs opacity-80">
-              Ultimo Mc: {lastVisit.city} · {new Date(lastVisit.visitedAt).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' })}
-            </p>
-          )}
-          {verifiedCount > 0 && (
-            <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-white/15 py-0.5 pl-0.5 pr-2.5 text-xs font-semibold">
-              <VerifiedBadge size={20} /> {verifiedCount} {verifiedCount === 1 ? 'verificata' : 'verificate'} · {verifiedShare}% delle visite
-            </p>
-          )}
-          {allVisits > visitedCount && (
-            <p className="mt-1.5 text-xs font-semibold opacity-90">🔁 {allVisits} visite in tutto, ritorni compresi</p>
-          )}
-          <p className="text-2xl font-display font-bold mt-3">{percentage}%</p>
-          <FoodProgressBar percentage={percentage} />
+    <div className="flex flex-col gap-5 px-5 pb-8 pt-5">
+      <section className="flex flex-col gap-3.5">
+        {/* Un colore per numero (verde visitati, blu verificati, giallo regioni), lo stesso del pallino nelle card
+            ristorante e nella Lista; una barra con quanto manca */}
+        <div className="grid grid-cols-3 gap-2.5">
+          <StatCard
+            value={visitedCount}
+            label="Visitati"
+            color="rgb(var(--mz-green))"
+            of={totalMcdonalds}
+            badge={
+              <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-mz-green text-white">
+                <Icon name="check" size={14} stroke={3} />
+              </span>
+            }
+          />
+          <StatCard
+            value={verifiedCount}
+            label="Verificati"
+            color="rgb(var(--mz-blue))"
+            of={visitedCount}
+            badge={<VerifiedBadge size={30} />}
+          />
+          <StatCard
+            value={regionsDone}
+            suffix={`/${summaries.length}`}
+            label="Regioni"
+            color="rgb(var(--mz-yellow))"
+            of={summaries.length}
+            badge={
+              <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-mz-yellow text-mz-on-yellow">
+                <Icon name="map" size={14} stroke={2.4} />
+              </span>
+            }
+          />
         </div>
-      </div>
+        {allVisits > visitedCount && (
+          <p className="text-center text-xs font-semibold text-mz-muted">{allVisits} visite totali, in {visitedCount} McDonald's diversi</p>
+        )}
+        <p className="text-center text-xs text-mz-muted">
+          Verificati: segnati mentre eri sul posto. Regioni: quelle in cui hai visitato tutti i McDonald's.
+        </p>
+      </section>
 
-      <Passport unlocked={unlockedIds} unlockedAt={unlockedAt} progress={progress} focused={focusedAchievements} />
+      {topVisited.length > 0 && (
+        <section className="overflow-hidden rounded-card border border-mz-line bg-mz-surface">
+          <button
+            onClick={() => setFavoritesOpen(o => !o)}
+            aria-expanded={favoritesOpen}
+            className="flex min-h-11 w-full items-center gap-2 px-3.5 py-2.5 text-left"
+          >
+            <Icon name="flame" size={18} className="flex-none text-mz-red" />
+            <span className="flex-1 font-display text-[15px] font-semibold text-mz-text">I tuoi preferiti</span>
+            <Icon
+              name="chevronRight"
+              size={18}
+              className={`text-mz-muted transition-transform ${favoritesOpen ? 'rotate-90' : ''}`}
+            />
+          </button>
+          {favoritesOpen && (
+            <ol className="flex flex-col border-t border-mz-line">
+              {topVisited.map(({ mc, count }, i) => (
+                <li key={mc.id} className={i > 0 ? 'border-t border-mz-line' : ''}>
+                  <button
+                    onClick={() => openDetail(mc.id)}
+                    className="flex min-h-11 w-full items-center gap-2.5 px-3.5 py-2 text-left active:bg-mz-surface-2"
+                  >
+                    <span className="w-4 flex-none text-center font-display text-sm font-bold text-mz-muted">{i + 1}</span>
+                    <span className="min-w-0 flex-1 truncate text-sm font-semibold text-mz-text">
+                      {mc.name} <span className="font-normal text-mz-muted">· {mc.city}</span>
+                    </span>
+                    <span className="flex-none text-xs font-bold text-mz-text">×{count}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+      )}
 
-      <Section icon="mcflurry" title="Regioni">
-        <ItalyMap tiers={tiers} className="mx-auto mb-5 w-full max-w-[15rem]" />
-        <RegionAlbum
-          summaries={summaries}
-          wasComplete={wasComplete}
-          completedAt={completedAt}
-          diamondAt={diamondAt}
-          focused={focusedAchievements}
-        />
-        <div className="mt-5">
-          <Receipt name={user?.name} rows={receiptRows} visited={visitedCount} total={totalMcdonalds} verified={verifiedCount} />
+      <Segmented
+        label="Passaporto o Album"
+        value={view}
+        onChange={setView}
+        stretch
+        options={[
+          { value: 'passaporto', label: 'Passaporto' },
+          { value: 'album', label: 'Album' },
+        ]}
+      />
+
+      {view === 'passaporto' ? (
+        <Passport unlocked={unlockedIds} unlockedAt={unlockedAt} progress={progress} focused={focusedAchievements} />
+      ) : (
+        <div className="flex flex-col gap-4">
+          <div className="flex items-center justify-center gap-5">
+            {TIER_LEGEND.map(l => (
+              <span key={l.tier} className="inline-flex items-center gap-1.5 text-xs font-bold text-mz-muted">
+                <span className="h-2.5 w-2.5 flex-none rounded-full" style={{ background: l.color }} />
+                {l.label}
+              </span>
+            ))}
+          </div>
+          <ItalyMap tiers={tiers} className="mx-auto w-full max-w-[15rem]" />
+          <RegionAlbum summaries={summaries} wasComplete={wasComplete} completedAt={completedAt} diamondAt={diamondAt} focused={focusedAchievements} />
         </div>
-      </Section>
-    </div>
-  );
-}
+      )}
 
-function Section({ icon, title, children }: { icon: FoodIconName; title: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <SectionTitle icon={icon}>{title}</SectionTitle>
-      {children}
     </div>
   );
 }

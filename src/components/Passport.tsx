@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ACHIEVEMENT_LIST, FAMILIES, type AchievementProgress } from '@/services/achievements';
 import { Stamp } from '@/components/Stamp';
+import { Icon } from '@/components/ui/Icon';
 
 interface Props {
   unlocked: ReadonlySet<string>;
@@ -93,8 +94,11 @@ function Cover({ got, total, sheen }: { got: number; total: number; sheen: boole
         <div>
           <div className="mx-auto mb-2 h-px w-24 bg-gradient-to-r from-transparent via-[#F5C542] to-transparent" />
           <p className={`font-display text-[12px] font-semibold tracking-[0.28em] ${GOLD_TEXT}`}>McDONALDZ TRACKER</p>
-          <p className="mt-1.5 text-[11px] font-semibold text-[#FFE9A0]/90">
+          <p className="mt-1.5 text-[12px] font-semibold text-[#FFE9A0]/90">
             {got} / {total} timbri
+          </p>
+          <p className="mx-auto mt-2 max-w-[15rem] text-[12px] leading-snug text-[#FFE9A0]/80">
+            Regioni, geografia e tipi di locale: contano solo le visite col sigillo blu.
           </p>
         </div>
       </div>
@@ -139,11 +143,11 @@ function FamilyPage({
 
       <header className="relative flex items-baseline justify-between">
         <h4 className="font-display text-[15px] font-bold uppercase tracking-[0.1em]">{family.title}</h4>
-        <span className="text-[11px] text-[#7A6657] dark:text-[#B9A793]">
+        <span className="text-[12px] text-[#7A6657] dark:text-[#B9A793]">
           {familyGot} su {items.length}
         </span>
       </header>
-      <p className="relative text-[11px] text-[#7A6657] dark:text-[#B9A793]">{family.blurb}</p>
+      <p className="relative text-[12px] text-[#7A6657] dark:text-[#B9A793]">{family.blurb}</p>
 
       <div className="relative mt-3 grid grid-cols-3 gap-x-1 gap-y-1">
         {items.map(def => {
@@ -164,10 +168,10 @@ function FamilyPage({
                 {state === 'secret' ? '???' : def.name}
               </span>
               {has && unlockedAt[def.id] && (
-                <span className="text-[9.5px] font-semibold text-[#8A7563] dark:text-[#B9A793]">{shortDate(unlockedAt[def.id])}</span>
+                <span className="text-[10.5px] font-semibold text-[#8A7563] dark:text-[#B9A793]">{shortDate(unlockedAt[def.id])}</span>
               )}
               {state === 'no' && p && p.target > 1 && (
-                <span className="text-[10px] font-bold text-mc-red dark:text-red-400">
+                <span className="text-[11px] font-bold text-mc-red dark:text-red-400">
                   {p.current}/{p.target}
                 </span>
               )}
@@ -177,12 +181,12 @@ function FamilyPage({
       </div>
 
       {/* details of the tapped stamp */}
-      <div className="absolute bottom-8 left-7 right-4 min-h-[44px] rounded-lg border border-[#C9A24A]/60 bg-white/60 px-2.5 py-1.5 text-[11px] leading-snug dark:bg-black/25">
+      <div className="absolute bottom-8 left-7 right-4 min-h-[44px] rounded-lg border border-[#C9A24A]/60 bg-[#FFF8E8] px-2.5 py-1.5 text-[12px] leading-snug shadow-md dark:bg-[#2A201B]">
         {current ? (
           <>
             <p className="font-bold">
               {current.secret && !currentHas ? '???' : current.name}
-              {currentHas && <span className="ml-1 text-green-700 dark:text-green-400">✓</span>}
+              {currentHas && <Icon name="check" size={13} className="ml-1 inline text-green-700 dark:text-green-400" />}
             </p>
             <p className="text-[#7A6657] dark:text-[#B9A793]">
               {current.secret && !currentHas ? 'Timbro segreto: lo scopri per caso.' : current.description}
@@ -203,7 +207,7 @@ function FamilyPage({
         )}
       </div>
 
-      <div className="absolute inset-x-0 bottom-2 flex items-center justify-center gap-2 text-[10px] font-semibold text-[#A08F80] dark:text-[#8E7D6C]">
+      <div className="absolute inset-x-0 bottom-2 flex items-center justify-center gap-2 text-[11px] font-semibold text-[#A08F80] dark:text-[#8E7D6C]">
         <span className="font-display text-[13px] font-bold opacity-50">Mz.</span>
         <span className="flex items-center gap-1" aria-label={`Pagina ${number} di ${PAGES - 1}`}>
           {Array.from({ length: PAGES }, (_, i) => (

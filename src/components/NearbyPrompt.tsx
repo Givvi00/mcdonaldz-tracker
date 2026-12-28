@@ -4,6 +4,7 @@ import { distanceKm, formatDistance } from '@/utils/geo';
 import { shortMcName } from '@/utils/format';
 import type { McDonald } from '@shared/types';
 import { VerifiedBadge } from '@/components/VerifiedBadge';
+import { Icon } from '@/components/ui/Icon';
 
 /** How close a restaurant must seem for "Ti trovi qui?" (the position is refreshed while the app is in use) */
 const NEARBY_RADIUS_KM = 0.5;
@@ -94,8 +95,8 @@ export function NearbyPrompt() {
           {again ? (
             <VerifiedBadge size={44} />
           ) : (
-            <span className="flex items-center justify-center w-11 h-11 rounded-2xl bg-gradient-to-br from-mc-red to-red-700 text-mc-yellow text-2xl shadow-sm flex-shrink-0">
-              📍
+            <span className="flex items-center justify-center w-11 h-11 rounded-2xl bg-gradient-to-br from-mc-red to-red-700 text-mc-yellow shadow-sm flex-shrink-0">
+              <Icon name="pin" size={22} />
             </span>
           )}
           <div className="min-w-0">
@@ -108,7 +109,7 @@ export function NearbyPrompt() {
         <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
           {again
             ? 'L’avevi già segnato, ma la visita non è verificata: fallo adesso che sei qui.'
-            : 'Visita un nuovo Mc e segna la conquista! 🎉'}
+            : 'Visita un nuovo Mc e segna la conquista!'}
         </p>
         <div className="flex gap-2">
           <button
@@ -123,7 +124,7 @@ export function NearbyPrompt() {
               again ? 'bg-blue-600' : 'bg-mc-red'
             }`}
           >
-            {again ? 'Verifica ✓' : 'Segna visita ✓'}
+            {again ? 'Verifica' : 'Segna visita'}
           </button>
         </div>
       </div>

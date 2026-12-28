@@ -1,5 +1,6 @@
 import { FoodIcon } from '@/components/FoodIcon';
 import { VerifiedBadge } from '@/components/VerifiedBadge';
+import { Icon } from '@/components/ui/Icon';
 
 interface Row {
   region: string;
@@ -44,7 +45,9 @@ export function Receipt({ name, rows, visited, total, verified = 0 }: Props) {
               <li className="flex items-center gap-1 text-[0.65rem] font-bold tracking-wide text-gray-500">
                 <span className="flex-1">REGIONE</span>
                 <span className={COL} title="Visitati" aria-label="Visitati">
-                  <span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full bg-green-600 text-[0.55rem] text-white">✓</span>
+                  <span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-full bg-green-600 text-white">
+                    <Icon name="check" size={9} />
+                  </span>
                 </span>
                 <span className={COL} title="Verificati" aria-label="Verificati">
                   <VerifiedBadge size={16} />

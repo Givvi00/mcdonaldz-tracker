@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { FoodIcon } from '@/components/FoodIcon';
+import { LevelIcon } from '@/components/LevelIcon';
 import { useMcdonaldStore } from '@/store/mcdonaldStore';
 import { FOOD_ICONS, LEVELS } from '@/utils/foodTheme';
 import { ACHIEVEMENTS } from '@/services/achievements';
@@ -236,7 +237,7 @@ export function FoodRain() {
   const tiers = regionTiers(celebration.kind === 'region');
 
   return (
-    <div className="food-rain fixed inset-0 z-[2500] overflow-hidden pointer-events-none" aria-hidden="true">
+    <div className="food-rain fixed inset-0 z-[2700] overflow-hidden pointer-events-none" aria-hidden="true">
       {big && <Veil ms={plan.time} />}
       {/* Under the box, so a fry comes out from behind its front */}
       {show.rockets.map(p => (
@@ -349,7 +350,7 @@ export function FoodRain() {
           </div>
           <div className="px-5 pb-4 pt-3">
             <div className="relative mx-auto -mt-0.5 flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full border-[3px] border-[#3B2A22] bg-white shadow-md ring-4 ring-white/70">
-              <FoodIcon name={level.icon} size={48} />
+              <LevelIcon level={level} size={48} />
               <span className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#3B2A22] bg-mc-red font-display text-sm font-bold text-white">
                 {celebration.level}
               </span>
@@ -435,13 +436,27 @@ export function FoodRain() {
 const VEIL_IN_MS = 600;
 const VEIL_OUT_MS = 900;
 
-/** Dims and softly blurs the app for the whole celebration and swallows taps, so nothing else can be pressed meanwhile */
+/**
+ * Dims and softly blurs the app for the whole celebration, so nothing behind it can be pressed meanwhile. A tap ends
+ * this celebration and moves on to the next one waiting: level, region and stamps together can last more than 20 s.
+ */
 function Veil({ ms }: { ms: number }) {
+  const clearCelebration = useMcdonaldStore(state => state.clearCelebration);
   return (
     <div
+      role="button"
+      aria-label="Salta la festa"
+      onClick={clearCelebration}
       className="pointer-events-auto absolute inset-0 bg-black/45"
       style={{ animation: `veil-in ${VEIL_IN_MS}ms ease-out both, veil-out ${VEIL_OUT_MS}ms ease-in ${ms - VEIL_OUT_MS}ms forwards` }}
-    />
+    >
+      <span
+        className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/50 px-3.5 py-1.5 text-xs font-semibold text-white/90"
+        style={{ top: 'calc(var(--safe-top) + 20px)' }}
+      >
+        Tocca per saltare
+      </span>
+    </div>
   );
 }
 
@@ -454,7 +469,7 @@ function StampShow({ stamps }: { stamps: string[] }) {
   const secret = shown.some(id => ACHIEVEMENTS[id]?.secret);
 
   return (
-    <div className="food-rain fixed inset-0 z-[2500] overflow-hidden pointer-events-none" aria-hidden="true">
+    <div className="food-rain fixed inset-0 z-[2700] overflow-hidden pointer-events-none" aria-hidden="true">
       <Veil ms={total * 1000} />
       <div className="absolute inset-x-0 flex flex-col items-center gap-6" style={{ top: '42%', transform: 'translateY(-50%)' }}>
         <p

@@ -1,4 +1,5 @@
 import type { McDonald } from '@shared/types';
+import type { IconName } from '@/components/ui/Icon';
 
 /** The hand-drawn food icons (drawings in components/foodSprite.ts): used for the pattern, the food shower and the map markers */
 export const FOOD_ICONS = [
@@ -39,11 +40,11 @@ export const LEVELS: readonly Level[] = [
   { min: 50, name: 'Maniaco del McFlurry', icon: 'mcflurry' },
   { min: 80, name: 'Happy Meal a 30 anni', icon: 'happy' },
   { min: 120, name: 'Ali e nuggets, sempre', icon: 'wings' },
-  { min: 180, name: 'Big Mac di fiducia', icon: 'bigmac' },
+  { min: 180, name: 'Big Mac di fiducia', icon: 'toast' },
   { min: 260, name: 'Ospite fisso al Drive', icon: 'basket' },
   { min: 380, name: 'Il cassiere sa già cosa vuoi', icon: 'filet' },
   { min: 550, name: 'Mezza Italia in panini', icon: 'wrap' },
-  { min: 800, name: 'Leggenda del Drive', icon: 'toast' },
+  { min: 800, name: 'Leggenda del Drive', icon: 'bigmac' },
 ];
 
 export interface LevelInfo {
@@ -70,16 +71,16 @@ export function levelInfo(visited: number): LevelInfo {
 // ---- Restaurant kind, read from the name and address in the data ----
 
 export interface RestaurantKind {
-  emoji: string;
+  icon: IconName;
   label: string;
 }
 
 const KIND_RULES: Array<{ kind: RestaurantKind; test: RegExp }> = [
-  { kind: { emoji: '✈️', label: 'Aeroporto' }, test: /aeroporto|airport|malpensa|linate|caselle|orio al serio/i },
-  { kind: { emoji: '🚉', label: 'Stazione' }, test: /stazione|termini|centrale|porta susa|porta nuova|porta garibaldi|brignole|principe|\bFSI?\b/i },
-  { kind: { emoji: '⛽', label: 'Area di servizio' }, test: /area di servizio|\bAdS\b|autostrada|uscita [a-z]?\d|agip|tamoil|total-erg|\(eni\)/i },
-  { kind: { emoji: '🚗', label: 'Drive' }, test: /drive/i },
-  { kind: { emoji: '🛍️', label: 'Centro commerciale' }, test: /mall|outlet|retail park|centro comm|\bc\.?c\.?\s|village|galleria|maximall|vulcano/i },
+  { kind: { icon: 'plane', label: 'Aeroporto' }, test: /aeroporto|airport|malpensa|linate|caselle|orio al serio/i },
+  { kind: { icon: 'train', label: 'Stazione' }, test: /stazione|termini|centrale|porta susa|porta nuova|porta garibaldi|brignole|principe|\bFSI?\b/i },
+  { kind: { icon: 'fuel', label: 'Area di servizio' }, test: /area di servizio|\bAdS\b|autostrada|uscita [a-z]?\d|agip|tamoil|total-erg|\(eni\)/i },
+  { kind: { icon: 'car', label: 'Drive' }, test: /drive/i },
+  { kind: { icon: 'shoppingBag', label: 'Centro commerciale' }, test: /mall|outlet|retail park|centro comm|\bc\.?c\.?\s|village|galleria|maximall|vulcano/i },
 ];
 
 /** Special kinds only (airport, station, service area, drive, mall); an ordinary restaurant has none */
