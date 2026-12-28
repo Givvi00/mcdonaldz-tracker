@@ -810,3 +810,16 @@ Aperto, non ancora sistemato: nella Lista a 360 px la fila "Distanza / A–Z / R
 **Da controllare tu dal telefono.**
 1. Profilo → Strada dei livelli, in fondo: il livello 12 ha il Big Mac con la corona; il livello 8 il McToast.
 2. Pulsante 🎆 → "12": nella festa l'icona è il Big Mac con la corona.
+
+## Versione 2.0 e popup delle novità
+
+**Cosa ho cambiato.** Versione 2.0 (package.json, package-lock.json) e nuova voce in cima a `src/data/changelog.ts`, che dopo l'aggiornamento compare nel popup "Novità nell'app" e nel Profilo. Tre punti, scritti per chi usa l'app:
+1. McDonaldz 2.0: tutta rifatta, più semplice, in chiaro e in scuro; dalla Home si segna una visita con il pulsante giallo.
+2. Passaporto più ricco (pagine Visite e Verificate); regioni, geografia e tipi di locale vogliono le visite col sigillo blu; i timbri già presi restano.
+3. Voto facoltativo dopo una visita ("Dai un voto"); le feste si saltano con un tocco.
+
+Data della voce: 2026-12-28. Se la pubblicazione avviene un altro giorno, aggiornarla.
+
+**Come l'ho provato.** Solo `?demo`, 360 e 390 px, tema chiaro e scuro: il popup sta nello schermo con "Ho capito" visibile. Test delle versioni (test-changelog) e typecheck ok.
+
+**Da controllare tu dal telefono.** Il popup compare solo a chi aveva una versione precedente: lo vedrai dopo la pubblicazione. Leggi i tre punti e dimmi se il tono va bene.

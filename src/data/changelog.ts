@@ -14,6 +14,24 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: '2.0',
+    date: '2026-12-28',
+    items: [
+      {
+        icon: 'sparkles',
+        text: 'McDonaldz 2.0: tutta rifatta, più semplice da usare, in chiaro e in scuro. Dalla Home segni una visita con il pulsante giallo.',
+      },
+      {
+        icon: 'star',
+        text: 'Passaporto più ricco, con le nuove pagine Visite e Verificate. I timbri di regioni, geografia e tipi di locale ora vogliono le visite col sigillo blu (segnate mentre eri lì). Quelli che hai già restano tuoi.',
+      },
+      {
+        icon: 'check',
+        text: 'Dopo una visita il voto è facoltativo: se vuoi, tocca "Dai un voto". E se una festa dura troppo, tocca lo schermo per saltarla.',
+      },
+    ],
+  },
+  {
     version: '1.4',
     date: '2026-10-04',
     items: [
